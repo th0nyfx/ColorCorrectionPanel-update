@@ -1,0 +1,27 @@
+{
+  "version": "2.9.2",
+  "date": "2027-01-01",
+  "notes": "Botão \"Atualizar extensão\" no topo do painel: procura e instala versões novas sozinho, com aviso automático ao abrir o painel.",
+  "files": {
+    "index.html": {
+      "sha256": "76f441637b1fb740b711198672276e868143e15b13a394407d84bc2700cbdcef",
+      "size": 191941
+    },
+    "update.js": {
+      "sha256": "adf5b9380cc1ee7ae65078c2c6602c6dcae0d6a1efe6e78ffda350c85ebfc641",
+      "size": 22687
+    },
+    "jsx/main.jsx": {
+      "sha256": "0b02e82421259876f6b06c92213da06b7f60aac63a6f83dc39292ddb6f2480fa",
+      "size": 88138
+    },
+    "CSXS/manifest.xml": {
+      "sha256": "233510f79f582844e8b66ad8ffdc937de258f0d15f2075a889d95f9f89c8dd42",
+      "size": 1684
+    },
+    "README.md": {
+      "sha256": "bcd287af319b56cfbac6bc723602a3ac327b12e5d4c7e22a7fe997e1ca24a5c8",
+      "size": 53131
+    }
+  }
+}

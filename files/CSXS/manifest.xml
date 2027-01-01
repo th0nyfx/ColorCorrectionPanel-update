@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="7.0"
+                   ExtensionBundleId="com.claude.colorcorrection"
+                   ExtensionBundleVersion="2.9.2"
+                   ExtensionBundleName="Color Auto Correction">
+  <ExtensionList>
+    <Extension Id="com.claude.colorcorrection.panel" Version="2.9.2"/>
+  </ExtensionList>
+  <ExecutionEnvironment>
+    <HostList>
+      <Host Name="AEFT" Version="[17.0,99.9]"/>
+    </HostList>
+    <LocaleList>
+      <Locale Code="All"/>
+    </LocaleList>
+    <RequiredRuntimeList>
+      <RequiredRuntime Name="CSXS" Version="9.0"/>
+    </RequiredRuntimeList>
+  </ExecutionEnvironment>
+  <DispatchInfoList>
+    <Extension Id="com.claude.colorcorrection.panel">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./index.html</MainPath>
+          <ScriptPath>./jsx/main.jsx</ScriptPath>
+          <CEFCommandLine>
+            <!-- Node embutido: usado so pelo atualizador (update.js) para baixar/gravar os arquivos novos -->
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>Color Auto Correction</Menu>
+          <Geometry>
+            <Size>
+              <Width>350</Width>
+              <Height>640</Height>
+            </Size>
+            <MinSize>
+              <Width>280</Width>
+              <Height>300</Height>
+            </MinSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+  </DispatchInfoList>
+</ExtensionManifest>

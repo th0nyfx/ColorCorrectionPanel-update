@@ -1,0 +1,4923 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Color Auto Correction</title>
+<style>
+  :root {
+    --bg: #232323;
+    --panel: #2c2c2c;
+    --line: #3a3a3a;
+    --text: #e8e8e8;
+    --muted: #9a9a9a;
+    --accent: #2d8cff;
+    --accent-hover: #4aa0ff;
+    --danger: #c94a4a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    font-size: 12px;
+    padding: 10px 12px 14px;
+    user-select: none;
+  }
+  h1 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 2px;
+    letter-spacing: .2px;
+  }
+  .sub { color: var(--muted); font-size: 10.5px; margin-bottom: 10px; }
+
+  /* ---- abas ---- */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin: 8px 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 3px 8px;
+    margin-bottom: -1px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    cursor: pointer;
+  }
+  .tab:hover { color: #d6d6d6; }
+  .tab.active { color: #fff; border-bottom-color: var(--accent); }
+  .tab .count {
+    display: inline-block;
+    margin-left: 3px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: #3a3a3a;
+    color: #cfcfcf;
+    font-size: 9.5px;
+    font-weight: 600;
+    vertical-align: 1px;
+  }
+  .tab.active .count { background: var(--accent); color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .section { margin-bottom: 10px; }
+  .section-title {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .section-title > span:first-child { white-space: nowrap; }
+  .section-title .hint {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 9.5px;
+    color: #6f6f6f;
+    text-align: right;
+  }
+
+  /* ---- cards de preset com mini preview ---- */
+  .presets { display: flex; gap: 6px; }
+  .preset-card {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    overflow: hidden;
+    cursor: pointer;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    transition: border-color .12s ease, box-shadow .12s ease;
+  }
+  .preset-card:hover { border-color: #5a5a5a; }
+  .preset-card:active { background: #1f1f1f; }
+  .preset-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .preset-card .thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #1a1a1a;
+  }
+  .preset-card .preset-name {
+    display: block;
+    padding: 4px 4px 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .preset-card .badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .68);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity .12s ease;
+    pointer-events: none;
+  }
+  .preset-card:hover .badge { opacity: 1; }
+
+  /* ---- biblioteca de presets ---- */
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .chip {
+    padding: 3px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: #c8c8c8;
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip:hover { border-color: #5a5a5a; color: #fff; }
+  .chip.active { background: #263c5c; border-color: var(--accent); color: #fff; }
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .preset-grid::-webkit-scrollbar { width: 6px; }
+  .preset-grid::-webkit-scrollbar-thumb { background: #4a4a4a; border-radius: 3px; }
+  .preset-grid::-webkit-scrollbar-track { background: transparent; }
+  .preset-grid .preset-card { flex: none; }
+  .preset-grid .preset-name {
+    font-size: 10.5px;
+    padding: 4px 3px 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preview-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 8px;
+    color: #7d7d7d;
+    font-size: 9.5px;
+  }
+  .preview-meta a {
+    color: #8fa8c7;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .preview-meta a:hover { color: #cfe2ff; }
+
+  /* ---- sliders ---- */
+  .sliders { display: flex; flex-direction: column; gap: 3px; }
+  .row {
+    display: grid;
+    grid-template-columns: 86px 1fr 36px;
+    align-items: center;
+    gap: 6px;
+    height: 20px;
+  }
+  .row label { color: #d0d0d0; font-size: 11px; white-space: nowrap; }
+  .row output { color: var(--muted); font-size: 10.5px; text-align: right; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: #4a4a4a;
+    border-radius: 2px;
+    outline: none;
+    margin: 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #d6d6d6;
+    border: none;
+    cursor: pointer;
+  }
+  input[type="range"]:hover::-webkit-slider-thumb { background: #fff; }
+
+  /* ---- acoes ---- */
+  .actions { display: flex; gap: 6px; margin-top: 10px; }
+  .actions.secondary { margin-top: 6px; }
+  .actions button {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11.5px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+  }
+  #btnManual {
+    flex: 2;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  #btnManual:hover { background: var(--accent-hover); }
+  #btnDefaults:hover { background: #2f3640; border-color: #4a5a6a; }
+  #btnReset:hover { background: #3a2a2a; border-color: var(--danger); color: #ffb3b3; }
+  button:disabled { opacity: .5; cursor: default; }
+
+  #status {
+    margin-top: 10px;
+    padding: 6px 8px;
+    background: #181818;
+    border: 1px solid #2f2f2f;
+    border-radius: 4px;
+    color: #b5b5b5;
+    font-size: 10.5px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 110px;
+    overflow-y: auto;
+    user-select: text;
+  }
+  #status.ok { color: #9be29b; border-color: #2f4a2f; }
+  #status.err { color: #ff9c9c; border-color: #4a2f2f; }
+
+  /* ---- grad exposure ---- */
+  .grad-stage {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    overflow: hidden;
+    background: #171b26;
+    margin-bottom: 8px;
+  }
+  #gradCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .grad-tag {
+    position: absolute;
+    right: 6px;
+    bottom: 5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .55);
+    color: rgba(255, 255, 255, .8);
+    font-size: 9px;
+    letter-spacing: .2px;
+    pointer-events: none;
+  }
+  #btnGradApply {
+    flex: 2;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  #btnGradApply:hover { background: var(--accent-hover); }
+  #btnGradRemove:hover { background: #3a2a2a; border-color: var(--danger); color: #ffb3b3; }
+  .grad-note {
+    margin-top: 8px;
+    color: #858585;
+    font-size: 10px;
+    line-height: 1.45;
+  }
+  .grad-note b { color: #b7b7b7; font-weight: 600; }
+
+  /* ---- grad: pilha, atalhos e presets ---- */
+  .grad-stack { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .grad-item {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--panel);
+    overflow: hidden;
+    max-width: 100%;
+  }
+  .grad-item:hover { border-color: #5a5a5a; }
+  .grad-item.active { border-color: var(--accent); background: #263c5c; box-shadow: 0 0 0 1px rgba(45, 140, 255, .25); }
+  .grad-item .grad-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 6px;
+    border: none;
+    background: transparent;
+    color: #cfcfcf;
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .grad-item .grad-pill:hover { color: #fff; }
+  .grad-item.active .grad-pill { color: #fff; }
+  .grad-pill .gp-idx {
+    display: inline-block;
+    min-width: 13px;
+    text-align: center;
+    font-weight: 700;
+    color: #8fa8c7;
+  }
+  .grad-item.active .gp-idx { color: #cfe2ff; }
+  .grad-pill .gp-sum { font-variant-numeric: tabular-nums; }
+  .grad-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    min-width: 18px;
+    padding: 0;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, .08);
+    background: transparent;
+    color: #8a8a8a;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .grad-x:hover { background: #4a2a2a; color: #ffb3b3; }
+  .grad-x:disabled { opacity: .3; cursor: default; background: transparent; color: #8a8a8a; }
+  .grad-add {
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px dashed #4a4a4a;
+    background: transparent;
+    color: #a8a8a8;
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .grad-add:hover { border-color: var(--accent); color: #fff; }
+  .mini-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin: 10px 0 5px;
+    color: #b9b9b9;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+  }
+  .mini-title .hint {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    font-size: 9.5px;
+    color: #6f6f6f;
+    text-align: right;
+  }
+  #gradShortcuts, #gradPresets { margin-bottom: 0; }
+  .grad-user-wrap { display: inline-flex; align-items: stretch; }
+  .grad-user-wrap .chip { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: none; }
+  .grad-user-wrap .grad-x {
+    width: 20px;
+    min-width: 20px;
+    border: 1px solid var(--line);
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+    background: var(--panel);
+  }
+  .grad-save, .save-row { display: flex; gap: 6px; margin-top: 8px; }
+  .grad-save input, .save-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: #1e1e1e;
+    color: var(--text);
+    font: inherit;
+    font-size: 10.5px;
+    outline: none;
+    user-select: text;
+  }
+  .grad-save input:focus, .save-row input:focus { border-color: var(--accent); }
+  .grad-save input::placeholder, .save-row input::placeholder { color: #6c6c6c; }
+  .grad-save button, .save-row button {
+    padding: 5px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 10.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .grad-save button:hover, .save-row button:hover { background: #2f3640; border-color: #4a5a6a; }
+  .save-note { margin-top: 5px; color: #7d7d7d; font-size: 9.5px; line-height: 1.4; }
+  .save-note b { color: #b7b7b7; font-weight: 600; }
+
+  /* ---- meus presets (salvos no painel) ---- */
+  .user-preset-card { overflow: hidden; }
+  .user-preset-card .user-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .68);
+    color: #ddd;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .user-preset-card .user-del:hover { background: #a33a3a; color: #fff; }
+  .empty-note {
+    padding: 7px 8px;
+    border: 1px dashed var(--line);
+    border-radius: 5px;
+    color: #858585;
+    font-size: 10px;
+    line-height: 1.45;
+  }
+  .empty-note b { color: #b7b7b7; font-weight: 600; }
+
+  .help { margin-top: 8px; color: #777; font-size: 10px; line-height: 1.4; }
+  .help a { color: #8a8a8a; text-decoration: underline; cursor: pointer; }
+  .help a:hover { color: #bbb; }
+
+  /* ===== v2.9 ===== */
+  /* intensidade do preset (visivel em todas as abas) */
+  .intensity-row {
+    display: grid;
+    grid-template-columns: auto 1fr 36px;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 8px;
+    padding: 5px 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+  .intensity-row label { color: #d0d0d0; font-size: 10.5px; white-space: nowrap; }
+  .intensity-row output { color: var(--muted); font-size: 10.5px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* recentes */
+  .recent-row { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; min-width: 0; }
+  .recent-label { color: #7d7d7d; font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+  .recent-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .recent-chip {
+    padding: 2px 7px;
+    border-radius: 9px;
+    border: 1px solid #3f4a5a;
+    background: #242c38;
+    color: #cfd8e6;
+    font: inherit;
+    font-size: 9.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .recent-chip:hover { border-color: var(--accent); color: #fff; }
+
+  /* busca por nome */
+  .search-row { display: flex; gap: 5px; margin-bottom: 8px; }
+  .search-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: #1e1e1e;
+    color: var(--text);
+    font: inherit;
+    font-size: 10.5px;
+    outline: none;
+    user-select: text;
+  }
+  .search-row input:focus { border-color: var(--accent); }
+  .search-row input::placeholder { color: #6c6c6c; }
+  .search-row button {
+    width: 26px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: #bbb;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .search-row button:hover { background: #2f3640; color: #fff; }
+  #searchEmpty { margin-bottom: 8px; }
+
+  /* favoritos nos cards */
+  .fav-star {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .62);
+    color: #b9b9b9;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+  }
+  .fav-star:hover { color: #ffe08a; background: rgba(0, 0, 0, .8); }
+  .fav-star.on { color: #ffd24a; }
+  .preset-card.is-fav { border-color: #7a6420; }
+  .preset-card.is-fav.active { border-color: var(--accent); }
+  .user-preset-card .fav-star { right: auto; left: 4px; }
+  .user-preset-card .badge { left: 27px; }
+
+  /* ferramentas do preset do usuario: renomear, duplicar, apagar */
+  .user-preset-card .user-tools {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 3;
+    display: flex;
+    gap: 2px;
+  }
+  .user-preset-card .user-tools .user-del,
+  .user-preset-card .user-tools .user-tool {
+    position: static;
+    top: auto;
+    right: auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+  .user-preset-card .user-tools .user-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .68);
+    color: #ddd;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .user-preset-card .user-tools .user-tool:hover { background: #2f5a8f; color: #fff; }
+  .preset-card .preset-name-input {
+    display: block;
+    width: 100%;
+    padding: 3px 4px 4px;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    background: #1e1e1e;
+    color: var(--text);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    user-select: text;
+  }
+
+  /* comparador antes/depois */
+  .compare-stage {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    overflow: hidden;
+    background: #171b26;
+  }
+  #cmpCanvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .cmp-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(10, 12, 18, .7);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .cmp-badge.before { background: rgba(160, 70, 30, .82); }
+  .cmp-bar { display: flex; gap: 6px; margin-top: 6px; }
+  #btnCmpHold {
+    flex: 1;
+    padding: 6px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 10.5px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+  }
+  #btnCmpHold:hover { background: #2f3640; border-color: #4a5a6a; }
+  #btnCmpHold.holding { background: #6a3a1c; border-color: #b56a35; color: #fff; }
+
+  /* variar / surpreenda-me / desfazer */
+  .actions.three { margin-top: 6px; }
+  #btnVary:hover, #btnSurprise:hover { background: #2f3640; border-color: #4a5a6a; }
+  #btnUndo:hover:not(:disabled) { background: #2f3640; border-color: #4a5a6a; }
+  #btnReadLayer:hover { background: #2f3640; border-color: #4a5a6a; }
+
+  /* grad: formato e inverter */
+  .grad-shape-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button {
+    padding: 4px 9px;
+    border: none;
+    background: var(--panel);
+    color: #c8c8c8;
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button:hover { color: #fff; }
+  .seg button.active { background: #263c5c; color: #fff; }
+  #btnGradInvert {
+    margin-left: auto;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: #d0d0d0;
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #btnGradInvert:hover { background: #2f3640; border-color: #4a5a6a; color: #fff; }
+
+  /* exportar / importar */
+  .io-row { display: flex; gap: 6px; margin: 6px 0 8px; }
+  .io-row button {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 10.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .io-row button:hover { background: #2f3640; border-color: #4a5a6a; }
+
+  /* mini tutorial (primeira abertura) */
+  .tut-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(8, 9, 12, .8);
+  }
+  .tut-overlay.show { display: flex; }
+  .tut-card {
+    width: 100%;
+    max-width: 330px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 12px 13px 11px;
+    border-radius: 8px;
+    border: 1px solid #474747;
+    background: #262626;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, .55);
+  }
+  .tut-card h2 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #fff; }
+  .tut-card ul { margin: 0 0 10px; padding-left: 15px; color: #cfcfcf; font-size: 10.5px; line-height: 1.55; }
+  .tut-card li { margin-bottom: 3px; }
+  .tut-card b { color: #fff; font-weight: 600; }
+  .tut-card button {
+    width: 100%;
+    padding: 7px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tut-card button:hover { background: var(--accent-hover); }
+
+  /* atualizador (v2.9.2) */
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .head-row h1 { min-width: 0; }
+  .update-btn {
+    flex: none;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: #d6d6d6;
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .update-btn:hover:not(:disabled) { background: #2f3640; border-color: #4a5a6a; color: #fff; }
+  .update-btn.has-update { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .update-btn.has-update:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .update-btn:disabled { opacity: .65; cursor: default; }
+  .update-notice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 6px 8px;
+    border: 1px solid rgba(45, 140, 255, .45);
+    border-radius: 5px;
+    background: rgba(45, 140, 255, .12);
+    color: #dce8f8;
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+  .update-notice[hidden] { display: none; }
+  .update-notice #updateNoticeText { flex: 1; min-width: 0; word-break: break-word; }
+  .update-notice button {
+    flex: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .update-notice button:hover { background: var(--accent-hover); }
+  .update-notice button.update-later { border-color: var(--line); background: transparent; color: #b9b9b9; font-weight: 400; }
+  .update-notice button.update-later:hover { background: #2f3640; color: #fff; }
+</style>
+</head>
+<body>
+  <div class="head-row">
+    <h1>Color Auto Correction</h1>
+    <button id="btnUpdate" type="button" class="update-btn" title="Procura e instala uma versão nova da extensão">Atualizar extensão</button>
+  </div>
+  <div class="sub">Correção de cor para anime · Lumetri, Looks e Grad · <span id="panelVersion">v2.9.2</span></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="ajustes">Ajustes</button>
+    <button class="tab" role="tab" data-tab="biblioteca">Presets <span class="count" id="libCount"></span></button>
+    <button class="tab" role="tab" data-tab="looks">Looks <span class="count" id="looksCount"></span></button>
+    <button class="tab" role="tab" data-tab="grad">Grad</button>
+  </div>
+
+  <div id="updateNotice" class="update-notice" hidden>
+    <span id="updateNoticeText"></span>
+    <button id="btnUpdateInstall" type="button">Atualizar agora</button>
+    <button id="btnUpdateLater" type="button" class="update-later">Agora não</button>
+  </div>
+
+  <div class="preview-meta">
+    <span id="previewInfo">Prévia ilustrativa</span>
+    <a id="btnRefreshPreview" title="Captura o frame atual da composição para as prévias">Atualizar frame</a>
+  </div>
+
+  <div class="intensity-row" title="Força do efeito aplicado pelo painel: 100% = look completo; valores menores misturam o look com o neutro (sliders, efeitos e grads). Também atualiza ao vivo o efeito já aplicado na camada selecionada.">
+    <label for="intensity">Intensidade do preset</label>
+    <input id="intensity" type="range" min="0" max="100" step="1" value="100">
+    <output id="intensityOut">100%</output>
+  </div>
+  <div class="recent-row" id="recentRow" style="display:none">
+    <span class="recent-label">Recentes</span>
+    <span class="recent-chips" id="recentChips"></span>
+  </div>
+
+  <!-- ABA 1: ajustes rapidos + manuais -->
+  <div class="tab-panel active" id="panel-ajustes" role="tabpanel">
+    <div class="section">
+      <div class="section-title">
+        <span>Antes / Depois</span>
+        <span class="hint" id="cmpSource">prévia ilustrativa</span>
+      </div>
+      <div class="compare-stage">
+        <canvas id="cmpCanvas" width="288" height="162"></canvas>
+        <span class="cmp-badge" id="cmpBadge">depois</span>
+      </div>
+      <div class="cmp-bar">
+        <button id="btnCmpHold" type="button" title="Segure para ver o frame original (antes)">Segurar para ver o antes</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>Presets rápidos</span>
+        <span class="hint">passe o mouse para ver o antes</span>
+      </div>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Ajustes manuais</div>
+      <div class="sliders" id="sliders"></div>
+    </div>
+
+    <div class="actions three">
+      <button id="btnVary" type="button" title="Variação aleatória nos sliders atuais e, se houver, nos efeitos (Creative, vinheta, glow, grão) e grads do look">Variar</button>
+      <button id="btnSurprise" type="button" title="Sorteia um look e randomiza sliders, efeitos (Creative, vinheta, glow, grão) e grads">Surpreenda-me</button>
+      <button id="btnReadLayer" type="button" title="Lê os ajustes já aplicados na camada selecionada e traz para o painel">Ler camada</button>
+    </div>
+
+    <div class="save-row">
+      <input id="userPresetName" type="text" maxlength="28" placeholder="Salvar ajustes atuais como preset…" autocomplete="off" spellcheck="false">
+      <button id="btnUserPresetSave" type="button" title="Salva os ajustes atuais como preset (aparece em Meus presets, na aba Presets)">Salvar preset</button>
+    </div>
+    <div class="save-note">Guarda os 9 sliders + efeitos do look ativo (Vinheta, Glow, Grão…) + grads aplicados no AE. Os presets ficam na aba <b>Presets</b>.</div>
+
+    <div class="actions">
+      <button id="btnManual">Aplicar ajustes manuais</button>
+    </div>
+    <div class="actions secondary">
+      <button id="btnUndo" type="button" title="Desfaz a última aplicação" disabled>Desfazer</button>
+      <button id="btnDefaults" title="Zera os ajustes do efeito, mantendo-o aplicado">Resetar padrão</button>
+      <button id="btnReset" title="Remove o efeito das camadas selecionadas">Remover efeito</button>
+    </div>
+  </div>
+
+  <!-- ABA 2: biblioteca de presets de color correction -->
+  <div class="tab-panel" id="panel-biblioteca" role="tabpanel">
+    <div class="search-row">
+      <input id="searchInput" type="search" placeholder="Buscar por nome (presets, looks, meus presets)…" autocomplete="off" spellcheck="false">
+      <button id="searchClear" type="button" title="Limpar busca">×</button>
+    </div>
+    <div class="empty-note" id="searchEmpty" style="display:none">Nenhum preset encontrado com esse nome.</div>
+    <div class="section" id="userPresetsSection">
+      <div class="section-title">
+        <span>Meus presets</span>
+        <span class="hint" id="userPresetsHint">salve na aba Ajustes</span>
+      </div>
+      <div class="preset-grid" id="userPresets"></div>
+      <div class="empty-note" id="userPresetsEmpty">Nenhum preset salvo ainda. Ajuste os sliders (e, se quiser, um look e os grads), dê um nome e clique em <b>Salvar preset</b> na aba <b>Ajustes</b>.</div>
+      <div class="io-row">
+        <button id="btnExportPresets" type="button" title="Exporta Meus presets e os presets de grad para um arquivo JSON">Exportar presets e grads</button>
+        <button id="btnImportPresets" type="button" title="Importa presets e grads de um arquivo JSON">Importar</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">
+        <span>Biblioteca de presets</span>
+        <span class="hint">clique para aplicar · mouse = antes</span>
+      </div>
+      <div class="chips" id="libChips"></div>
+      <div class="preset-grid" id="library"></div>
+    </div>
+  </div>
+
+  <!-- ABA 3: Looks cinematográficos (cor + vignette + glow + grão) -->
+  <div class="tab-panel" id="panel-looks" role="tabpanel">
+    <div class="search-row">
+      <input id="searchInputLooks" type="search" placeholder="Buscar look por nome…" autocomplete="off" spellcheck="false">
+      <button id="searchClearLooks" type="button" title="Limpar busca">×</button>
+    </div>
+    <div class="empty-note" id="searchEmptyLooks" style="display:none">Nenhum look encontrado com esse nome.</div>
+    <div class="section">
+      <div class="section-title">
+        <span>Looks cinematográficos</span>
+        <span class="hint">cor + lente + película · mouse = antes</span>
+      </div>
+      <div class="chips" id="lookChips"></div>
+      <div class="preset-grid" id="looksGrid"></div>
+    </div>
+  </div>
+
+  <!-- ABA 4: Grad Exposure (exposição em degradê, inspirado no Grad do Looks) -->
+  <div class="tab-panel" id="panel-grad" role="tabpanel">
+    <div class="section">
+      <div class="section-title">
+        <span>Grad Exposure</span>
+        <span class="hint" id="gradHint">1 grad</span>
+      </div>
+      <div class="grad-stage">
+        <canvas id="gradCanvas" title="Arraste para definir a direção e a posição do grad selecionado"></canvas>
+        <span class="grad-tag">arraste para direcionar</span>
+      </div>
+      <div class="grad-stack" id="gradStack"></div>
+      <div class="grad-shape-row">
+        <div class="seg" role="group" aria-label="Formato do grad">
+          <button id="gradShapeLinear" type="button" class="active" title="Grad linear: uma metade do quadro clareia/escurece">Linear</button>
+          <button id="gradShapeRadial" type="button" title="Grad radial/elíptico: luz ou sombra circular (spot)">Radial</button>
+        </div>
+        <button id="btnGradInvert" type="button" title="Inverter direção: no linear gira 180°; no radial troca luz por sombra">Inverter direção</button>
+      </div>
+      <div class="sliders" id="gradSliders"></div>
+      <div class="actions">
+        <button id="btnGradApply" title="Envia a pilha de grads (camadas AAC Grad Exposure) para a composição ativa, acima da camada selecionada">Aplicar grad exposure</button>
+        <button id="btnGradRemove" title="Remove todas as camadas AAC Grad Exposure da composição ativa">Remover grads</button>
+      </div>
+      <div class="mini-title"><span>Atalhos</span><span class="hint">aplica no grad selecionado</span></div>
+      <div class="chips" id="gradShortcuts"></div>
+      <div class="mini-title"><span>Presets de grad</span><span class="hint">pilhas prontas · clique para aplicar</span></div>
+      <div class="chips" id="gradPresets"></div>
+      <div class="grad-save">
+        <input id="gradPresetName" type="text" maxlength="24" placeholder="Salvar pilha atual como preset…" autocomplete="off" spellcheck="false">
+        <button id="btnGradSave" type="button" title="Salva a pilha atual como preset de grad (fica guardado no painel)">Salvar</button>
+      </div>
+      <div class="io-row">
+        <button id="btnExportGrads" type="button" title="Exporta Meus presets e os presets de grad para um arquivo JSON">Exportar presets e grads</button>
+        <button id="btnImportGrads" type="button" title="Importa presets e grads de um arquivo JSON">Importar</button>
+      </div>
+      <div class="grad-note">
+        Selecione uma camada: cada grad vira uma camada de ajuste <b>AAC Grad Exposure</b>
+        logo acima dela (até 4, empilhados). No <b>linear</b>, a seta indica o lado em que a
+        exposição aumenta; no <b>radial</b> (elíptico), o ponto vira uma luz/sombra circular
+        centrada no ponto (posição + ângulo definem o centro) que se dissolve com a transição.
+        <b>Inverter direção</b> gira 180° o linear ou troca luz por sombra no radial.
+        <b>Temperatura</b> positiva esquenta, negativa esfria. <b>Resetar padrão</b>
+        e <b>Remover efeito</b> também removem todos os grads. Alguns <b>looks</b> já vêm
+        com grad (Blockbuster, Day for Night, Hero Shot, Lomo, Neon Dream e os de Anime).
+      </div>
+    </div>
+  </div>
+
+  <div id="status">Carregando script…</div>
+
+  <div class="help">
+    Selecione uma ou mais camadas na timeline antes de aplicar.<br>
+    <a id="btnDebug">Diagnóstico das camadas selecionadas</a> ·
+    <a id="btnTutorial">Dicas de uso</a>
+  </div>
+
+  <div class="tut-overlay" id="tutorial">
+    <div class="tut-card" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+      <h2 id="tutTitle">Bem-vindo ao Color Auto Correction</h2>
+      <ul>
+        <li><b>1.</b> Ative uma composição e selecione a(s) camada(s) na timeline.</li>
+        <li><b>2.</b> Clique num card de <b>preset</b> ou <b>look</b> para aplicar — passe o mouse no card para ver o antes. O <b>★</b> guarda favoritos.</li>
+        <li><b>3.</b> Ajuste os sliders e clique em <b>Aplicar ajustes manuais</b>; <b>Variar</b> dá uma variação aleatória e <b>Surpreenda-me</b> sorteia um look randomizando sliders, efeitos e grads.</li>
+        <li><b>4.</b> <b>Intensidade do preset</b> (0–100%) mistura o preset com o neutro: sliders, efeitos e grads.</li>
+        <li><b>5.</b> Na aba <b>Grad</b>, crie luz/sombra em degradê <b>linear</b> ou <b>radial</b>; <b>Inverter direção</b> troca o lado.</li>
+        <li><b>6.</b> <b>Ler camada</b> traz os ajustes já aplicados na camada; <b>Desfazer</b> volta atrás; <b>Exportar/Importar</b> leva seus presets para outro lugar.</li>
+      </ul>
+      <button id="btnTutorialClose" type="button">Entendi, vamos lá</button>
+    </div>
+  </div>
+
+<script src="update.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var PANEL_VERSION = "2.9.2";
+  var cep = window.__adobe_cep__;
+  var busy = false;
+
+  // Mesmos valores/ids do main.jsx (AEC_PRESETS). Usados nos sliders, na
+  // prévia em canvas e no envio (aecApplyAnime("<id>")).
+  var PRESETS = {
+    // basicos
+    soft:   { temperature: 6,  tint: -3, exposure: 0,    contrast: 3, saturation: 8,  highlights: 4,  shadows: -5,  whites: 3, blacks: -3 },
+    medium: { temperature: 10, tint: -5, exposure: 0,    contrast: 5, saturation: 15, highlights: 8,  shadows: -10, whites: 5, blacks: -5 },
+    strong: { temperature: 16, tint: -8, exposure: 0.25, contrast: 8, saturation: 25, highlights: 12, shadows: -15, whites: 8, blacks: -8 },
+
+    // quentes
+    golden: { temperature: 55, tint: 4,   exposure: 0.35, contrast: 12, saturation: 22,  highlights: 6,   shadows: 10,  whites: 8,   blacks: -4 },
+    sunset: { temperature: 85, tint: 10,  exposure: 0.15, contrast: 25, saturation: 38,  highlights: 12,  shadows: 18,  whites: 10,  blacks: -10 },
+    retro:  { temperature: 48, tint: 8,   exposure: 0,    contrast: 10, saturation: -32, highlights: 6,   shadows: 14,  whites: 6,   blacks: 12 },
+
+    // frios
+    night:  { temperature: -65, tint: 6,  exposure: -0.55, contrast: 8,  saturation: -18, highlights: -10, shadows: -20, whites: -6,  blacks: -12 },
+    winter: { temperature: -40, tint: -6, exposure: 0.05,  contrast: 6,  saturation: -8,  highlights: 4,   shadows: 6,   whites: 4,   blacks: -4 },
+    moody:  { temperature: -30, tint: 4,  exposure: -0.35, contrast: 16, saturation: -30, highlights: -15, shadows: -25, whites: -10, blacks: -8 },
+
+    // cinema
+    tealorange: { temperature: 22, tint: -2,  exposure: 0.05, contrast: 26, saturation: 14,  highlights: 10,  shadows: 4,   whites: 8,   blacks: -8 },
+    cinema:     { temperature: -18, tint: 2,  exposure: -0.1, contrast: 32, saturation: -22, highlights: -8,  shadows: -10, whites: 6,   blacks: -14 },
+    macabre:    { temperature: -25, tint: -28, exposure: -0.3, contrast: 24, saturation: -20, highlights: -8, shadows: -18, whites: -6,  blacks: -12 },
+
+    // estilizados
+    classic: { temperature: 18, tint: 6,   exposure: 0.2,  contrast: 30,  saturation: 35,  highlights: 10, shadows: 8,  whites: 10, blacks: -12 },
+    pastel:  { temperature: 12, tint: 8,   exposure: 0.45, contrast: -18, saturation: -6,  highlights: -12, shadows: 30, whites: -6, blacks: 22 },
+    dreamy:  { temperature: 10, tint: 12,  exposure: 0.55, contrast: -10, saturation: 12,  highlights: 22, shadows: 25, whites: 12, blacks: 14 },
+    vivid:   { temperature: 8,  tint: 0,   exposure: 0.1,  contrast: 20,  saturation: 55,  highlights: 6,  shadows: -8, whites: 8,  blacks: -8 },
+    neon:    { temperature: -20, tint: 22, exposure: 0.1,  contrast: 28,  saturation: 48,  highlights: 12, shadows: 8,  whites: 10, blacks: -10 },
+
+    // ===== LOOKS (inspirados em Magic Bullet Looks): parte Lumetri basica =====
+    // Os extras (Creative, Vignette, Glow, Grain) ficam em LOOK_FX mais abaixo.
+    blockbuster:  { temperature: 18,  tint: -4,  exposure: 0.05,  contrast: 22,  saturation: 8,   highlights: 8,   shadows: 4,   whites: 8,   blacks: -10 },
+    dayfornight:  { temperature: -40, tint: 6,   exposure: -0.55, contrast: 14,  saturation: -22, highlights: -14, shadows: -18, whites: -8,  blacks: -8 },
+    bleach:       { temperature: -6,  tint: 0,   exposure: 0.1,   contrast: 38,  saturation: -38, highlights: 6,   shadows: -6,  whites: 10,  blacks: -6 },
+    noir:         { temperature: 0,   tint: 0,   exposure: 0.05,  contrast: 36,  saturation: -100, highlights: 8,  shadows: -8,  whites: 10,  blacks: -12 },
+    hero:         { temperature: 32,  tint: 2,   exposure: 0.15,  contrast: 18,  saturation: 10,  highlights: 12,  shadows: 12,  whites: 8,   blacks: -6 },
+    kodak:        { temperature: 26,  tint: 4,   exposure: 0.12,  contrast: 10,  saturation: 14,  highlights: -6,  shadows: 14,  whites: -4,  blacks: 8 },
+    fuji:         { temperature: -18, tint: 2,   exposure: 0.2,   contrast: -8,  saturation: -6,  highlights: -10, shadows: 20,  whites: -6,  blacks: 14 },
+    cinestill:    { temperature: -45, tint: 8,   exposure: -0.1,  contrast: 12,  saturation: 6,   highlights: 0,   shadows: 8,   whites: 0,   blacks: -6 },
+    polaroid:     { temperature: 22,  tint: 10,  exposure: 0.25,  contrast: -12, saturation: -12, highlights: -8,  shadows: 26,  whites: -8,  blacks: 26 },
+    lomo:         { temperature: -8,  tint: -6,  exposure: 0.05,  contrast: 34,  saturation: 38,  highlights: 6,   shadows: -10, whites: 8,   blacks: -14 },
+    promist:      { temperature: 8,   tint: 2,   exposure: 0.18,  contrast: -6,  saturation: 2,   highlights: 14,  shadows: 18,  whites: 6,   blacks: 10 },
+    halation:     { temperature: 12,  tint: 4,   exposure: 0.12,  contrast: 10,  saturation: 8,   highlights: 10,  shadows: 6,   whites: 8,   blacks: -4 },
+    neonlens:     { temperature: -16, tint: 14,  exposure: 0.12,  contrast: 18,  saturation: 28,  highlights: 10,  shadows: 10,  whites: 8,   blacks: -8 },
+    vhs:          { temperature: 10,  tint: -4,  exposure: 0.1,   contrast: -10, saturation: 12,  highlights: -8,  shadows: 16,  whites: -6,  blacks: 18 },
+    sepia:        { temperature: 48,  tint: 6,   exposure: 0.05,  contrast: 8,   saturation: -80, highlights: -6,  shadows: 18,  whites: -6,  blacks: 16 },
+    animefilm:    { temperature: 10,  tint: 2,   exposure: 0.08,  contrast: 14,  saturation: 12,  highlights: 0,   shadows: 10,  whites: 0,   blacks: 4 },
+
+    // ===== LOOKS ANIME (v2.9) =====
+    shinkai:      { temperature: -12, tint: 4,   exposure: 0.22,  contrast: 16,  saturation: 22,  highlights: 10,  shadows: 16,  whites: 6,   blacks: 6   },
+    animesunset:  { temperature: 42,  tint: 12,  exposure: 0.12,  contrast: 18,  saturation: 30,  highlights: 14,  shadows: 14,  whites: 8,   blacks: -4  },
+    neonnight:    { temperature: -28, tint: 18,  exposure: -0.05, contrast: 22,  saturation: 34,  highlights: 10,  shadows: 12,  whites: 6,   blacks: -8  },
+    pastelcandy:  { temperature: 8,   tint: 10,  exposure: 0.35,  contrast: -16, saturation: -4,  highlights: -10, shadows: 26,  whites: -6,  blacks: 20  },
+    ghibli:       { temperature: 14,  tint: -8,  exposure: 0.14,  contrast: 10,  saturation: 18,  highlights: 4,   shadows: 12,  whites: 2,   blacks: 8   },
+    cel:          { temperature: 6,   tint: 2,   exposure: 0.16,  contrast: 24,  saturation: 30,  highlights: 12,  shadows: 8,   whites: 8,   blacks: -10 }
+  };
+
+  // Aba 1: presets rapidos (cards grandes)
+  var PRESET_LIST = [
+    { id: "soft",   label: "Suave" },
+    { id: "medium", label: "Médio" },
+    { id: "strong", label: "Forte" }
+  ];
+
+  // Aba 2: biblioteca de presets (categorias + cards)
+  var CATEGORIES = [
+    { id: "all",   label: "Todos" },
+    { id: "warm",  label: "Quentes" },
+    { id: "cold",  label: "Frios" },
+    { id: "cine",  label: "Cinema" },
+    { id: "style", label: "Estilizados" }
+  ];
+
+  var LIBRARY_LIST = [
+    { id: "golden",     label: "Hora Dourada",   cat: "warm"  },
+    { id: "sunset",     label: "Pôr do Sol",     cat: "warm"  },
+    { id: "retro",      label: "Retrô",          cat: "warm"  },
+    { id: "night",      label: "Noite de Lua",   cat: "cold"  },
+    { id: "winter",     label: "Inverno",        cat: "cold"  },
+    { id: "moody",      label: "Melancólico",    cat: "cold"  },
+    { id: "tealorange", label: "Teal & Orange",  cat: "cine"  },
+    { id: "cinema",     label: "Cinemático",     cat: "cine"  },
+    { id: "macabre",    label: "Macabro",        cat: "cine"  },
+    { id: "classic",    label: "Anime Clássico", cat: "style" },
+    { id: "pastel",     label: "Pastel",         cat: "style" },
+    { id: "dreamy",     label: "Sonho",          cat: "style" },
+    { id: "vivid",      label: "Pop Vívido",     cat: "style" },
+    { id: "neon",       label: "Neon",           cat: "style" }
+  ];
+
+  // Aba 3: Looks cinematográficos (estilo Magic Bullet Looks)
+  var LOOK_CATEGORIES = [
+    { id: "all",   label: "Todos" },
+    { id: "anime", label: "Anime" },
+    { id: "cine",  label: "Cinema" },
+    { id: "film",  label: "Filme" },
+    { id: "lens",  label: "Lente" },
+    { id: "style", label: "Criativo" }
+  ];
+
+  var LOOKS_LIST = [
+    { id: "shinkai",     label: "Shinkai Skies", cat: "anime" },
+    { id: "animesunset", label: "Sunset Anime",  cat: "anime" },
+    { id: "neonnight",   label: "Noite Neon",    cat: "anime" },
+    { id: "pastelcandy", label: "Pastel Candy",  cat: "anime" },
+    { id: "ghibli",      label: "Ghibli-like",   cat: "anime" },
+    { id: "cel",         label: "Cel Shine",     cat: "anime" },
+    { id: "blockbuster", label: "Blockbuster",   cat: "cine"  },
+    { id: "dayfornight", label: "Day for Night", cat: "cine"  },
+    { id: "bleach",      label: "Bleach Bypass", cat: "cine"  },
+    { id: "noir",        label: "Noir",          cat: "cine"  },
+    { id: "hero",        label: "Hero Shot",     cat: "cine"  },
+    { id: "kodak",       label: "Kodak 400",     cat: "film"  },
+    { id: "fuji",        label: "Fuji Soft",     cat: "film"  },
+    { id: "cinestill",   label: "CineStill 800T", cat: "film" },
+    { id: "polaroid",    label: "Polaroid",      cat: "film"  },
+    { id: "lomo",        label: "Lomo",          cat: "film"  },
+    { id: "promist",     label: "Pro-Mist",      cat: "lens"  },
+    { id: "halation",    label: "Halation",      cat: "lens"  },
+    { id: "neonlens",    label: "Neon Dream",    cat: "lens"  },
+    { id: "vhs",         label: "VHS 90s",       cat: "style" },
+    { id: "sepia",       label: "Sépia Antiga",  cat: "style" },
+    { id: "animefilm",   label: "Anime Film",    cat: "style" }
+  ];
+
+  // Extras dos looks (mesmos valores de AEC_PRESETS no main.jsx):
+  // creative { fade, vibrance, tintBalance, sharpen, saturation }
+  // vignette { amount, midpoint, feather, roundness }
+  // glow { threshold, radius, intensity } | noise: 0..100
+  // grad: mesma pilha de "grad" do main.jsx ([] = sem grad embutido)
+  var LOOK_FX = {
+    blockbuster: { creative: { fade: 8, vibrance: 25, tintBalance: 0 },  vignette: { amount: -1.6, midpoint: 45, feather: 65 }, glow: { threshold: 190, radius: 28, intensity: 0.55 },
+                   grad: [{ stops: -1, angle: 90, pos: 58, width: 40, temp: 0 }, { stops: 0.9, angle: 35, pos: 30, width: 55, temp: 30 }] },
+    dayfornight: { creative: { fade: 12, vibrance: -10 },               vignette: { amount: -2.2, midpoint: 46, feather: 60 }, glow: { threshold: 170, radius: 40, intensity: 0.5 },
+                   grad: [{ stops: -0.9, angle: 90, pos: 62, width: 45, temp: -35 }] },
+    bleach:      { creative: { fade: 6, vibrance: -20, sharpen: 18 },   vignette: { amount: -1.4, midpoint: 48, feather: 55 }, noise: 4 },
+    noir:        { creative: { fade: 5, sharpen: 14 },                  vignette: { amount: -2.6, midpoint: 42, feather: 70 }, glow: { threshold: 200, radius: 20, intensity: 0.3 }, noise: 6 },
+    hero:        { creative: { fade: 4, vibrance: 18, tintBalance: 4 }, vignette: { amount: -1.8, midpoint: 46, feather: 62 }, glow: { threshold: 175, radius: 46, intensity: 0.8 },
+                   grad: [{ stops: 0.9, angle: 90, pos: 38, width: 50, temp: 25 }] },
+    kodak:       { creative: { fade: 28, vibrance: 12, tintBalance: 3 }, vignette: { amount: -1.0, midpoint: 50, feather: 60 }, noise: 7 },
+    fuji:        { creative: { fade: 30, vibrance: 10 },                vignette: { amount: -0.8, midpoint: 52, feather: 65 }, noise: 5 },
+    cinestill:   { creative: { fade: 14, vibrance: 15 },                vignette: { amount: -1.5, midpoint: 48, feather: 60 }, glow: { threshold: 150, radius: 60, intensity: 1.25 }, noise: 8 },
+    polaroid:    { creative: { fade: 45, vibrance: 6 },                 vignette: { amount: -1.2, midpoint: 55, feather: 65 }, noise: 4 },
+    lomo:        { creative: { fade: 6, vibrance: 30, tintBalance: -6 }, vignette: { amount: -3.2, midpoint: 40, feather: 55 }, noise: 3,
+                   grad: [{ stops: -1.1, angle: 90, pos: 58, width: 38, temp: 0 }] },
+    promist:     { creative: { fade: 16, vibrance: 10, sharpen: -10 },  vignette: { amount: -0.6, midpoint: 52, feather: 70 }, glow: { threshold: 140, radius: 70, intensity: 0.95 } },
+    halation:    { creative: { fade: 8, vibrance: 14, tintBalance: 3 }, vignette: { amount: -1.2, midpoint: 48, feather: 62 }, glow: { threshold: 165, radius: 55, intensity: 1.1 }, noise: 3 },
+    neonlens:    { creative: { fade: 10, vibrance: 30, tintBalance: 8 }, vignette: { amount: -1.6, midpoint: 46, feather: 60 }, glow: { threshold: 150, radius: 80, intensity: 1.35 },
+                   grad: [{ stops: 1.2, angle: 0, pos: 22, width: 55, temp: 35 }] },
+    vhs:         { creative: { fade: 35, vibrance: 12, sharpen: -20 },  vignette: { amount: -1.0, midpoint: 50, feather: 60 }, glow: { threshold: 150, radius: 35, intensity: 0.7 }, noise: 12 },
+    sepia:       { creative: { fade: 34 },                              vignette: { amount: -2.4, midpoint: 44, feather: 75 }, noise: 9 },
+    animefilm:   { creative: { fade: 18, vibrance: 18, tintBalance: 2 }, vignette: { amount: -1.0, midpoint: 50, feather: 60 }, glow: { threshold: 180, radius: 30, intensity: 0.6 }, noise: 3 },
+    shinkai:     { creative: { fade: 6, vibrance: 32, tintBalance: 2, sharpen: 8 }, vignette: { amount: -0.6, midpoint: 52, feather: 70 }, glow: { threshold: 170, radius: 40, intensity: 0.7 },
+                   grad: [{ stops: 0.7, angle: 45, pos: 35, width: 55, temp: 20 }] },
+    animesunset: { creative: { fade: 12, vibrance: 26, tintBalance: 5 }, vignette: { amount: -1.0, midpoint: 48, feather: 62 }, glow: { threshold: 160, radius: 55, intensity: 0.95 },
+                   grad: [{ stops: 0.9, angle: 270, pos: 28, width: 50, temp: 35 }] },
+    neonnight:   { creative: { fade: 8, vibrance: 30, tintBalance: 9 }, vignette: { amount: -1.6, midpoint: 44, feather: 58 }, glow: { threshold: 140, radius: 70, intensity: 1.2 },
+                   grad: [{ stops: -0.7, angle: 90, pos: 60, width: 45, temp: -25 }] },
+    pastelcandy: { creative: { fade: 26, vibrance: 8, tintBalance: 4 }, vignette: { amount: -0.4, midpoint: 55, feather: 72 }, glow: { threshold: 175, radius: 46, intensity: 0.8 } },
+    ghibli:      { creative: { fade: 10, vibrance: 22, tintBalance: -3 }, vignette: { amount: -0.7, midpoint: 50, feather: 66 }, glow: { threshold: 185, radius: 32, intensity: 0.5 }, noise: 2 },
+    cel:         { creative: { fade: 3, vibrance: 20, sharpen: 14 }, vignette: { amount: -0.8, midpoint: 50, feather: 64 }, glow: { threshold: 182, radius: 26, intensity: 0.65 } }
+  };
+
+  // Valores padrao/neutros do Lumetri (imagem original)
+  var NEUTRAL = {
+    temperature: 0, tint: 0, exposure: 0, contrast: 0, saturation: 0,
+    highlights: 0, shadows: 0, whites: 0, blacks: 0
+  };
+
+  var SLIDERS = [
+    { id: "temperature", label: "Temperatura", min: -100, max: 100, step: 1 },
+    { id: "tint",        label: "Tint",        min: -100, max: 100, step: 1 },
+    { id: "exposure",    label: "Exposição",   min: -3,   max: 3,   step: 0.05 },
+    { id: "contrast",    label: "Contraste",   min: -100, max: 100, step: 1 },
+    { id: "saturation",  label: "Saturação",   min: -100, max: 100, step: 1 },
+    { id: "highlights",  label: "Highlights",  min: -100, max: 100, step: 1 },
+    { id: "shadows",     label: "Shadows",     min: -100, max: 100, step: 1 },
+    { id: "whites",      label: "Whites",      min: -100, max: 100, step: 1 },
+    { id: "blacks",      label: "Blacks",      min: -100, max: 100, step: 1 }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  // Log de diagnostico: DESLIGADO por padrao. Cada plog() ligado custa um
+  // evalScript (bloqueante no AE) + append de arquivo; so ative para depurar
+  // com ?aecdebug=1 na URL do painel ou localStorage.setItem("aecDebugLog","1").
+  var DEBUG_LOG = false;
+  try {
+    DEBUG_LOG = /[?&]aecdebug=1/.test(String(location.search || "")) || localStorage.getItem("aecDebugLog") === "1";
+  } catch (eDbg) {}
+  function plog(msg) {
+    if (!DEBUG_LOG) return;
+    try { if (window.console && console.log) console.log("AECDBG| " + msg); } catch (e) {}
+    try {
+      if (cep && typeof cep.evalScript === "function") {
+        cep.evalScript("typeof aecDebugLog === 'function' && aecDebugLog(" + JSON.stringify(String(msg)) + ")", function () {});
+      }
+    } catch (e2) {}
+  }
+
+  function setStatus(text, kind) {
+    var el = $("status");
+    el.textContent = text;
+    el.className = kind || "";
+  }
+
+  function formatValue(slider, value) {
+    if (slider.id === "exposure") return (value > 0 ? "+" : "") + Number(value).toFixed(2);
+    return (value > 0 ? "+" : "") + Math.round(value);
+  }
+
+  // ======================= SLIDERS =======================
+
+  function buildSliders() {
+    var wrap = $("sliders");
+    SLIDERS.forEach(function (s) {
+      var row = document.createElement("div");
+      row.className = "row";
+
+      var label = document.createElement("label");
+      label.textContent = s.label;
+      label.setAttribute("for", "s_" + s.id);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.id = "s_" + s.id;
+      input.min = s.min;
+      input.max = s.max;
+      input.step = s.step;
+      input.value = PRESETS.medium[s.id];
+
+      var out = document.createElement("output");
+      out.id = "o_" + s.id;
+      out.textContent = formatValue(s, input.value);
+
+      input.addEventListener("input", function () {
+        out.textContent = formatValue(s, input.value);
+        updateCompare();
+      });
+
+      row.appendChild(label);
+      row.appendChild(input);
+      row.appendChild(out);
+      wrap.appendChild(row);
+    });
+  }
+
+  function setSliders(params) {
+    SLIDERS.forEach(function (s) {
+      var input = $("s_" + s.id);
+      if (!input) return;
+      input.value = params[s.id];
+      $("o_" + s.id).textContent = formatValue(s, input.value);
+    });
+  }
+
+  function readSliders() {
+    return SLIDERS.map(function (s) {
+      return Number($("s_" + s.id).value);
+    });
+  }
+
+  // ======================= GRAD EXPOSURE =======================
+  // Mesmos limites do main.jsx: stops -3..+3, angulo 0..359, posicao 0..100,
+  // transicao 5..100% da diagonal e temperatura -100..+100. A pilha tem de 1
+  // a 4 grads; o canvas usa coordenadas logicas 288x162 (16:9) desenhadas em
+  // 2x para ficarem nitidas.
+
+  var GRAD_W = 288, GRAD_H = 162;
+  var GRAD_LIMIT = 4;
+  var GRAD_DEFAULT = { stops: 1, angle: 90, pos: 50, width: 35, temp: 0, shape: 0 };
+  var GRAD_STACK = [gradCopy(GRAD_DEFAULT)];
+  var gradSel = 0;
+  var GRAD_SLIDERS = [
+    { id: "stops", label: "Exposição",   min: -3,   max: 3,   step: 0.1 },
+    { id: "angle", label: "Ângulo",      min: 0,    max: 359, step: 1 },
+    { id: "pos",   label: "Posição",     min: 0,    max: 100, step: 1 },
+    { id: "width", label: "Transição",   min: 5,    max: 100, step: 1 },
+    { id: "temp",  label: "Temperatura", min: -100, max: 100, step: 1 }
+  ];
+  var gradCanvas = null, gradCtx = null, gradDrag = false;
+  var gradBase = null, gradBaseCtx = null;
+
+  // Atalhos: definem o grad selecionado e aplicam a pilha na hora.
+  var GRAD_SHORTCUTS = [
+    { id: "ndtop",  label: "ND topo",        desc: "escurece o topo (ND grad)",          g: { stops: -1.2, angle: 90,  pos: 58, width: 38, temp: 0 } },
+    { id: "ndbase", label: "ND base",        desc: "escurece a base",                    g: { stops: -1.0, angle: 270, pos: 58, width: 38, temp: 0 } },
+    { id: "window", label: "Luz de janela",  desc: "luz quente suave entrando pela esquerda", g: { stops: 1.1, angle: 180, pos: 35, width: 50, temp: 30 } },
+    { id: "flare",  label: "Clarão lateral", desc: "clarão quente vindo da direita",     g: { stops: 1.4,  angle: 0,   pos: 22, width: 55, temp: 40 } },
+    { id: "rim",    label: "Contraluz",      desc: "luz quente descendo do topo",        g: { stops: 1.2,  angle: 90,  pos: 40, width: 45, temp: 25 } },
+    { id: "night",  label: "Noite fria",     desc: "topo escuro e frio",                 g: { stops: -1.2, angle: 90,  pos: 62, width: 45, temp: -35 } }
+  ];
+
+  // Presets de grad (pilhas prontas). O usuario tambem pode salvar os seus.
+  var GRAD_PRESETS = [
+    { id: "ndtop",  name: "ND Topo",        desc: "um grad escurecendo o topo",
+      items: [ { stops: -1.2, angle: 90, pos: 58, width: 38, temp: 0 } ] },
+    { id: "window", name: "Luz de Janela",  desc: "luz quente suave pela esquerda",
+      items: [ { stops: 1.1, angle: 180, pos: 35, width: 50, temp: 30 } ] },
+    { id: "flare",  name: "Clarão Lateral", desc: "clarão quente pela direita",
+      items: [ { stops: 1.4, angle: 0, pos: 22, width: 55, temp: 40 } ] },
+    { id: "cine",   name: "Duplo Cinema",   desc: "ND no topo + luz quente no canto inferior direito",
+      items: [ { stops: -1.1, angle: 90, pos: 58, width: 40, temp: 0 }, { stops: 0.8, angle: 315, pos: 70, width: 45, temp: 25 } ] },
+    { id: "golden", name: "Golden Hour",    desc: "luz dourada no canto superior direito + sombra fria no inferior esquerdo",
+      items: [ { stops: 1.1, angle: 35, pos: 30, width: 55, temp: 45 }, { stops: -0.8, angle: 215, pos: 70, width: 42, temp: -10 } ] },
+    { id: "blue",   name: "Noite Azul",     desc: "topo escuro e frio + base levemente azulada",
+      items: [ { stops: -1.2, angle: 90, pos: 62, width: 45, temp: -35 }, { stops: 0.6, angle: 270, pos: 20, width: 50, temp: -20 } ] }
+  ];
+
+  var GRAD_STORAGE_KEY = "aecGradPresets_v1";
+  var GRAD_USER_LIMIT = 12;
+  var gradUserPresets = [];   // [{ name, spec }] salvos no localStorage
+
+  function gradClamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function gradCopy(g) {
+    return {
+      stops: Number(g.stops), angle: Number(g.angle), pos: Number(g.pos),
+      width: Number(g.width), temp: Number(g.temp || 0),
+      shape: g.shape ? 1 : 0
+    };
+  }
+
+  function gradNormalize(g) {
+    var s = Number(g.stops), a = Number(g.angle), p = Number(g.pos), w = Number(g.width), t = Number(g.temp || 0);
+    if (isNaN(s)) s = 0;
+    if (isNaN(a)) a = 0;
+    if (isNaN(p)) p = 50;
+    if (isNaN(w)) w = 35;
+    if (isNaN(t)) t = 0;
+    s = Math.round(gradClamp(s, -3, 3) * 100) / 100;
+    a = Math.round(a) % 360;
+    if (a < 0) a += 360;
+    return {
+      stops: s,
+      angle: a,
+      pos: Math.round(gradClamp(p, 0, 100)),
+      width: Math.round(gradClamp(w, 5, 100)),
+      temp: Math.round(gradClamp(t, -100, 100)),
+      shape: (g.shape !== undefined && g.shape !== null && Number(g.shape) >= 0.5) ? 1 : 0
+    };
+  }
+
+  // "stops,angle,pos,width,temp,shape;..." -> array de grads (ou null)
+  // temp e shape sao opcionais: shape 0 = linear (padrao), 1 = radial/elitico.
+  function parseGradSpec(str) {
+    if (typeof str !== "string") return null;
+    var clean = str.replace(/\s+/g, "");
+    if (!clean) return null;
+    var parts = clean.split(";");
+    var out = [];
+    for (var i = 0; i < parts.length && out.length < GRAD_LIMIT; i++) {
+      if (!parts[i]) return null;
+      var f = parts[i].split(",");
+      if (f.length < 4 || f.length > 6) return null;
+      var nums = [];
+      for (var j = 0; j < f.length; j++) {
+        if (f[j] === "") return null;
+        var n = Number(f[j]);
+        if (isNaN(n)) return null;
+        nums.push(n);
+      }
+      out.push(gradNormalize({
+        stops: nums[0], angle: nums[1], pos: nums[2], width: nums[3],
+        temp: nums.length > 4 ? nums[4] : 0,
+        shape: nums.length > 5 ? nums[5] : 0
+      }));
+    }
+    return out.length ? out : null;
+  }
+
+  function gradSpecOf(g) {
+    var s = g.stops + "," + g.angle + "," + g.pos + "," + g.width + "," + g.temp;
+    if (g.shape) s += ",1";
+    return s;
+  }
+
+  function gradSpec() {
+    return GRAD_STACK.map(gradSpecOf).join(";");
+  }
+
+  // Formato do grad selecionado: 0 = linear, 1 = radial/elíptico
+  function syncGradShapeUI() {
+    var lin = $("gradShapeLinear"), rad = $("gradShapeRadial");
+    if (!lin || !rad) return;
+    var g = curGrad();
+    lin.classList.toggle("active", !g.shape);
+    rad.classList.toggle("active", !!g.shape);
+  }
+
+  function setGradShape(shape) {
+    var g = curGrad();
+    g.shape = shape ? 1 : 0;
+    syncGradShapeUI();
+    renderGradStack();
+    redrawGrad();
+    setStatus(g.shape ? "Grad radial/elíptico: o ponto vira luz/sombra circular; o ângulo posiciona o centro." : "Grad linear: a metade do lado da seta clareia/escurece.", "");
+  }
+
+  // Linear: gira 180°. Radial: troca luz por sombra (inverte a exposição).
+  function invertGradDirection() {
+    var g = curGrad();
+    if (g.shape) {
+      g.stops = Math.round(-g.stops * 10) / 10;
+      if (g.stops === 0) g.stops = 0;
+    } else {
+      g.angle = (g.angle + 180) % 360;
+    }
+    syncGradSliders();
+    renderGradStack();
+    redrawGrad();
+    setStatus(g.shape ? "Radial invertido: luz ↔ sombra." : "Direção invertida: ângulo +180°.", "");
+  }
+
+  function curGrad() {
+    if (gradSel < 0 || gradSel >= GRAD_STACK.length) gradSel = 0;
+    return GRAD_STACK[gradSel];
+  }
+
+  function formatGradValue(id, value) {
+    var v = Number(value);
+    if (id === "stops") return (v > 0 ? "+" : "") + v.toFixed(1);
+    if (id === "angle") return Math.round(v) + "°";
+    if (id === "temp") return (v > 0 ? "+" : "") + Math.round(v);
+    return Math.round(v) + "%";
+  }
+
+  function buildGradSliders() {
+    var wrap = $("gradSliders");
+    if (!wrap) return;
+    GRAD_SLIDERS.forEach(function (s) {
+      var row = document.createElement("div");
+      row.className = "row";
+
+      var label = document.createElement("label");
+      label.textContent = s.label;
+      label.setAttribute("for", "g_" + s.id);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.id = "g_" + s.id;
+      input.min = s.min;
+      input.max = s.max;
+      input.step = s.step;
+
+      var out = document.createElement("output");
+      out.id = "go_" + s.id;
+
+      input.addEventListener("input", function () {
+        var g = curGrad();
+        if (s.id === "stops") g.stops = Math.round(Number(input.value) * 10) / 10;
+        else g[s.id] = Math.round(Number(input.value));
+        out.textContent = formatGradValue(s.id, g[s.id]);
+        renderGradStack();
+        redrawGrad();
+      });
+
+      row.appendChild(label);
+      row.appendChild(input);
+      row.appendChild(out);
+      wrap.appendChild(row);
+    });
+  }
+
+  function syncGradSliders() {
+    var g = curGrad();
+    GRAD_SLIDERS.forEach(function (s) {
+      var input = $("g_" + s.id);
+      if (!input) return;
+      input.value = g[s.id];
+      var out = $("go_" + s.id);
+      if (out) out.textContent = formatGradValue(s.id, g[s.id]);
+    });
+    syncGradShapeUI();
+  }
+
+  // Atualiza o grad selecionado (usado pelo arraste no canvas)
+  function setGradValues(stops, angle, pos, width, temp) {
+    var cur = curGrad();
+    var g = gradNormalize({
+      stops: stops, angle: angle, pos: pos, width: width,
+      temp: temp === undefined ? cur.temp : temp
+    });
+    cur.stops = g.stops; cur.angle = g.angle; cur.pos = g.pos; cur.width = g.width; cur.temp = g.temp;
+    syncGradSliders();
+    renderGradStack();
+    redrawGrad();
+  }
+
+  function updateGradHint() {
+    var el = $("gradHint");
+    if (!el) return;
+    el.textContent = GRAD_STACK.length === 1 ? "1 grad" : GRAD_STACK.length + " grads empilhados";
+  }
+
+  function updateGradLocks() {
+    var add = $("btnGradAdd");
+    if (add) {
+      add.disabled = busy || GRAD_STACK.length >= GRAD_LIMIT;
+      add.title = GRAD_STACK.length >= GRAD_LIMIT ? "Máximo de " + GRAD_LIMIT + " grads empilhados" : "Adiciona um grad à pilha (editado no quadro e nos sliders)";
+    }
+    var xs = document.querySelectorAll("#gradStack .grad-x");
+    for (var i = 0; i < xs.length; i++) xs[i].disabled = busy || GRAD_STACK.length <= 1;
+  }
+
+  function removeGradAt(i) {
+    if (GRAD_STACK.length <= 1) return;
+    GRAD_STACK.splice(i, 1);
+    if (gradSel >= GRAD_STACK.length) gradSel = GRAD_STACK.length - 1;
+    else if (gradSel > i) gradSel--;
+    renderGradStack();
+    syncGradSliders();
+    redrawGrad();
+    setStatus("Grad removido da pilha. Clique em Aplicar grad exposure para atualizar o After Effects.", "");
+  }
+
+  function renderGradStack() {
+    var wrap = $("gradStack");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    GRAD_STACK.forEach(function (g, i) {
+      var item = document.createElement("span");
+      item.className = "grad-item" + (i === gradSel ? " active" : "");
+      item.setAttribute("data-idx", String(i));
+
+      var pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "grad-pill";
+      pick.setAttribute("data-idx", String(i));
+      pick.title = "Editar o grad " + (i + 1) + " (temperatura " + formatGradValue("temp", g.temp) + ")";
+      var idx = document.createElement("span");
+      idx.className = "gp-idx";
+      idx.textContent = String(i + 1);
+      var sum = document.createElement("span");
+      sum.className = "gp-sum";
+      sum.textContent = (g.stops > 0 ? "+" : "") + g.stops.toFixed(1) + (g.shape ? " · radial " : " · ") + g.angle + "°";
+      pick.appendChild(idx);
+      pick.appendChild(sum);
+      pick.addEventListener("click", function () {
+        gradSel = i;
+        renderGradStack();
+        syncGradSliders();
+        redrawGrad();
+      });
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "grad-x";
+      del.setAttribute("data-idx", String(i));
+      del.textContent = "×";
+      del.title = GRAD_STACK.length <= 1 ? "A pilha precisa de pelo menos 1 grad" : "Remover o grad " + (i + 1) + " da pilha";
+      del.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        removeGradAt(i);
+      });
+
+      item.appendChild(pick);
+      item.appendChild(del);
+      wrap.appendChild(item);
+    });
+
+    var add = document.createElement("button");
+    add.type = "button";
+    add.id = "btnGradAdd";
+    add.className = "grad-add";
+    add.textContent = "+ Grad";
+    add.addEventListener("click", function () {
+      if (GRAD_STACK.length >= GRAD_LIMIT) return;
+      GRAD_STACK.push(gradNormalize({ stops: -1, angle: 270, pos: 58, width: 38, temp: 0 }));
+      gradSel = GRAD_STACK.length - 1;
+      renderGradStack();
+      syncGradSliders();
+      redrawGrad();
+      setStatus("Grad " + GRAD_STACK.length + " adicionado à pilha. Ajuste os valores e clique em Aplicar grad exposure.", "");
+    });
+    wrap.appendChild(add);
+
+    updateGradHint();
+    updateGradLocks();
+  }
+
+  // Substitui a pilha do editor (usado pelos presets e pela sincronizacao com o AE)
+  function setGradStack(list, selIdx) {
+    if (!list || !list.length) return;
+    var out = [];
+    for (var i = 0; i < list.length && out.length < GRAD_LIMIT; i++) out.push(gradNormalize(list[i]));
+    if (!out.length) return;
+    GRAD_STACK = out;
+    var s = Number(selIdx);
+    if (isNaN(s) || s < 0) s = 0;
+    gradSel = Math.min(out.length - 1, Math.round(s));
+    renderGradStack();
+    syncGradSliders();
+    redrawGrad();
+  }
+
+  // Le a pilha de grads que ja esta na composicao ativa e atualiza o editor
+  function syncGradFromAE() {
+    if (!cep || typeof cep.evalScript !== "function" || busy) return;
+    cep.evalScript("typeof aecGetGrad === 'function' ? aecGetGrad() : 'none'", function (res) {
+      if (busy || typeof res !== "string" || !res || res === "none") return;
+      var list = parseGradSpec(res);
+      if (list && list.length) setGradStack(list, 0);
+    });
+  }
+
+  // Simula a pilha de grads (exposicao + temperatura) sobre um ImageData.
+  // Mesma geometria do main.jsx: s0=(pos/100-0.5)*L, tw=max(0.03,width/100)*L,
+  // mascara suave (smoothstep) na faixa [s0-tw/2, s0+tw/2] ao longo da direcao.
+  // Usada no quadro da aba Grad e nas previas dos looks que tem grad.
+  function applyGradSim(img, grads) {
+    if (!img || !grads || !grads.length) return;
+    var w = img.width, h = img.height, px = img.data;
+    var L = Math.sqrt(w * w + h * h);
+    var cx = w / 2, cy = h / 2;
+    var pre = [];
+    for (var gi = 0; gi < grads.length; gi++) {
+      var g = grads[gi];
+      var rad = g.angle * Math.PI / 180;
+      var dx = Math.cos(rad), dy = -Math.sin(rad);
+      var nx = -dy, ny = dx;
+      var s0 = (g.pos / 100 - 0.5) * L;
+      var tw = Math.max(0.03, g.width / 100) * L;
+      var t = (g.temp || 0) / 300;
+      var tr = t * 1.2, tg = t * 0.15, tb = -t * 1.2;
+      var tbl = [];
+      for (var j = 0; j <= 64; j++) {
+        var f = j / 64;
+        var wt = f * f * (3 - 2 * f);
+        tbl.push({ m: Math.pow(2, g.stops * wt), r: 1 + tr * wt, g: 1 + tg * wt, b: 1 + tb * wt });
+      }
+      if (g.shape) {
+        // radial/eliptico: elipse centrada em s0 com semi-eixos a = tw/2 e
+        // b = 0.72*a; peso 1 no centro, 0 na elipse de semi-eixos (2a, 2b)
+        pre.push({ radial: true, dx: dx, dy: dy, nx: nx, ny: ny, s0: s0, a: tw / 2, b: tw / 2 * 0.72, tbl: tbl });
+      } else {
+        pre.push({ radial: false, dx: dx, dy: dy, s0: s0 - tw / 2, inv: 1 / tw, tbl: tbl });
+      }
+    }
+    for (var y = 0, i = 0; y < h; y++) {
+      var py = y - cy;
+      for (var x = 0; x < w; x++, i += 4) {
+        var pxc = x - cx;
+        var r = px[i] / 255, gg = px[i + 1] / 255, b = px[i + 2] / 255;
+        for (var k = 0; k < pre.length; k++) {
+          var G = pre[k];
+          var m;
+          if (G.radial) {
+            var u = pxc * G.dx + py * G.dy - G.s0;
+            var v = pxc * G.nx + py * G.ny;
+            var dd = Math.sqrt((u * u) / (G.a * G.a) + (v * v) / (G.b * G.b));
+            m = 1 - dd / 2;
+          } else {
+            m = ((pxc * G.dx + py * G.dy) - G.s0) * G.inv;
+          }
+          if (m <= 0) continue;
+          if (m > 1) m = 1;
+          var T = G.tbl[Math.round(m * 64)];
+          r = T.m * T.r * r;
+          gg = T.m * T.g * gg;
+          b = T.m * T.b * b;
+          if (r < 0) r = 0; else if (r > 1) r = 1;
+          if (gg < 0) gg = 0; else if (gg > 1) gg = 1;
+          if (b < 0) b = 0; else if (b > 1) b = 1;
+        }
+        px[i] = r * 255;
+        px[i + 1] = gg * 255;
+        px[i + 2] = b * 255;
+      }
+    }
+  }
+
+  function gradRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // Cena ilustrativa: céu, sol, montanhas e colina (coordenadas logicas 288x162)
+  function drawGradScene(ctx) {
+    var w = GRAD_W, h = GRAD_H;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, w, h);
+
+    var sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#1d2b52");
+    sky.addColorStop(0.5, "#3e5488");
+    sky.addColorStop(0.76, "#c47f5e");
+    sky.addColorStop(1, "#efbd85");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    var sun = ctx.createRadialGradient(212, 54, 2, 212, 54, 42);
+    sun.addColorStop(0, "rgba(255,244,214,0.95)");
+    sun.addColorStop(0.3, "rgba(255,210,142,0.55)");
+    sun.addColorStop(1, "rgba(255,170,90,0)");
+    ctx.fillStyle = sun;
+    ctx.beginPath(); ctx.arc(212, 54, 42, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff1c9";
+    ctx.beginPath(); ctx.arc(212, 54, 10, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#33406e";
+    ctx.beginPath();
+    ctx.moveTo(0, 122); ctx.lineTo(36, 100); ctx.lineTo(70, 116); ctx.lineTo(104, 94);
+    ctx.lineTo(140, 118); ctx.lineTo(182, 96); ctx.lineTo(220, 116); ctx.lineTo(256, 100);
+    ctx.lineTo(288, 118); ctx.lineTo(288, 162); ctx.lineTo(0, 162); ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = "#1b2440";
+    ctx.beginPath();
+    ctx.moveTo(0, 132); ctx.quadraticCurveTo(70, 120, 140, 134);
+    ctx.quadraticCurveTo(220, 146, 288, 128);
+    ctx.lineTo(288, 162); ctx.lineTo(0, 162); ctx.closePath(); ctx.fill();
+  }
+
+  // Desenha a cena com todos os grads simulados + as guias do grad selecionado
+  function redrawGrad() {
+    if (!gradCtx || !gradBaseCtx) return;
+    drawGradScene(gradBaseCtx);
+    var img = gradBaseCtx.getImageData(0, 0, GRAD_W, GRAD_H);
+    applyGradSim(img, GRAD_STACK);
+    gradBaseCtx.putImageData(img, 0, 0);
+
+    var ctx = gradCtx;
+    var w = GRAD_W, h = GRAD_H;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.imageSmoothingEnabled = true;
+    ctx.clearRect(0, 0, w * 2, h * 2);
+    ctx.drawImage(gradBase, 0, 0, w * 2, h * 2);
+
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    var cx = w / 2, cy = h / 2;
+    var L = Math.sqrt(w * w + h * h);
+    var sel = curGrad();
+
+    function drawGradLines(g, active) {
+      var rad = g.angle * Math.PI / 180;
+      var dx = Math.cos(rad), dy = -Math.sin(rad);
+      var nx = -dy, ny = dx;
+      var s0 = (g.pos / 100 - 0.5) * L;
+      var tw = Math.max(0.03, g.width / 100) * L;
+      if (g.shape) {
+        // radial/eliptico: contorno da elipse (centro no ponto) + limite externo
+        var ecx = cx + dx * s0, ecy = cy + dy * s0;
+        var ea = tw / 2, eb = ea * 0.72;
+        var rot = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+        if (active) {
+          ctx.strokeStyle = "rgba(255,255,255,0.30)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.ellipse(ecx, ecy, ea * 2, eb * 2, rot, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = 1.4; ctx.setLineDash([]);
+          ctx.beginPath(); ctx.ellipse(ecx, ecy, ea, eb, rot, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          ctx.strokeStyle = "rgba(255,255,255,0.42)"; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.ellipse(ecx, ecy, ea, eb, rot, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+      function ln(s, color, lw, dash) {
+        var lx = cx + dx * s, ly = cy + dy * s;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        if (dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(lx - nx * L, ly - ny * L);
+        ctx.lineTo(lx + nx * L, ly + ny * L);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (active) {
+        ln(s0 - tw / 2, "rgba(255,255,255,0.30)", 1, [3, 3]);
+        ln(s0 + tw / 2, "rgba(255,255,255,0.30)", 1, [3, 3]);
+        ln(s0, "rgba(255,255,255,0.95)", 1.4, null);
+      } else {
+        ln(s0, "rgba(255,255,255,0.42)", 1, [5, 4]);
+      }
+    }
+
+    // grads nao selecionados primeiro (mais discretos), selecionado por cima
+    var order = [];
+    for (var i = 0; i < GRAD_STACK.length; i++) if (i !== gradSel) order.push(i);
+    order.push(gradSel);
+    for (var k = 0; k < order.length; k++) {
+      drawGradLines(GRAD_STACK[order[k]], order[k] === gradSel);
+    }
+
+    // geometria do grad selecionado
+    var srad = sel.angle * Math.PI / 180;
+    var dxs = Math.cos(srad), dys = -Math.sin(srad);
+    var s0s = (sel.pos / 100 - 0.5) * L;
+
+    // alca na linha central (limitada a area visivel)
+    var hpx = gradClamp(cx + dxs * s0s, 12, w - 12);
+    var hpy = gradClamp(cy + dys * s0s, 12, h - 12);
+
+    // seta do sentido em que a exposicao aumenta: sai da alca; se a alca
+    // estiver colada na borda, a seta fica no centro do quadro
+    function drawArrow(sx, sy, ex, ey) {
+      var vx = ex - sx, vy = ey - sy;
+      var vl = Math.sqrt(vx * vx + vy * vy);
+      if (vl < 6) return;
+      var ux = vx / vl, uy = vy / vl;
+      var baseX = ex - ux * 8, baseY = ey - uy * 8;
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.92)";
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(baseX, baseY); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(baseX - uy * 4, baseY + ux * 4);
+      ctx.lineTo(baseX + uy * 4, baseY - ux * 4);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    var startD = 11, arrowLen = 27;
+    var room = 1e9;
+    if (dxs > 0.000001) room = Math.min(room, (w - 10 - hpx) / dxs);
+    if (dxs < -0.000001) room = Math.min(room, (10 - hpx) / dxs);
+    if (dys > 0.000001) room = Math.min(room, (h - 10 - hpy) / dys);
+    if (dys < -0.000001) room = Math.min(room, (10 - hpy) / dys);
+    var arrowFwd = Math.min(arrowLen, room - startD);
+    if (arrowFwd >= 12) {
+      drawArrow(hpx + dxs * startD, hpy + dys * startD,
+                hpx + dxs * (startD + arrowFwd), hpy + dys * (startD + arrowFwd));
+    } else {
+      drawArrow(cx + dxs * 9, cy + dys * 9, cx + dxs * 34, cy + dys * 34);
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(hpx, hpy, 8, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(18, 22, 34, 0.72)"; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(hpx, hpy, 2.6, 0, Math.PI * 2);
+    ctx.fillStyle = "#7fc0ff"; ctx.fill();
+    ctx.restore();
+
+    // etiqueta: stops + temperatura (+ indice na pilha se houver mais de um)
+    var st = sel.stops;
+    var label = (st > 0 ? "+" : "") + st.toFixed(1) + " stop" + (Math.abs(st) === 1 ? "" : "s");
+    if (sel.shape) label += " · radial";
+    if (sel.temp) label += " · " + (sel.temp > 0 ? "+" : "") + sel.temp;
+    if (GRAD_STACK.length > 1) label += " · " + (gradSel + 1) + "/" + GRAD_STACK.length;
+    ctx.save();
+    ctx.font = "600 10px 'Segoe UI', Tahoma, sans-serif";
+    var lw = ctx.measureText(label).width;
+    gradRoundRect(ctx, 6, 6, lw + 12, 18, 4);
+    ctx.fillStyle = "rgba(10, 12, 18, 0.62)"; ctx.fill();
+    ctx.fillStyle = st > 0 ? "#ffe2b8" : (st < 0 ? "#b8c8e8" : "#e0e0e0");
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, 12, 15.5);
+    ctx.restore();
+  }
+
+  // Arraste no canvas: a direcao vai do centro ate o ponteiro (lado iluminado/
+  // escurecido) e a linha central passa pelo ponteiro. Age no grad selecionado.
+  function gradPointer(ev) {
+    if (!gradCanvas) return;
+    var rect = gradCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var mx = (ev.clientX - rect.left) / rect.width * GRAD_W;
+    var my = (ev.clientY - rect.top) / rect.height * GRAD_H;
+    var vx = mx - GRAD_W / 2, vy = my - GRAD_H / 2;
+    var dist = Math.sqrt(vx * vx + vy * vy);
+    if (dist < 8) return;
+    var ang = Math.atan2(-vy, vx) * 180 / Math.PI;
+    if (ang < 0) ang += 360;
+    var L = Math.sqrt(GRAD_W * GRAD_W + GRAD_H * GRAD_H);
+    var g = curGrad();
+    setGradValues(g.stops, Math.round(ang) % 360, 50 + dist / L * 100, g.width, g.temp);
+  }
+
+  // ---------- atalhos e presets de grad ----------
+
+  function makeGradChip(label, title, onClick) {
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = label;
+    chip.title = title;
+    chip.addEventListener("click", onClick);
+    return chip;
+  }
+
+  function renderGradShortcuts() {
+    var wrap = $("gradShortcuts");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    GRAD_SHORTCUTS.forEach(function (sc) {
+      wrap.appendChild(makeGradChip(sc.label, sc.desc + " — define o grad selecionado e aplica a pilha na hora", function () {
+        pushPanelUndo("atalho grad: " + sc.label);
+        var g = gradNormalize(sc.g);
+        var cur = curGrad();
+        cur.stops = g.stops; cur.angle = g.angle; cur.pos = g.pos; cur.width = g.width; cur.temp = g.temp; cur.shape = g.shape;
+        renderGradStack();
+        syncGradSliders();
+        redrawGrad();
+        applyGradStackNow();
+      }));
+    });
+  }
+
+  function loadGradUserPresets() {
+    gradUserPresets = [];
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(GRAD_STORAGE_KEY) : null;
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || !data.length) return;
+      for (var i = 0; i < data.length; i++) {
+        var name = String(data[i].name || "").replace(/^\s+|\s+$/g, "").slice(0, 24);
+        var list = parseGradSpec(String(data[i].spec || ""));
+        if (!name || !list) continue;
+        gradUserPresets.push({ name: name, spec: list.map(gradSpecOf).join(";") });
+      }
+    } catch (e) {
+      gradUserPresets = [];
+    }
+  }
+
+  function saveGradUserPresets() {
+    try {
+      if (window.localStorage) window.localStorage.setItem(GRAD_STORAGE_KEY, JSON.stringify(gradUserPresets));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function renderGradPresets() {
+    var wrap = $("gradPresets");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    GRAD_PRESETS.forEach(function (p) {
+      wrap.appendChild(makeGradChip(p.name, p.desc + " — substitui a pilha e aplica na hora", function () {
+        pushPanelUndo("grad: " + p.name);
+        setGradStack(p.items, 0);
+        applyGradStackNow();
+      }));
+    });
+    gradUserPresets.forEach(function (p, i) {
+      var box = document.createElement("span");
+      box.className = "grad-user-wrap";
+      var chip = makeGradChip(p.name, "Preset salvo — substitui a pilha e aplica na hora", function () {
+        var list = parseGradSpec(p.spec);
+        if (!list) return;
+        pushPanelUndo("grad: " + p.name);
+        setGradStack(list, 0);
+        applyGradStackNow();
+      });
+      chip.className = "chip grad-user";
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "grad-x grad-user-del";
+      del.textContent = "×";
+      del.title = "Apagar o preset salvo \"" + p.name + "\"";
+      del.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        gradUserPresets.splice(i, 1);
+        saveGradUserPresets();
+        renderGradPresets();
+        setStatus("Preset de grad removido: " + p.name, "");
+      });
+      box.appendChild(chip);
+      box.appendChild(del);
+      wrap.appendChild(box);
+    });
+  }
+
+  function saveCurrentGradPreset() {
+    var input = $("gradPresetName");
+    if (!input) return;
+    var name = String(input.value || "").replace(/^\s+|\s+$/g, "");
+    if (!name) {
+      setStatus("ERRO: digite um nome para salvar o preset de grad.", "err");
+      try { input.focus(); } catch (e) {}
+      return;
+    }
+    name = name.slice(0, 24);
+    var spec = gradSpec();
+    var found = -1;
+    for (var i = 0; i < gradUserPresets.length; i++) {
+      if (gradUserPresets[i].name.toLowerCase() === name.toLowerCase()) { found = i; break; }
+    }
+    if (found < 0 && gradUserPresets.length >= GRAD_USER_LIMIT) {
+      setStatus("ERRO: limite de " + GRAD_USER_LIMIT + " presets de grad salvos — apague um antes de salvar outro.", "err");
+      return;
+    }
+    if (found >= 0) gradUserPresets[found] = { name: name, spec: spec };
+    else gradUserPresets.push({ name: name, spec: spec });
+    var ok = saveGradUserPresets();
+    input.value = "";
+    renderGradPresets();
+    if (ok) setStatus("OK: preset de grad \"" + name + "\" salvo (" + GRAD_STACK.length + " grad(s)).", "ok");
+    else setStatus("ERRO: não foi possível gravar o preset (armazenamento indisponível).", "err");
+  }
+
+  function applyGradStack() {
+    pushPanelUndo("aplicar grad exposure");
+    applyGradStackNow();
+  }
+
+  // Envia a pilha atual sem mexer no historico (usado por quem ja guardou o snapshot)
+  function applyGradStackNow() {
+    activeFxGrads = null;
+    activeFxGradsFromLook = false;
+    var list = [];
+    for (var i = 0; i < GRAD_STACK.length; i++) list.push(gradCopy(GRAD_STACK[i]));
+    activeFxGrads = list;
+    updateCompare();
+    run("aecApplyGradStack('" + gradSpec() + "')");
+  }
+
+  // ======================= MEUS PRESETS (salvos no painel) =======================
+  // Um preset salvo guarda os 9 ajustes dos sliders, os extras do look/preset
+  // ativo (Creative, Vignette, Glow, Grain) e os grads aplicados no After
+  // Effects no momento de salvar. Ficam no localStorage do painel
+  // (aecUserPresets_v1) e aparecem em "Meus presets", na aba Presets.
+
+  var USER_PRESET_KEY = "aecUserPresets_v1";
+  var USER_PRESET_LIMIT = 24;
+  var USER_PRESET_NAME_MAX = 28;
+  var userPresets = [];      // [{ id, name, params, fx }]
+  var userPresetSeq = 0;
+  var activeFx = null;       // extras do look/preset ativo: { creative, vignette, glow, noise } ou null
+  var savingUserPreset = false;
+
+  function userNum(v, fallback) {
+    var n = Number(v);
+    return (typeof n === "number" && isFinite(n)) ? n : fallback;
+  }
+
+  function clampNum(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function userPresetId() {
+    userPresetSeq++;
+    return "up_" + (new Date().getTime()).toString(36) + "_" + userPresetSeq;
+  }
+
+  // Literal de string JS 100% ASCII (escapa nao-ASCII como \uXXXX), para
+  // passar nomes com acento/aspas com seguranca pelo evalScript do CEP.
+  function jsString(s) {
+    return "\"" + String(s).replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/[\u0000-\u001f\u007f-\uffff]/g, function (ch) {
+      return "\\u" + ("0000" + ch.charCodeAt(0).toString(16)).slice(-4);
+    }) + "\"";
+  }
+
+  function fillCreative(c) {
+    c = c || {};
+    return {
+      fade: userNum(c.fade, 0), sharpen: userNum(c.sharpen, 0),
+      vibrance: userNum(c.vibrance, 0), saturation: userNum(c.saturation, 0),
+      tintBalance: userNum(c.tintBalance, 0)
+    };
+  }
+
+  function fillVignette(v) {
+    v = v || {};
+    return {
+      amount: userNum(v.amount, 0), midpoint: userNum(v.midpoint, 50),
+      roundness: userNum(v.roundness, 0), feather: userNum(v.feather, 50)
+    };
+  }
+
+  function fillGlow(g) {
+    g = g || {};
+    return {
+      threshold: userNum(g.threshold, 153), radius: userNum(g.radius, 10),
+      intensity: userNum(g.intensity, 1)
+    };
+  }
+
+  // Somente os extras de um look/preset (sem grad): { creative, vignette, glow, noise }
+  function fxExtras(src) {
+    if (!src) return null;
+    var has = src.creative || src.vignette || src.glow || userNum(src.noise, 0) > 0;
+    if (!has) return null;
+    return {
+      creative: src.creative ? fillCreative(src.creative) : null,
+      vignette: src.vignette ? fillVignette(src.vignette) : null,
+      glow: src.glow ? fillGlow(src.glow) : null,
+      noise: clampNum(userNum(src.noise, 0), 0, 100)
+    };
+  }
+
+  function userFxAny(fx) {
+    return !!(fx && (fx.creative || fx.vignette || fx.glow || userNum(fx.noise, 0) > 0 || (fx.grad && fx.grad.length)));
+  }
+
+  // Normaliza um fx vindo do localStorage/JSON (creative/vignette/glow/noise/grad)
+  function fxSanitize(src) {
+    if (!src || typeof src !== "object") return null;
+    var ex = fxExtras(src);
+    var fx = {
+      creative: ex ? ex.creative : null,
+      vignette: ex ? ex.vignette : null,
+      glow: ex ? ex.glow : null,
+      noise: ex ? ex.noise : 0,
+      grad: []
+    };
+    if (src.grad) {
+      if (typeof src.grad === "string") {
+        fx.grad = parseGradSpec(src.grad) || [];
+      } else if (src.grad.length) {
+        var pieces = [];
+        for (var i = 0; i < src.grad.length && i < GRAD_LIMIT; i++) pieces.push(gradSpecOf(gradNormalize(src.grad[i])));
+        fx.grad = parseGradSpec(pieces.join(";")) || [];
+      }
+    }
+    if (!userFxAny(fx)) return null;
+    return fx;
+  }
+
+  function paramsSanitize(src) {
+    var out = {};
+    for (var i = 0; i < SLIDERS.length; i++) {
+      var s = SLIDERS[i];
+      var v = clampNum(userNum(src ? src[s.id] : 0, 0), s.min, s.max);
+      out[s.id] = s.id === "exposure" ? Math.round(v * 100) / 100 : Math.round(v);
+    }
+    return out;
+  }
+
+  function currentSliderParams() {
+    var vals = readSliders();
+    var p = {};
+    for (var i = 0; i < SLIDERS.length; i++) p[SLIDERS[i].id] = vals[i];
+    return paramsSanitize(p);
+  }
+
+  // Spec enviado ao main.jsx (aecApplyUserPreset): params|creative|vignette|glow|noise|grad
+  function userPresetSpec(p) {
+    var fx = p.fx || null;
+    var cr = fx && fx.creative ? fillCreative(fx.creative) : null;
+    var vg = fx && fx.vignette ? fillVignette(fx.vignette) : null;
+    var gl = fx && fx.glow ? fillGlow(fx.glow) : null;
+    var gradList = fx && fx.grad && fx.grad.length ? fx.grad : null;
+    var pp = paramsSanitize(p.params);
+    var pv = [];
+    for (var i = 0; i < SLIDERS.length; i++) pv.push(String(pp[SLIDERS[i].id]));
+    return [
+      pv.join(","),
+      cr ? [cr.fade, cr.sharpen, cr.vibrance, cr.saturation, cr.tintBalance].join(",") : "-",
+      vg ? [vg.amount, vg.midpoint, vg.roundness, vg.feather].join(",") : "-",
+      gl ? [gl.threshold, gl.radius, gl.intensity].join(",") : "-",
+      fx && userNum(fx.noise, 0) > 0 ? String(userNum(fx.noise, 0)) : "0",
+      gradList ? gradList.map(gradSpecOf).join(";") : "-"
+    ].join("|");
+  }
+
+  function loadUserPresets() {
+    userPresets = [];
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(USER_PRESET_KEY) : null;
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || !data.length) return;
+      for (var i = 0; i < data.length && userPresets.length < USER_PRESET_LIMIT; i++) {
+        var item = data[i] || {};
+        var name = String(item.name === undefined || item.name === null ? "" : item.name).replace(/^\s+|\s+$/g, "").slice(0, USER_PRESET_NAME_MAX).replace(/^\s+|\s+$/g, "");
+        if (!name) continue;
+        userPresets.push({
+          id: userPresetId(),
+          name: name,
+          params: paramsSanitize(item.params),
+          fx: fxSanitize(item.fx)
+        });
+      }
+    } catch (e) {
+      userPresets = [];
+    }
+  }
+
+  function saveUserPresets() {
+    try {
+      if (!window.localStorage) return false;
+      var data = [];
+      for (var i = 0; i < userPresets.length; i++) {
+        var p = userPresets[i];
+        data.push({ name: p.name, params: p.params, fx: p.fx });
+      }
+      window.localStorage.setItem(USER_PRESET_KEY, JSON.stringify(data));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function fxParts(fx) {
+    if (!fx) return "";
+    var parts = ["Cor"];
+    if (fx.vignette) parts.push("Vinheta");
+    if (fx.glow) parts.push("Glow");
+    if (userNum(fx.noise, 0) > 0) parts.push("Grão");
+    if (fx.grad && fx.grad.length) parts.push("Grad");
+    return parts.join(" + ");
+  }
+
+  function computeUserPreset(p) {
+    if (!baseData || !baseCtx) return;
+    var card = cards[p.id];
+    if (!card || !card.ctx) return;
+    var spec = userPresetSpec(p);
+    // Reaproveita a previa ja calculada para este mesmo preset/frame
+    // (ex.: ao apagar outro preset ou redesenhar os cards).
+    if (!presetData[p.id] || userPreviewCache[p.id] !== spec) {
+      var out = baseCtx.createImageData(W, H);
+      applyLook(baseData, out, p.params, p.fx || null);
+      presetData[p.id] = out;
+      userPreviewCache[p.id] = spec;
+    }
+    drawPreset(p.id);
+  }
+
+  function clearUserCards() {
+    // Os dados calculados (presetData/cache) sao preservados para reuso;
+    // os cards (canvas/ctx) sao recriados em renderUserPresets.
+    var ids = [];
+    for (var id in cards) {
+      if (cards.hasOwnProperty(id) && id.indexOf("up_") === 0) ids.push(id);
+    }
+    for (var i = 0; i < ids.length; i++) delete cards[ids[i]];
+  }
+
+  function deleteUserPreset(id) {
+    for (var i = 0; i < userPresets.length; i++) {
+      if (userPresets[i].id === id) {
+        var name = userPresets[i].name;
+        userPresets.splice(i, 1);
+        saveUserPresets();
+        renderUserPresets();
+        setStatus("Preset removido: " + name, "");
+        return;
+      }
+    }
+  }
+
+  function applyUserPreset(p) {
+    pushPanelUndo("aplicar " + p.name);
+    setActivePreset(p.id);
+    setSliders(p.params);
+    activeFx = fxExtras(p.fx);
+    activeFxGrads = (p.fx && p.fx.grad && p.fx.grad.length) ? p.fx.grad.map(gradNormalize) : null;
+    activeFxGradsFromLook = !!(activeFxGrads && activeFxGrads.length);
+    panelStateApplied = true;
+    pushRecent(p.id);
+    updateCompare();
+    run(intensityPrefix() + "aecApplyUserPreset(" + jsString(p.name) + "," + jsString(userPresetSpec(p)) + ")");
+  }
+
+  // Renomeia um preset do usuario (o nome nao pode repetir outro)
+  function commitUserPresetRename(p, newName) {
+    newName = String(newName === undefined || newName === null ? "" : newName).replace(/^\s+|\s+$/g, "").slice(0, USER_PRESET_NAME_MAX).replace(/^\s+|\s+$/g, "");
+    if (!newName) {
+      setStatus("ERRO: o nome do preset não pode ficar vazio.", "err");
+      renderUserPresets();
+      return;
+    }
+    if (newName === p.name) { renderUserPresets(); return; }
+    for (var i = 0; i < userPresets.length; i++) {
+      if (userPresets[i] !== p && userPresets[i].name.toLowerCase() === newName.toLowerCase()) {
+        setStatus("ERRO: já existe um preset chamado \"" + newName + "\".", "err");
+        renderUserPresets();
+        return;
+      }
+    }
+    p.name = newName;
+    saveUserPresets();
+    renderUserPresets();
+    setStatus("OK: preset renomeado para \"" + newName + "\".", "ok");
+  }
+
+  // Troca o nome do card por um campo de texto (Enter/blur salva, Esc cancela)
+  function beginRenameUserPreset(p) {
+    if (busy) return;
+    var card = cards[p.id] && cards[p.id].el;
+    if (!card) return;
+    var nameEl = card.querySelector(".preset-name");
+    if (!nameEl) return;
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "preset-name-input";
+    input.maxLength = USER_PRESET_NAME_MAX;
+    input.value = p.name;
+    input.setAttribute("aria-label", "Novo nome do preset");
+    nameEl.parentNode.replaceChild(input, nameEl);
+    var done = false;
+    function finish(commit) {
+      if (done) return;
+      done = true;
+      if (commit) commitUserPresetRename(p, input.value);
+      else renderUserPresets();
+    }
+    input.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    input.addEventListener("keydown", function (ev) {
+      ev.stopPropagation();
+      if (ev.key === "Enter" || ev.keyCode === 13) { ev.preventDefault(); finish(true); }
+      else if (ev.key === "Escape" || ev.keyCode === 27) { ev.preventDefault(); finish(false); }
+    });
+    input.addEventListener("blur", function () { finish(true); });
+    try { input.focus(); input.select(); } catch (e) {}
+  }
+
+  // Cria uma copia do preset com nome unico ("Nome (cópia)", "Nome (2)"...)
+  function duplicateUserPreset(p) {
+    if (userPresets.length >= USER_PRESET_LIMIT) {
+      setStatus("ERRO: limite de " + USER_PRESET_LIMIT + " presets salvos — apague um antes de duplicar.", "err");
+      return;
+    }
+    function taken(name) {
+      for (var i = 0; i < userPresets.length; i++) {
+        if (userPresets[i].name.toLowerCase() === name.toLowerCase()) return true;
+      }
+      return false;
+    }
+    var name = (p.name.slice(0, USER_PRESET_NAME_MAX - 8) + " (cópia)").replace(/^\s+|\s+$/g, "");
+    var n = 2;
+    while (taken(name)) {
+      var suf = " (" + n + ")";
+      name = (p.name.slice(0, USER_PRESET_NAME_MAX - suf.length) + suf).replace(/^\s+|\s+$/g, "");
+      n++;
+    }
+    var copy = {
+      id: userPresetId(),
+      name: name,
+      params: JSON.parse(JSON.stringify(p.params)),
+      fx: p.fx ? JSON.parse(JSON.stringify(p.fx)) : null
+    };
+    var idx = -1;
+    for (var j = 0; j < userPresets.length; j++) if (userPresets[j] === p) { idx = j; break; }
+    if (idx < 0) userPresets.push(copy); else userPresets.splice(idx + 1, 0, copy);
+    saveUserPresets();
+    renderUserPresets();
+    setStatus("OK: preset duplicado como \"" + name + "\".", "ok");
+  }
+
+  function createUserPresetCard(p) {
+    var summary = fxParts(p.fx);
+    var favOn = isFav(p.id);
+    var card = document.createElement("div");
+    card.className = "preset-card user-preset-card" + (favOn ? " is-fav" : "");
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("data-preset", p.id);
+    card.title = "Aplicar " + p.name + (summary ? " (" + summary + ")" : "");
+
+    var canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    canvas.className = "thumb";
+    canvas.setAttribute("data-preset", p.id);
+
+    var badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = "antes";
+
+    var fav = document.createElement("span");
+    fav.className = "fav-star" + (favOn ? " on" : "");
+    fav.textContent = favOn ? "★" : "☆";
+    fav.title = "Favoritar / desfavoritar";
+    fav.setAttribute("role", "button");
+    fav.setAttribute("data-fav", p.id);
+    fav.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      toggleFav(p.id);
+    });
+
+    var tools = document.createElement("span");
+    tools.className = "user-tools";
+
+    var dup = document.createElement("span");
+    dup.className = "user-tool user-dup";
+    dup.textContent = "⧉";
+    dup.title = "Duplicar o preset \"" + p.name + "\"";
+    dup.setAttribute("role", "button");
+    dup.setAttribute("aria-label", "Duplicar preset " + p.name);
+    dup.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      duplicateUserPreset(p);
+    });
+
+    var ren = document.createElement("span");
+    ren.className = "user-tool user-ren";
+    ren.textContent = "✎";
+    ren.title = "Renomear o preset \"" + p.name + "\"";
+    ren.setAttribute("role", "button");
+    ren.setAttribute("aria-label", "Renomear preset " + p.name);
+    ren.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      beginRenameUserPreset(p);
+    });
+
+    var del = document.createElement("span");
+    del.className = "user-del";
+    del.textContent = "×";
+    del.title = "Apagar o preset \"" + p.name + "\"";
+    del.setAttribute("role", "button");
+    del.setAttribute("aria-label", "Apagar preset " + p.name);
+    del.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      deleteUserPreset(p.id);
+    });
+    tools.appendChild(dup);
+    tools.appendChild(ren);
+    tools.appendChild(del);
+
+    var name = document.createElement("span");
+    name.className = "preset-name";
+    name.textContent = p.name;
+
+    card.appendChild(canvas);
+    card.appendChild(badge);
+    card.appendChild(fav);
+    card.appendChild(tools);
+    card.appendChild(name);
+    cards[p.id] = { canvas: canvas, ctx: canvas.getContext("2d"), el: card };
+
+    card.addEventListener("mouseenter", function () {
+      if (baseData && cards[p.id] && cards[p.id].ctx) cards[p.id].ctx.putImageData(baseData, 0, 0);
+    });
+    card.addEventListener("mouseleave", function () {
+      drawPreset(p.id);
+    });
+    card.addEventListener("click", function () {
+      applyUserPreset(p);
+    });
+    card.addEventListener("keydown", function (ev) {
+      if (ev.target && ev.target.tagName === "INPUT") return;
+      if (ev.key === "Enter" || ev.key === " " || ev.keyCode === 13 || ev.keyCode === 32) {
+        ev.preventDefault();
+        applyUserPreset(p);
+      }
+    });
+
+    return card;
+  }
+
+  function renderUserPresets() {
+    var wrap = $("userPresets");
+    if (!wrap) return;
+    clearUserCards();
+    wrap.innerHTML = "";
+    var alive = {};
+    for (var i = 0; i < userPresets.length; i++) {
+      alive[userPresets[i].id] = 1;
+      wrap.appendChild(createUserPresetCard(userPresets[i]));
+    }
+    for (var key in userPreviewCache) {
+      if (userPreviewCache.hasOwnProperty(key) && !alive[key]) {
+        delete userPreviewCache[key];
+        delete presetData[key];
+      }
+    }
+    wrap.style.display = userPresets.length ? "" : "none";
+    var empty = $("userPresetsEmpty");
+    if (empty) empty.style.display = userPresets.length ? "none" : "";
+    var hint = $("userPresetsHint");
+    if (hint) hint.textContent = userPresets.length ? (userPresets.length + (userPresets.length === 1 ? " salvo" : " salvos") + " · ★ ✎ ⧉ ×") : "salve na aba Ajustes";
+    var libCount = $("libCount");
+    if (libCount) libCount.textContent = String(LIBRARY_LIST.length + userPresets.length);
+    // As previas dos presets do usuario so sao desenhadas quando a aba
+    // Presets esta visivel (e em lotes, sem travar o painel).
+    userPreviewsToken++;
+    if (typeof applyFilters === "function") applyFilters();
+    if (currentTab === "biblioteca") scheduleUserPreviews();
+    if (typeof renderRecents === "function") renderRecents();
+  }
+
+  function saveCurrentUserPreset() {
+    var input = $("userPresetName");
+    if (!input || savingUserPreset) return;
+    var name = String(input.value || "").replace(/^\s+|\s+$/g, "");
+    if (!name) {
+      setStatus("ERRO: digite um nome para salvar o preset.", "err");
+      try { input.focus(); } catch (e) {}
+      return;
+    }
+    name = name.slice(0, USER_PRESET_NAME_MAX).replace(/^\s+|\s+$/g, "");
+    var found = -1;
+    for (var i = 0; i < userPresets.length; i++) {
+      if (userPresets[i].name.toLowerCase() === name.toLowerCase()) { found = i; break; }
+    }
+    if (found < 0 && userPresets.length >= USER_PRESET_LIMIT) {
+      setStatus("ERRO: limite de " + USER_PRESET_LIMIT + " presets salvos — apague um na aba Presets antes de salvar outro.", "err");
+      return;
+    }
+    savingUserPreset = true;
+    captureGradsFromAE(function (grads) {
+      savingUserPreset = false;
+      finalizeUserPreset(name, grads);
+    });
+  }
+
+  function captureGradsFromAE(cb) {
+    if (!cep || typeof cep.evalScript !== "function") { cb([]); return; }
+    cep.evalScript("typeof aecGetGrad === 'function' ? aecGetGrad() : 'none'", function (res) {
+      if (typeof res !== "string" || !res || res === "none") { cb([]); return; }
+      var list = parseGradSpec(res);
+      cb(list || []);
+    });
+  }
+
+  function buildCurrentUserPreset(name, grads) {
+    var params = currentSliderParams();
+    var ex = fxExtras(activeFx);
+    var fx = {
+      creative: ex ? ex.creative : null,
+      vignette: ex ? ex.vignette : null,
+      glow: ex ? ex.glow : null,
+      noise: ex ? ex.noise : 0,
+      grad: grads || []
+    };
+    if (!userFxAny(fx)) fx = null;
+    return { name: name, params: params, fx: fx };
+  }
+
+  function finalizeUserPreset(name, grads) {
+    var built = buildCurrentUserPreset(name, grads);
+    var found = -1;
+    for (var i = 0; i < userPresets.length; i++) {
+      if (userPresets[i].name.toLowerCase() === name.toLowerCase()) { found = i; break; }
+    }
+    if (found < 0 && userPresets.length >= USER_PRESET_LIMIT) {
+      setStatus("ERRO: limite de " + USER_PRESET_LIMIT + " presets salvos — apague um na aba Presets antes de salvar outro.", "err");
+      return;
+    }
+    var updated = found >= 0;
+    if (updated) {
+      built.id = userPresets[found].id;
+      userPresets[found] = built;
+    } else {
+      built.id = userPresetId();
+      userPresets.push(built);
+    }
+    var ok = saveUserPresets();
+    var input = $("userPresetName");
+    if (input) input.value = "";
+    renderUserPresets();
+    if (ok) setStatus("OK: preset \"" + name + "\" " + (updated ? "atualizado" : "salvo") + ".", "ok");
+    else setStatus("ERRO: não foi possível gravar o preset (armazenamento indisponível).", "err");
+  }
+
+  // ======================= CEP / EXTENDSCRIPT =======================
+
+  function evalScript(script, done) {
+    if (!cep || typeof cep.evalScript !== "function") {
+      setStatus("ERRO: API CEP indisponível (abra o painel dentro do After Effects).", "err");
+      return;
+    }
+    cep.evalScript(script, function (res) {
+      if (res === "EvalScript error." || res === "undefined") {
+        setStatus("ERRO: falha ao executar o script no After Effects.\n" + script, "err");
+      } else {
+        done(res);
+      }
+    });
+  }
+
+  function run(script, note) {
+    if (busy) return;
+    busy = true;
+    setButtonsDisabled(true);
+    setStatus("Aplicando…");
+    evalScript(script, function (res) {
+      busy = false;
+      setButtonsDisabled(false);
+      updateGradLocks();
+      updateUndoButton();
+      var text = String(res);
+      var kind = "";
+      if (text.indexOf("ERRO") === 0) kind = "err";
+      else if (text.indexOf("OK") === 0) kind = "ok";
+      if (note) text += " " + note;
+      setStatus(text, kind);
+    });
+  }
+
+  function setButtonsDisabled(disabled) {
+    var buttons = document.querySelectorAll("button");
+    for (var i = 0; i < buttons.length; i++) buttons[i].disabled = disabled;
+  }
+
+  function loadScript(done) {
+    if (!cep) {
+      setStatus("ERRO: API CEP indisponível.", "err");
+      return;
+    }
+    evalScript("typeof aecApplyAnime", function (res) {
+      if (res === "function") { done(); return; }
+      var path = cep.getSystemPath("extension") + "/jsx/main.jsx";
+      var safe = path.replace(/\\/g, "/").replace(/"/g, '\\"');
+      cep.evalScript('$.evalFile("' + safe + '")', function (r) {
+        cep.evalScript("typeof aecApplyAnime", function (res2) {
+          if (res2 === "function") {
+            done();
+          } else {
+            setStatus("ERRO: não foi possível carregar jsx/main.jsx.\n" + String(r), "err");
+          }
+        });
+      });
+    });
+  }
+
+  // ======================= PRÉVIA DOS PRESETS =======================
+
+  var W = 288, H = 162;
+  var baseCanvas = null, baseCtx = null, baseData = null;
+  var cards = {};        // id -> { canvas, ctx }
+  var presetData = {};   // id -> ImageData processado
+  var previewBusy = false;
+  var previewSource = "demo";
+  var capturedSig = null;      // assinatura do frame ja capturado
+  var lastStableSig = null;    // ultima assinatura vista no polling
+  var previewFailSig = null;   // falha transitoria de captura: assinatura e contagem
+  var previewFailCount = 0;
+  var previewTimer = null;
+  var previewSeq = 0;          // cancela capturas antigas (start/poll/end)
+  var sigBusy = false;         // evita empilhar consultas se o AE estiver ocupado
+  var panelFocused = true;
+  var POLL_MS = 1200;          // painel em foco
+  var POLL_MS_IDLE = 3000;     // painel sem foco: consulta bem mais espacada
+  var currentTab = "ajustes";
+  // Previas sao calculadas sob demanda para a aba visivel (e em lotes
+  // pequenos nos grupos mais pesados) para o painel nao congelar.
+  var previewDirty = { ajustes: true, biblioteca: true, looks: true };
+  var looksToken = 0;
+  var userPreviewsToken = 0;
+  var userPreviewCache = {};   // id -> spec usada na ultima previa calculada
+
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+  var NOISE_LUT = null;
+
+  // Tabela fixa de ruido pseudoaleatorio (grao de filme) reutilizada nos looks
+  function ensureNoiseLut() {
+    if (NOISE_LUT) return;
+    var n = W * H;
+    NOISE_LUT = new Float32Array(n);
+    var seed = 987654321;
+    for (var i = 0; i < n; i++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      NOISE_LUT[i] = (seed / 4294967296) - 0.5;
+    }
+  }
+
+  // Box blur separavel in-place (horizontal + vertical, borda repetida)
+  function boxBlur(arr, w, h, r) {
+    var tmp = new Float32Array(arr.length);
+    var win = r * 2 + 1;
+    var x, y, k, sum;
+
+    // horizontal: arr -> tmp
+    for (y = 0; y < h; y++) {
+      var row = y * w;
+      sum = 0;
+      for (k = -r; k <= r; k++) {
+        var cx = k < 0 ? 0 : (k > w - 1 ? w - 1 : k);
+        sum += arr[row + cx];
+      }
+      for (x = 0; x < w; x++) {
+        tmp[row + x] = sum / win;
+        var outX = x - r; if (outX < 0) outX = 0;
+        var inX = x + r + 1; if (inX > w - 1) inX = w - 1;
+        sum += arr[row + inX] - arr[row + outX];
+      }
+    }
+    // vertical: tmp -> arr
+    for (x = 0; x < w; x++) {
+      sum = 0;
+      for (k = -r; k <= r; k++) {
+        var cy = k < 0 ? 0 : (k > h - 1 ? h - 1 : k);
+        sum += tmp[cy * w + x];
+      }
+      for (y = 0; y < h; y++) {
+        arr[y * w + x] = sum / win;
+        var outY = y - r; if (outY < 0) outY = 0;
+        var inY = y + r + 1; if (inY > h - 1) inY = h - 1;
+        sum += tmp[inY * w + x] - tmp[outY * w + x];
+      }
+    }
+  }
+
+  // Simula o efeito Glow (ADBE Glo2): pega o brilho acima do threshold,
+  // borra e compoe em screen.
+  function applyGlowSim(data, gl) {
+    var th = clamp01((gl.threshold === undefined ? 153 : gl.threshold) / 255);
+    var radius = gl.radius === undefined ? 10 : gl.radius;
+    var inten = gl.intensity === undefined ? 1 : gl.intensity;
+    var r = Math.max(1, Math.min(14, Math.round(radius * 0.2)));
+    var n = W * H;
+    var br = new Float32Array(n), bg = new Float32Array(n), bb = new Float32Array(n);
+    var denom = Math.max(0.05, 1 - th);
+    var x, y, idx, i;
+
+    for (y = 0, idx = 0, i = 0; y < H; y++) {
+      for (x = 0; x < W; x++, idx++, i += 4) {
+        var R = data[i] / 255, G = data[i + 1] / 255, B = data[i + 2] / 255;
+        var l = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+        var wgt = l > th ? (l - th) / denom : 0;
+        br[idx] = R * wgt; bg[idx] = G * wgt; bb[idx] = B * wgt;
+      }
+    }
+    var passes = r >= 2 ? 2 : 1;
+    for (var p = 0; p < passes; p++) {
+      boxBlur(br, W, H, r);
+      boxBlur(bg, W, H, r);
+      boxBlur(bb, W, H, r);
+    }
+    var gf = inten * 0.85;
+    for (idx = 0, i = 0; idx < n; idx++, i += 4) {
+      var bR = data[i] / 255, bG = data[i + 1] / 255, bB = data[i + 2] / 255;
+      var gR = clamp01(br[idx] * gf), gG = clamp01(bg[idx] * gf), gB = clamp01(bb[idx] * gf);
+      data[i]     = (1 - (1 - bR) * (1 - gR)) * 255;
+      data[i + 1] = (1 - (1 - bG) * (1 - gG)) * 255;
+      data[i + 2] = (1 - (1 - bB) * (1 - gB)) * 255;
+    }
+  }
+
+  // Simula o grao do efeito Noise (ADBE Noise)
+  function applyGrainSim(data, amount) {
+    ensureNoiseLut();
+    var k = (amount / 100) * 1.15 * 255;
+    var n = W * H;
+    for (var idx = 0, i = 0; idx < n; idx++, i += 4) {
+      var d = NOISE_LUT[idx] * k;
+      data[i] = data[i] + d;
+      data[i + 1] = data[i + 1] + d;
+      data[i + 2] = data[i + 2] + d;
+    }
+  }
+
+  // Aproximação em canvas do que o Lumetri + extras fazem:
+  // Lumetri basico (WB, exposição, contraste, tons, saturação), Creative
+  // (vibrance, faded film, tint balance, saturação criativa), Vignette,
+  // e os extras Glow e Grain (nos looks). fx = LOOK_FX[id] ou null.
+  function applyLook(src, dst, p, fx) {
+    var sd = src.data, od = dst.data;
+    var temp = p.temperature || 0, tint = p.tint || 0, exp = p.exposure || 0,
+        con = p.contrast || 0, sat = p.saturation || 0,
+        hl = p.highlights || 0, sh = p.shadows || 0, wh = p.whites || 0, bk = p.blacks || 0;
+
+    var t = temp / 300, m = tint / 300;
+    var gainR = (1 + t * 1.2) * (1 + m * 0.5);
+    var gainG = (1 + t * 0.15) * (1 - m * 2.4);
+    var gainB = (1 - t * 1.2) * (1 + m * 0.5);
+
+    var expMul = Math.pow(2, exp);
+    var conF = 1 + (con / 150) * 1.6;
+
+    var shD = (sh / 150) * 0.55;
+    var hlD = (hl / 150) * 0.45;
+    var whD = (wh / 150) * 0.35;
+    var bkD = (bk / 150) * 0.45;
+
+    var cr = fx && fx.creative ? fx.creative : null;
+    var vg = fx && fx.vignette ? fx.vignette : null;
+    var gl = fx && fx.glow ? fx.glow : null;
+    var noise = fx && fx.noise ? fx.noise : 0;
+
+    var satF = (1 + sat / 100) * (1 + (cr && cr.saturation ? cr.saturation / 100 : 0));
+    var fade = cr ? (cr.fade || 0) / 150 * 0.40 : 0;
+    var vib = cr ? (cr.vibrance || 0) / 100 : 0;
+    var tb = cr ? (cr.tintBalance || 0) / 150 : 0;
+
+    var vAmt = vg ? (vg.amount || 0) : 0;
+    var vStart = 0.25 + ((vg && vg.midpoint !== undefined ? vg.midpoint : 50) / 100) * 0.55;
+    var vSoft = 0.08 + ((vg && vg.feather !== undefined ? vg.feather : 50) / 100) * 0.55;
+    var vDenom = Math.sqrt(2);
+    var hasVig = !!vg && vAmt !== 0;
+
+    for (var y = 0, idx = 0, i = 0; y < H; y++) {
+      var dy = (y / (H - 1)) * 2 - 1;
+      for (var x = 0; x < W; x++, idx++, i += 4) {
+        var r = sd[i] / 255, g = sd[i + 1] / 255, b = sd[i + 2] / 255;
+
+        // white balance
+        r *= gainR; g *= gainG; b *= gainB;
+        // exposição
+        r *= expMul; g *= expMul; b *= expMul;
+        // contraste em torno do cinza médio
+        r = (r - 0.5) * conF + 0.5;
+        g = (g - 0.5) * conF + 0.5;
+        b = (b - 0.5) * conF + 0.5;
+
+        var cr0 = clamp01(r), cg0 = clamp01(g), cb0 = clamp01(b);
+        var l = 0.2126 * cr0 + 0.7152 * cg0 + 0.0722 * cb0;
+        var inv = 1 - l;
+
+        // ajustes tonais com peso por faixa de luminância
+        var dl = shD * inv * inv * (0.6 + 0.4 * inv)
+               + hlD * l * l
+               + bkD * inv * inv * inv * inv
+               + whD * l * l * l * l;
+
+        r += dl; g += dl; b += dl;
+
+        // Tint Balance (Creative): verde <-> magenta
+        if (tb) {
+          r *= 1 + tb * 0.04;
+          g *= 1 - tb * 0.10;
+          b *= 1 + tb * 0.04;
+        }
+
+        // saturação (basica + criativa)
+        var l2 = 0.2126 * clamp01(r) + 0.7152 * clamp01(g) + 0.0722 * clamp01(b);
+        r = l2 + (r - l2) * satF;
+        g = l2 + (g - l2) * satF;
+        b = l2 + (b - l2) * satF;
+
+        // Vibrance: realça mais as cores pouco saturadas
+        if (vib) {
+          var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          var cs = mx > 0.0001 ? (mx - mn) / mx : 0;
+          var vb = 1 + vib * 0.85 * (1 - clamp01(cs));
+          var l3 = 0.2126 * clamp01(r) + 0.7152 * clamp01(g) + 0.0722 * clamp01(b);
+          r = l3 + (r - l3) * vb;
+          g = l3 + (g - l3) * vb;
+          b = l3 + (b - l3) * vb;
+        }
+
+        // Faded Film: levanta os pretos (preto vira cinza)
+        if (fade > 0) {
+          r = fade + r * (1 - fade);
+          g = fade + g * (1 - fade);
+          b = fade + b * (1 - fade);
+        }
+
+        // Vignette do Lumetri
+        if (hasVig) {
+          var dx = (x / (W - 1)) * 2 - 1;
+          var dist = Math.sqrt(dx * dx + dy * dy) / vDenom;
+          var vt = clamp01((dist - vStart) / vSoft);
+          var vk = vt * vt * (3 - 2 * vt);
+          var mult = 1 + (vAmt / 5) * 0.85 * vk;
+          r *= mult; g *= mult; b *= mult;
+        }
+
+        od[i] = clamp01(r) * 255;
+        od[i + 1] = clamp01(g) * 255;
+        od[i + 2] = clamp01(b) * 255;
+        od[i + 3] = sd[i + 3];
+      }
+    }
+
+    if (gl) applyGlowSim(od, gl);
+    if (noise > 0) applyGrainSim(od, noise);
+    // Grads embutidos no look (camada de ajuste AAC Grad Exposure).
+    // applyGradSim espera um ImageData (usa width/height/data), por isso
+    // recebe "dst" e nao o array "od".
+    if (fx && fx.grad && fx.grad.length) applyGradSim(dst, fx.grad);
+  }
+
+  function drawPreset(id) {
+    var card = cards[id];
+    var data = presetData[id];
+    if (!card || !card.ctx || !data) return;
+    card.ctx.putImageData(data, 0, 0);
+  }
+
+  function computePreset(id) {
+    if (!baseData || !baseCtx) return;
+    var out = baseCtx.createImageData(W, H);
+    applyLook(baseData, out, PRESETS[id], LOOK_FX[id] || null);
+    presetData[id] = out;
+    drawPreset(id);
+  }
+
+  // Marca todas as previas como desatualizadas (novo frame capturado).
+  // So a aba visivel e recalculada agora; as outras ficam para quando abrirem.
+  function recomputePresets() {
+    if (!baseData || !baseCtx) return;
+    looksToken++;
+    userPreviewsToken++;
+    userPreviewCache = {}; // o frame base mudou: invalida as previas dos usuarios
+    previewDirty.ajustes = true;
+    previewDirty.biblioteca = true;
+    previewDirty.looks = true;
+    ensureTabPreviews(currentTab);
+    updateCompare();
+  }
+
+  function ensureTabPreviews(tab) {
+    if (!baseData || !baseCtx) return;
+    if (tab === "ajustes") {
+      if (!previewDirty.ajustes) return;
+      previewDirty.ajustes = false;
+      for (var i = 0; i < PRESET_LIST.length; i++) computePreset(PRESET_LIST[i].id);
+    } else if (tab === "biblioteca") {
+      if (previewDirty.biblioteca) {
+        previewDirty.biblioteca = false;
+        for (var j = 0; j < LIBRARY_LIST.length; j++) computePreset(LIBRARY_LIST[j].id);
+      }
+      scheduleUserPreviews();
+    } else if (tab === "looks") {
+      if (previewDirty.looks) scheduleLooksPreviews();
+    }
+  }
+
+  // Looks (glow/grao) sao mais pesados: calcula em lotes de ~12ms para o
+  // painel continuar respondendo. Um novo frame cancela o lote anterior.
+  function scheduleLooksPreviews() {
+    ensureNoiseLut();
+    previewDirty.looks = false;
+    var token = ++looksToken;
+    var idx = 0;
+    function step() {
+      if (token !== looksToken || !baseData || !baseCtx) return;
+      var t0 = Date.now();
+      while (idx < LOOKS_LIST.length && Date.now() - t0 < 12) {
+        computePreset(LOOKS_LIST[idx].id);
+        idx++;
+      }
+      if (idx < LOOKS_LIST.length) setTimeout(step, 0);
+    }
+    setTimeout(step, 0);
+  }
+
+  // Presets do usuario: idem, em lotes e reaproveitando previas em cache.
+  function scheduleUserPreviews() {
+    var token = ++userPreviewsToken;
+    if (!userPresets.length || !baseData || !baseCtx) return;
+    var idx = 0;
+    function step() {
+      if (token !== userPreviewsToken || !baseData || !baseCtx) return;
+      var t0 = Date.now();
+      while (idx < userPresets.length && Date.now() - t0 < 12) {
+        computeUserPreset(userPresets[idx]);
+        idx++;
+      }
+      if (idx < userPresets.length) setTimeout(step, 0);
+    }
+    setTimeout(step, 0);
+  }
+
+  function fxSummary(id) {
+    var fx = LOOK_FX[id];
+    if (!fx) return "";
+    var parts = ["Cor"];
+    if (fx.vignette) parts.push("Vinheta");
+    if (fx.glow) parts.push("Glow");
+    if (fx.noise) parts.push("Grão");
+    if (fx.grad && fx.grad.length) parts.push("Grad");
+    return parts.join(" + ");
+  }
+
+  function createPresetCard(p) {
+    var summary = fxSummary(p.id);
+    var favOn = isFav(p.id);
+    var card = document.createElement("button");
+    card.type = "button";
+    card.className = "preset-card" + (favOn ? " is-fav" : "");
+    card.setAttribute("data-preset", p.id);
+    card.title = "Aplicar " + p.label + (summary ? " (" + summary + ")" : "");
+
+    var canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    canvas.className = "thumb";
+    canvas.setAttribute("data-preset", p.id);
+
+    var badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = "antes";
+
+    var fav = document.createElement("span");
+    fav.className = "fav-star" + (favOn ? " on" : "");
+    fav.textContent = favOn ? "★" : "☆";
+    fav.title = "Favoritar / desfavoritar";
+    fav.setAttribute("role", "button");
+    fav.setAttribute("data-fav", p.id);
+    fav.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      toggleFav(p.id);
+    });
+
+    var name = document.createElement("span");
+    name.className = "preset-name";
+    name.textContent = p.label;
+
+    card.appendChild(canvas);
+    card.appendChild(badge);
+    card.appendChild(fav);
+    card.appendChild(name);
+
+    cards[p.id] = { canvas: canvas, ctx: canvas.getContext("2d"), el: card };
+
+    card.addEventListener("mouseenter", function () {
+      if (baseData && cards[p.id].ctx) cards[p.id].ctx.putImageData(baseData, 0, 0);
+    });
+    card.addEventListener("mouseleave", function () {
+      drawPreset(p.id);
+    });
+    card.addEventListener("click", function () {
+      applyPresetById(p.id);
+    });
+
+    return card;
+  }
+
+  function buildBasePresets() {
+    var wrap = $("presets");
+    PRESET_LIST.forEach(function (p) {
+      wrap.appendChild(createPresetCard(p));
+    });
+  }
+
+  // ---- abas Biblioteca e Looks ----
+
+  // ---- busca por nome + filtro por categoria (Presets e Looks) ----
+  var libCat = "all", lookCat = "all", searchQuery = "";
+
+  function normQuery() {
+    return String(searchQuery || "").replace(/^\s+|\s+$/g, "").toLowerCase();
+  }
+
+  function setSearch(val) {
+    searchQuery = String(val === undefined || val === null ? "" : val);
+    var a = $("searchInput"), b = $("searchInputLooks");
+    if (a && a.value !== searchQuery) a.value = searchQuery;
+    if (b && b.value !== searchQuery) b.value = searchQuery;
+    applyFilters();
+  }
+
+  function applyFilters() {
+    var q = normQuery();
+    var libShown = 0, userShown = 0, lookShown = 0, j, card, show;
+    for (j = 0; j < LIBRARY_LIST.length; j++) {
+      var it = LIBRARY_LIST[j];
+      card = cards[it.id];
+      if (!card) continue;
+      show = (libCat === "all" || it.cat === libCat) && (!q || String(it.label).toLowerCase().indexOf(q) >= 0);
+      card.el.style.display = show ? "" : "none";
+      if (show) libShown++;
+    }
+    for (j = 0; j < LOOKS_LIST.length; j++) {
+      var lk = LOOKS_LIST[j];
+      card = cards[lk.id];
+      if (!card) continue;
+      show = (lookCat === "all" || lk.cat === lookCat) && (!q || String(lk.label).toLowerCase().indexOf(q) >= 0);
+      card.el.style.display = show ? "" : "none";
+      if (show) lookShown++;
+    }
+    for (j = 0; j < userPresets.length; j++) {
+      var up = userPresets[j];
+      card = cards[up.id];
+      if (!card) continue;
+      show = !q || String(up.name).toLowerCase().indexOf(q) >= 0;
+      card.el.style.display = show ? "" : "none";
+      if (show) userShown++;
+    }
+    var userSec = $("userPresetsSection");
+    var userWrap = $("userPresets");
+    var userEmpty = $("userPresetsEmpty");
+    if (userWrap) userWrap.style.display = (userPresets.length && (!q || userShown > 0)) ? "" : "none";
+    if (userEmpty) userEmpty.style.display = (userPresets.length === 0 && !q) ? "" : "none";
+    if (userSec) userSec.style.display = (q && userPresets.length > 0 && userShown === 0) ? "none" : "";
+    var empty = $("searchEmpty");
+    if (empty) {
+      if (q && libShown === 0 && userShown === 0) {
+        empty.textContent = lookShown > 0 ? "Nenhum preset aqui com esse nome — há " + lookShown + " look(s) na aba Looks." : "Nenhum preset encontrado com esse nome.";
+        empty.style.display = "";
+      } else {
+        empty.style.display = "none";
+      }
+    }
+    var emptyLooks = $("searchEmptyLooks");
+    if (emptyLooks) emptyLooks.style.display = (q && lookShown === 0) ? "" : "none";
+  }
+
+  function buildChipSet(chipsId, categories, items, gridId) {
+    var chips = $(chipsId);
+    var isLooks = chipsId === "lookChips";
+    categories.forEach(function (c) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip" + (c.id === "all" ? " active" : "");
+      chip.setAttribute("data-cat", c.id);
+      chip.textContent = c.label;
+      chip.addEventListener("click", function () {
+        if (isLooks) lookCat = c.id; else libCat = c.id;
+        var all = chips.querySelectorAll(".chip");
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].getAttribute("data-cat") === c.id) all[i].classList.add("active");
+          else all[i].classList.remove("active");
+        }
+        var g = $(gridId);
+        if (g) g.scrollTop = 0;
+        applyFilters();
+      });
+      chips.appendChild(chip);
+    });
+  }
+
+  function buildLibrary() {
+    buildChipSet("libChips", CATEGORIES, LIBRARY_LIST, "library");
+    var wrap = $("library");
+    LIBRARY_LIST.forEach(function (p) {
+      wrap.appendChild(createPresetCard(p));
+    });
+    $("libCount").textContent = String(LIBRARY_LIST.length);
+  }
+
+  function buildLooks() {
+    buildChipSet("lookChips", LOOK_CATEGORIES, LOOKS_LIST, "looksGrid");
+    var wrap = $("looksGrid");
+    LOOKS_LIST.forEach(function (p) {
+      wrap.appendChild(createPresetCard(p));
+    });
+    $("looksCount").textContent = String(LOOKS_LIST.length);
+  }
+
+  function switchTab(name) {
+    currentTab = name;
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      if (tabs[i].getAttribute("data-tab") === name) tabs[i].classList.add("active");
+      else tabs[i].classList.remove("active");
+    }
+    var panels = document.querySelectorAll(".tab-panel");
+    for (var j = 0; j < panels.length; j++) {
+      if (panels[j].id === "panel-" + name) panels[j].classList.add("active");
+      else panels[j].classList.remove("active");
+    }
+    ensureTabPreviews(name);
+    if (name === "grad") syncGradFromAE();
+  }
+
+  function setActivePreset(id) {
+    activePresetId = id || null;
+    for (var key in cards) {
+      if (!cards.hasOwnProperty(key)) continue;
+      if (key === id) cards[key].el.classList.add("active");
+      else cards[key].el.classList.remove("active");
+    }
+  }
+
+  function setPreviewInfo(text) {
+    $("previewInfo").textContent = text;
+  }
+
+  function setBaseFromImage(img) {
+    var iw = img.naturalWidth || img.width;
+    var ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return null;
+
+    baseCtx.clearRect(0, 0, W, H);
+    // Fundo preto: PNG com transparência (comp com fundo transparente) vira
+    // preto opaco, como no visualizador do AE, em vez de deixar o canvas vazio.
+    baseCtx.fillStyle = "#000";
+    baseCtx.fillRect(0, 0, W, H);
+    baseCtx.imageSmoothingEnabled = true;
+    try { baseCtx.imageSmoothingQuality = "high"; } catch (e) {}
+
+    // cover: preenche o card 16:9 cortando o excesso central
+    var scale = Math.max(W / iw, H / ih);
+    var sw = W / scale, sh = H / scale;
+    var sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+    baseCtx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+
+    baseData = baseCtx.getImageData(0, 0, W, H);
+    // Detecta frame totalmente preto/vazio (captura que falhou em silêncio)
+    var maxLum = 0;
+    var d = baseData.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
+      if (lum > maxLum) maxLum = lum;
+    }
+    recomputePresets();
+    return { dark: maxLum < 4, max: maxLum };
+  }
+
+  // Cena ilustrativa (usada enquanto nenhum frame real foi capturado)
+  function drawDemoScene(ctx) {
+    ctx.save();
+    ctx.scale(W / 320, H / 180);
+
+    // céu
+    var sky = ctx.createLinearGradient(0, 0, 0, 180);
+    sky.addColorStop(0, "#141f4a");
+    sky.addColorStop(0.42, "#395fa8");
+    sky.addColorStop(0.72, "#ef9460");
+    sky.addColorStop(1, "#ffd28a");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 320, 180);
+
+    // sol
+    var glow = ctx.createRadialGradient(246, 76, 2, 246, 76, 56);
+    glow.addColorStop(0, "rgba(255,248,220,0.95)");
+    glow.addColorStop(0.32, "rgba(255,216,140,0.6)");
+    glow.addColorStop(1, "rgba(255,170,90,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(246, 76, 56, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff2c8";
+    ctx.beginPath(); ctx.arc(246, 76, 15, 0, Math.PI * 2); ctx.fill();
+
+    // nuvens
+    function cloud(cx, cy, s, alpha) {
+      ctx.fillStyle = "rgba(255,255,255," + alpha + ")";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 22 * s, 8 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx - 14 * s, cy + 2 * s, 14 * s, 6 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 15 * s, cy + 2 * s, 16 * s, 6 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 2 * s, cy - 6 * s, 13 * s, 8 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    cloud(58, 42, 1.1, 0.55);
+    cloud(282, 112, 0.8, 0.45);
+    cloud(190, 28, 0.7, 0.35);
+
+    // montanhas distantes
+    ctx.fillStyle = "#3b3f7a";
+    ctx.beginPath();
+    ctx.moveTo(0, 132); ctx.lineTo(38, 106); ctx.lineTo(70, 124); ctx.lineTo(104, 98);
+    ctx.lineTo(140, 128); ctx.lineTo(188, 104); ctx.lineTo(228, 124); ctx.lineTo(270, 100);
+    ctx.lineTo(320, 126); ctx.lineTo(320, 180); ctx.lineTo(0, 180); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,196,140,0.35)";
+    ctx.beginPath(); ctx.moveTo(38, 106); ctx.lineTo(50, 116); ctx.lineTo(40, 118); ctx.lineTo(30, 114); ctx.closePath(); ctx.fill();
+
+    // colinas próximas
+    ctx.fillStyle = "#1c2a4d";
+    ctx.beginPath();
+    ctx.moveTo(0, 146); ctx.quadraticCurveTo(60, 128, 130, 148);
+    ctx.quadraticCurveTo(210, 164, 320, 140);
+    ctx.lineTo(320, 180); ctx.lineTo(0, 180); ctx.closePath(); ctx.fill();
+
+    // partículas de luz
+    ctx.fillStyle = "rgba(255,238,190,0.8)";
+    var dots = [[205, 58, 1.3], [224, 96, 1], [270, 52, 1.1], [286, 88, 0.9], [166, 52, 1], [212, 118, 0.9]];
+    for (var i = 0; i < dots.length; i++) {
+      ctx.beginPath(); ctx.arc(dots[i][0], dots[i][1], dots[i][2], 0, Math.PI * 2); ctx.fill();
+    }
+
+    // ---- personagem ----
+    // cabelo de trás
+    ctx.fillStyle = "#1a2148";
+    ctx.beginPath(); ctx.ellipse(120, 94, 41, 44, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(80, 96); ctx.quadraticCurveTo(62, 132, 76, 166);
+    ctx.lineTo(96, 152); ctx.quadraticCurveTo(88, 124, 96, 100); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(160, 96); ctx.quadraticCurveTo(176, 130, 166, 160);
+    ctx.lineTo(148, 148); ctx.quadraticCurveTo(156, 122, 146, 100); ctx.closePath(); ctx.fill();
+
+    // corpo / jaqueta
+    ctx.fillStyle = "#23335e";
+    ctx.beginPath();
+    ctx.moveTo(64, 180); ctx.quadraticCurveTo(72, 146, 104, 136);
+    ctx.lineTo(136, 136); ctx.quadraticCurveTo(170, 146, 178, 180);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#3d5794"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(92, 150); ctx.quadraticCurveTo(100, 164, 96, 178); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(148, 150); ctx.quadraticCurveTo(142, 164, 146, 178); ctx.stroke();
+
+    // pescoço
+    ctx.fillStyle = "#e7b28d";
+    ctx.beginPath(); ctx.moveTo(110, 118); ctx.lineTo(130, 118); ctx.lineTo(132, 138); ctx.lineTo(108, 138); ctx.closePath(); ctx.fill();
+
+    // rosto
+    ctx.fillStyle = "#ffd7ba";
+    ctx.beginPath(); ctx.ellipse(120, 94, 29, 32, 0, 0, Math.PI * 2); ctx.fill();
+    // sombra lateral do rosto
+    ctx.fillStyle = "rgba(214,142,110,0.35)";
+    ctx.beginPath(); ctx.ellipse(136, 102, 12, 22, -0.2, 0, Math.PI * 2); ctx.fill();
+
+    // franja
+    ctx.fillStyle = "#232c5c";
+    ctx.beginPath();
+    ctx.moveTo(89, 94);
+    ctx.quadraticCurveTo(86, 54, 120, 50);
+    ctx.quadraticCurveTo(154, 54, 151, 94);
+    ctx.lineTo(143, 80); ctx.lineTo(136, 93); ctx.lineTo(127, 76);
+    ctx.lineTo(119, 91); ctx.lineTo(110, 76); ctx.lineTo(101, 91); ctx.lineTo(95, 80);
+    ctx.closePath(); ctx.fill();
+    // brilho do cabelo
+    ctx.strokeStyle = "rgba(120,150,230,0.6)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(100, 68); ctx.quadraticCurveTo(112, 58, 128, 60); ctx.stroke();
+    // mechas laterais
+    ctx.fillStyle = "#232c5c";
+    ctx.beginPath(); ctx.moveTo(89, 90); ctx.quadraticCurveTo(80, 118, 88, 138); ctx.lineTo(97, 126); ctx.quadraticCurveTo(92, 108, 96, 92); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(151, 90); ctx.quadraticCurveTo(160, 118, 154, 136); ctx.lineTo(145, 126); ctx.quadraticCurveTo(149, 108, 145, 92); ctx.closePath(); ctx.fill();
+
+    // olhos
+    function eye(cx, cy) {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(cx, cy, 6.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1fa9c4";
+      ctx.beginPath(); ctx.arc(cx, cy + 1.5, 4.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#0c2a3d";
+      ctx.beginPath(); ctx.arc(cx, cy + 1.8, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(cx - 1.8, cy - 1.3, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#2a1c2e"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cx - 7, cy - 5.5); ctx.quadraticCurveTo(cx, cy - 10, cx + 7, cy - 5.5); ctx.stroke();
+    }
+    eye(107, 100);
+    eye(134, 100);
+
+    // sobrancelhas
+    ctx.strokeStyle = "#3a2b55"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(100, 88); ctx.quadraticCurveTo(107, 85, 114, 88); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(127, 88); ctx.quadraticCurveTo(134, 85, 141, 88); ctx.stroke();
+
+    // blush
+    ctx.fillStyle = "rgba(255,120,120,0.32)";
+    ctx.beginPath(); ctx.ellipse(100, 110, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(141, 110, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // boca
+    ctx.strokeStyle = "#a35050"; ctx.lineWidth = 1.5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(116, 116); ctx.quadraticCurveTo(121, 120, 126, 116); ctx.stroke();
+
+    // cachecol
+    ctx.fillStyle = "#f06a4f";
+    ctx.beginPath(); ctx.moveTo(144, 136); ctx.quadraticCurveTo(182, 136, 204, 150);
+    ctx.lineTo(190, 164); ctx.quadraticCurveTo(168, 150, 140, 148); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#d9483a";
+    ctx.beginPath();
+    ctx.moveTo(88, 132); ctx.quadraticCurveTo(120, 120, 152, 132);
+    ctx.quadraticCurveTo(156, 144, 142, 146); ctx.quadraticCurveTo(120, 138, 98, 146);
+    ctx.quadraticCurveTo(84, 144, 88, 132); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,214,160,0.75)";
+    ctx.fillRect(93, 138, 52, 2.2);
+
+    ctx.restore();
+  }
+
+  function useDemoBase() {
+    if (!baseCtx) return;
+    drawDemoScene(baseCtx);
+    baseData = baseCtx.getImageData(0, 0, W, H);
+    previewSource = "demo";
+    recomputePresets();
+  }
+
+  function readPreviewFile(path) {
+    try {
+      var hasCep = !!window.cep;
+      var hasFs = !!(window.cep && window.cep.fs);
+      var hasRead = !!(window.cep && window.cep.fs && typeof window.cep.fs.readFile === "function");
+      var enc = (window.cep && window.cep.encoding && window.cep.encoding.BASE64) ? window.cep.encoding.BASE64 : "Base64";
+      plog("readPreviewFile hasCep=" + hasCep + " hasFs=" + hasFs + " hasRead=" + hasRead + " enc=" + enc + " path=" + path + " window.cep keys=" + (window.cep ? Object.keys(window.cep).join(",") : "n/a"));
+      if (!hasRead) return null;
+      var r = window.cep.fs.readFile(path, enc);
+      plog("readFile result: " + (r ? ("err=" + r.err + " dataType=" + (typeof r.data) + " len=" + (r.data ? r.data.length : 0)) : "null"));
+      try { window.cep.fs.deleteFile(path); } catch (eDel) {}
+      if (!r || r.err !== 0 || !r.data) return null;
+      return String(r.data).replace(/\s+/g, "");
+    } catch (e) {
+      plog("readPreviewFile EXCEPTION: " + e.toString());
+      return null;
+    }
+  }
+
+  // ---- captura assincrona do frame (v2.9.1) ----
+  // A captura no AE e feita em duas etapas (aecGrabPreviewStart/End) para o
+  // PNG ser gravado sem travar o AE; aqui o painel espera o arquivo ficar
+  // completo (PNG termina no bloco IEND) e so entao le o base64.
+  var previewCaptureModes = ["fast", "full"];
+
+  function pngBase64Complete(b64) {
+    try {
+      if (!b64 || b64.length < 32) return false;
+      if (typeof atob !== "function") return true;
+      var bin = atob(b64);
+      if (bin.length < 12) return false;
+      var t = bin.substring(bin.length - 12);
+      // ultimos 12 bytes de um PNG: tamanho 0 + "IEND" + CRC AE 42 60 82
+      return t.charCodeAt(0) === 0 && t.charCodeAt(1) === 0 && t.charCodeAt(2) === 0 && t.charCodeAt(3) === 0 &&
+        t.charCodeAt(4) === 0x49 && t.charCodeAt(5) === 0x45 && t.charCodeAt(6) === 0x4e && t.charCodeAt(7) === 0x44 &&
+        t.charCodeAt(8) === 0xae && t.charCodeAt(9) === 0x42 && t.charCodeAt(10) === 0x60 && t.charCodeAt(11) === 0x82;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function pollCaptureFile(path, seq, timeoutMs, cb) {
+    var started = new Date().getTime();
+    var lastLen = -1;
+    function tick() {
+      if (seq !== previewSeq) { cb(null, "cancel"); return; }
+      var r = null;
+      try {
+        if (window.cep && window.cep.fs && typeof window.cep.fs.readFile === "function") {
+          var enc = (window.cep.encoding && window.cep.encoding.BASE64) ? window.cep.encoding.BASE64 : "Base64";
+          r = window.cep.fs.readFile(path, enc);
+        }
+      } catch (eRead) { r = null; }
+      if (r && r.err === 0 && r.data) {
+        var data = String(r.data).replace(/\s+/g, "");
+        if (data.length > 0 && data.length === lastLen && pngBase64Complete(data)) {
+          cb(data, "ok");
+          return;
+        }
+        lastLen = data.length;
+      }
+      if (new Date().getTime() - started >= timeoutMs) { cb(null, "timeout"); return; }
+      setTimeout(tick, 140);
+    }
+    tick();
+  }
+
+  function finishPreviewFailure(showErrors, sigForCapture, res) {
+    var detail = (typeof res === "string" && res.indexOf("ERRO:") === 0) ? res.substring(5).trim() : "";
+    if (sigForCapture) {
+      // Falha transitoria (ex.: o PNG nao saiu a tempo): o polling tenta
+      // de novo no proximo ciclo; se falhar duas vezes seguidas, para por
+      // esta assinatura para nao ficar tentando em loop.
+      var transient = (typeof res !== "string") || detail.indexOf("nao foi possivel gerar a previa") >= 0;
+      if (transient) {
+        if (previewFailSig === sigForCapture) previewFailCount++;
+        else { previewFailSig = sigForCapture; previewFailCount = 1; }
+        if (previewFailCount >= 2) capturedSig = sigForCapture;
+      } else {
+        capturedSig = sigForCapture;
+      }
+    }
+    if (previewSource === "comp") {
+      setPreviewInfo(detail ? "Prévia: último frame capturado (" + detail + ")" : "Prévia: último frame capturado");
+    } else {
+      useDemoBase();
+      setPreviewInfo(showErrors && detail ? "Prévia ilustrativa — " + detail : "Prévia ilustrativa (ative uma composição e clique em Atualizar frame)");
+    }
+    previewBusy = false;
+  }
+
+  function handleCaptureFailure(showErrors, sigForCapture, res, attempt, why) {
+    var next = attempt + 1;
+    if (next < previewCaptureModes.length) {
+      plog("capture attempt " + attempt + " failed (" + why + "): retrying mode=" + previewCaptureModes[next]);
+      previewBusy = false;
+      requestFramePreview(showErrors, sigForCapture, next);
+      return;
+    }
+    finishPreviewFailure(showErrors, sigForCapture, res);
+  }
+
+  function loadCapturedImage(data, sigForCapture, attempt, showErrors) {
+    var img = new Image();
+    img.onload = function () {
+      var mode = previewCaptureModes[attempt] || "fast";
+      plog("img.onload " + img.naturalWidth + "x" + img.naturalHeight + " mode=" + mode);
+      previewFailSig = null;
+      previewFailCount = 0;
+      previewSource = "comp";
+      var stats = setBaseFromImage(img);
+      if (sigForCapture) {
+        capturedSig = sigForCapture;
+      } else {
+        queryPreviewSignature(function (s) {
+          if (s !== "none" && s !== "") capturedSig = s;
+        });
+      }
+      if (stats && stats.dark && attempt + 1 < previewCaptureModes.length) {
+        // Frame todo preto/vazio (ex.: a captura em resolucao reduzida nao
+        // renderizou o video): tenta de novo em resolucao cheia.
+        plog("captured frame is dark (max=" + stats.max + "): retrying mode=" + previewCaptureModes[attempt + 1]);
+        previewBusy = false;
+        requestFramePreview(showErrors, sigForCapture, attempt + 1);
+        return;
+      }
+      setPreviewInfo(stats && stats.dark ? "Prévia: frame atual da composição (frame escuro)" : "Prévia: frame atual da composição");
+      previewBusy = false;
+    };
+    img.onerror = function () {
+      plog("img.onerror");
+      handleCaptureFailure(showErrors, sigForCapture, "ERRO: falha ao carregar o frame capturado", attempt, "img.onerror");
+    };
+    img.src = "data:image/png;base64," + data;
+    plog("img.src set, base64 length=" + data.length);
+  }
+
+  function requestFramePreview(showErrors, sigForCapture, attempt) {
+    if (previewBusy || busy) return;
+    if (!cep || typeof cep.evalScript !== "function") return;
+    attempt = attempt || 0;
+    var mode = previewCaptureModes[attempt] || "fast";
+    var seq = ++previewSeq;
+    previewBusy = true;
+    setPreviewInfo("Gerando prévia do frame…");
+    plog("requestFramePreview: start mode=" + mode + " attempt=" + attempt + " sig=" + sigForCapture);
+
+    cep.evalScript("typeof aecGrabPreviewStart === 'function' ? aecGrabPreviewStart('" + mode + "') : 'LEGACY'", function (res) {
+      if (seq !== previewSeq) return;
+      plog("aecGrabPreviewStart returned: " + String(res));
+      if (res === "LEGACY") {
+        // jsx antigo ainda carregado na memoria do AE: usa o fluxo sincrono
+        previewBusy = false;
+        requestFramePreviewLegacy(showErrors, sigForCapture);
+        return;
+      }
+      if (typeof res !== "string" || res.indexOf("OK|") !== 0) {
+        handleCaptureFailure(showErrors, sigForCapture, res, attempt, "start");
+        return;
+      }
+      var path = res.substring(3);
+      var timeoutMs = (mode === "fast") ? 12000 : 25000;
+      pollCaptureFile(path, seq, timeoutMs, function (data, why) {
+        if (seq !== previewSeq) return;
+        // encerra a captura no AE: restaura efeitos/resolucao e apaga o PNG
+        try { cep.evalScript("typeof aecGrabPreviewEnd === 'function' && aecGrabPreviewEnd()", function () {}); } catch (eEnd) {}
+        if (!data) {
+          plog("capture poll failed: " + why + " path=" + path);
+          handleCaptureFailure(showErrors, sigForCapture, "ERRO: nao foi possivel gerar a previa.", attempt, why);
+          return;
+        }
+        loadCapturedImage(data, sigForCapture, attempt, showErrors);
+      });
+    });
+  }
+
+  // Fluxo sincrono antigo: usado so se o jsx/main.jsx novo ainda nao tiver
+  // sido carregado na memoria do AE (aecGrabPreviewStart inexistente).
+  function requestFramePreviewLegacy(showErrors, sigForCapture) {
+    if (previewBusy || busy) return;
+    if (!cep || typeof cep.evalScript !== "function") return;
+    previewBusy = true;
+    setPreviewInfo("Gerando prévia do frame…");
+    plog("requestFramePreviewLegacy: calling aecGrabPreview() sig=" + sigForCapture);
+
+    cep.evalScript("aecGrabPreview()", function (res) {
+      function finish() { previewBusy = false; }
+
+      plog("aecGrabPreview returned: " + String(res));
+
+      if (typeof res !== "string" || res.indexOf("OK|") !== 0) {
+        finishPreviewFailure(showErrors, sigForCapture, res);
+        return;
+      }
+
+      var data = readPreviewFile(res.substring(3));
+      if (!data) {
+        if (sigForCapture) capturedSig = sigForCapture;
+        if (previewSource === "demo") useDemoBase();
+        setPreviewInfo("Prévia: não foi possível ler o PNG capturado");
+        finish();
+        return;
+      }
+
+      var img = new Image();
+      img.onload = function () {
+        plog("img.onload " + img.naturalWidth + "x" + img.naturalHeight);
+        previewFailSig = null;
+        previewFailCount = 0;
+        previewSource = "comp";
+        setBaseFromImage(img);
+        if (sigForCapture) {
+          capturedSig = sigForCapture;
+        } else {
+          queryPreviewSignature(function (s) {
+            if (s !== "none" && s !== "") capturedSig = s;
+          });
+        }
+        setPreviewInfo("Prévia: frame atual da composição");
+        finish();
+      };
+      img.onerror = function () {
+        plog("img.onerror");
+        if (sigForCapture) capturedSig = sigForCapture;
+        if (previewSource === "demo") useDemoBase();
+        setPreviewInfo("Prévia: falha ao carregar o frame capturado");
+        finish();
+      };
+      img.src = "data:image/png;base64," + data;
+      plog("img.src set, base64 length=" + data.length);
+    });
+  }
+
+  function queryPreviewSignature(cb) {
+    if (!cep || typeof cep.evalScript !== "function") { cb("none"); return; }
+    cep.evalScript("typeof aecPreviewSignature === 'function' ? aecPreviewSignature() : 'none'", function (sig) {
+      cb(typeof sig === "string" ? sig : "none");
+    });
+  }
+
+  // Observa a composicao ativa: quando o frame fica estavel (abriu comp,
+  // pausou o playhead etc.) captura automaticamente o frame do AE.
+  function pollPreviewState() {
+    if (previewBusy || busy || sigBusy) return;
+    try { if (document.hidden) return; } catch (eH) {}
+    sigBusy = true;
+    queryPreviewSignature(function (sig) {
+      sigBusy = false;
+      if (previewBusy || busy) return;
+      // AE renderizando (fila / pre-render): nao captura nada agora
+      if (sig === "rendering") return;
+
+      if (sig === "none" || sig === "") {
+        lastStableSig = null;
+        if (previewSource === "comp") {
+          capturedSig = null;
+          useDemoBase();
+          setPreviewInfo("Prévia ilustrativa (ative uma composição e clique em Atualizar frame)");
+        }
+        return;
+      }
+
+      if (sig !== lastStableSig) {
+        // ainda mudando (abrindo comp, arrastando playhead, em reproducao...)
+        lastStableSig = sig;
+        return;
+      }
+
+      if (sig !== capturedSig) {
+        plog("poll: capturando frame estavel sig=" + sig);
+        requestFramePreview(false, sig);
+      }
+    });
+  }
+
+  function startPreviewWatcher() {
+    if (previewTimer) return;
+    previewTimer = setInterval(pollPreviewState, panelFocused ? POLL_MS : POLL_MS_IDLE);
+  }
+
+  function stopPreviewWatcher() {
+    if (previewTimer) {
+      clearInterval(previewTimer);
+      previewTimer = null;
+    }
+  }
+
+  function restartPreviewWatcher() {
+    stopPreviewWatcher();
+    startPreviewWatcher();
+  }
+
+  // Usado no carregamento e ao voltar o foco para o painel
+  function refreshIfChanged(showErrors) {
+    if (previewBusy || busy) return;
+    queryPreviewSignature(function (sig) {
+      if (sig === "rendering") return;
+      if (sig === "none" || sig === "") {
+        if (showErrors) requestFramePreview(true);
+        return;
+      }
+      if (sig !== capturedSig) requestFramePreview(showErrors, sig);
+    });
+  }
+
+  // ======================= v2.9: EXTRAS DO PAINEL =======================
+  // Intensidade, comparador antes/depois, favoritos/recentes, desfazer,
+  // variar/surpreenda-me, ler camada, exportar/importar e tutorial.
+
+  // ---- intensidade do preset (0..100%) ----
+  var INTENSITY = 100;
+
+  function intensityValue() {
+    var n = Number(INTENSITY);
+    if (isNaN(n)) n = 100;
+    return clampNum(Math.round(n), 0, 100);
+  }
+
+  // Escala os parametros do Lumetri misturando com o neutro (0)
+  function intensityParams(p, k) {
+    if (k >= 0.999) return p;
+    var out = {};
+    for (var key in p) {
+      if (!p.hasOwnProperty(key)) continue;
+      if (key === "exposure") out[key] = Math.round(p[key] * k * 100) / 100;
+      else if (key === "temperature" || key === "tint") out[key] = Math.round(p[key] * k);
+      else out[key] = Math.round(p[key] * k);
+    }
+    return out;
+  }
+
+  // Escala os extras (Creative, Vignette, Glow, Grain e grads) proporcionalmente
+  // (mesma logica do aecScalePreset do main.jsx)
+  function intensityFx(fx, k) {
+    if (!fx) return null;
+    if (k >= 0.999) return fx;
+    var out = { creative: null, vignette: null, glow: null, noise: 0, grad: [] };
+    if (fx.creative) {
+      out.creative = {};
+      for (var key in fx.creative) {
+        if (fx.creative.hasOwnProperty(key)) out.creative[key] = fx.creative[key] * k;
+      }
+    }
+    if (fx.vignette) {
+      out.vignette = {
+        amount: Math.round(fx.vignette.amount * k * 100) / 100,
+        midpoint: 50 + (fx.vignette.midpoint - 50) * k,
+        roundness: fx.vignette.roundness * k,
+        feather: 50 + (fx.vignette.feather - 50) * k
+      };
+    }
+    if (fx.glow) {
+      var gi = fx.glow.intensity * k;
+      if (gi >= 0.01) out.glow = { threshold: fx.glow.threshold, radius: fx.glow.radius, intensity: gi };
+    }
+    out.noise = (fx.noise || 0) * k;
+    if (fx.grad && fx.grad.length) {
+      for (var i = 0; i < fx.grad.length; i++) {
+        var g = fx.grad[i];
+        var st = Math.round(g.stops * k * 100) / 100;
+        var tp = Math.round((g.temp || 0) * k);
+        if (Math.abs(st) >= 0.01 || Math.abs(tp) >= 0.5) {
+          out.grad.push({ stops: st, angle: g.angle, pos: g.pos, width: g.width, temp: tp, shape: g.shape ? 1 : 0 });
+        }
+      }
+    }
+    return out;
+  }
+
+  function updateIntensityUI(syncAE) {
+    var input = $("intensity");
+    var out = $("intensityOut");
+    var v = intensityValue();
+    if (input && Number(input.value) !== v) input.value = v;
+    if (out) out.textContent = v + "%";
+    if (syncAE && cep && typeof cep.evalScript === "function") {
+      try { cep.evalScript("typeof aecSetIntensity === 'function' && aecSetIntensity(" + v + ");", function () {}); } catch (e) {}
+    }
+  }
+
+  // Prefixo de script que acerta a intensidade no motor antes de aplicar
+  function intensityPrefix() {
+    return "typeof aecSetIntensity === 'function' && aecSetIntensity(" + intensityValue() + ");";
+  }
+
+  // ---- estado atual do painel enviado ao AE (v2.9.1) ----
+  // O main.jsx tem a funcao aecApplyState(label, spec, flags) que aplica o
+  // estado completo (sliders + extras + grads) escalado pela intensidade.
+  // spec = params|creative|vignette|glow|noise|grad:
+  //   "-" nas 4 secoes de extras = nao mexe nos extras AAC da camada;
+  //   "-" em grad = nao mexe nos grads da composicao.
+  var panelStateApplied = false;  // ja aplicou algo do painel na camada atual?
+  var intensityTimer = null;      // debounce da intensidade "ao vivo"
+  var lastSurpriseId = null;      // evita sortear o mesmo look duas vezes
+
+  function panelStateSpec() {
+    var pp = currentSliderParams();
+    var pv = [];
+    for (var i = 0; i < SLIDERS.length; i++) pv.push(String(pp[SLIDERS[i].id]));
+    var fx = fxExtras(activeFx);
+    var cr = "-", vg = "-", gl = "-", nz = "-";
+    if (fx) {
+      var c = fx.creative ? fillCreative(fx.creative) : null;
+      var v = fx.vignette ? fillVignette(fx.vignette) : null;
+      var g = fx.glow ? fillGlow(fx.glow) : null;
+      if (c) cr = [c.fade, c.sharpen, c.vibrance, c.saturation, c.tintBalance].join(",");
+      if (v) vg = [v.amount, v.midpoint, v.roundness, v.feather].join(",");
+      if (g) gl = [g.threshold, g.radius, g.intensity].join(",");
+      nz = String(clampNum(userNum(fx.noise, 0), 0, 100));
+    }
+    var gs = "-";
+    // grads de look sao enviados como valores-base (o AE escala pela
+    // intensidade); grads manuais (aba Grad / lidos da camada) ja estao nos
+    // valores finais no AE, entao nao sao reenviados.
+    if (activeFxGrads && activeFxGrads.length && activeFxGradsFromLook) {
+      var gp = [];
+      for (var j = 0; j < activeFxGrads.length; j++) gp.push(gradSpecOf(activeFxGrads[j]));
+      gs = gp.join(";");
+    }
+    return [pv.join(","), cr, vg, gl, nz, gs].join("|");
+  }
+
+  // Monta o script de aplicacao do estado atual. Se o main.jsx ainda for o
+  // antigo (sem aecApplyState), cai para o script legado informado.
+  function stateApplyScript(label, legacyScript, flags) {
+    var spec = panelStateSpec();
+    var call = "typeof aecApplyState === 'function' ? aecApplyState(" +
+      jsString(label) + "," + jsString(spec) + "," + (flags || 0) + ") : (" + legacyScript + ")";
+    return intensityPrefix() + call;
+  }
+
+  // Aplica sliders + extras + grads atuais (escalados pela intensidade).
+  // Quem chama ja guardou o snapshot em pushPanelUndo.
+  function applyPanelState(label, legacyScript, note, skipUndoFlag) {
+    if (busy) return;
+    panelStateApplied = true;
+    run(stateApplyScript(label, legacyScript, skipUndoFlag ? 1 : 0), note);
+  }
+
+  // Intensidade "ao vivo": depois que algo foi aplicado pelo painel, mexer no
+  // slider reaplica o estado atual com a nova intensidade (com debounce e so
+  // se a selecao continuar a mesma - o main.jsx devolve "SKIP" caso contrario).
+  function applyLiveIntensity() {
+    if (!panelStateApplied) return;
+    if (busy) {
+      if (intensityTimer) clearTimeout(intensityTimer);
+      intensityTimer = setTimeout(function () { intensityTimer = null; applyLiveIntensity(); }, 220);
+      return;
+    }
+    if (!cep || typeof cep.evalScript !== "function") return;
+    var script = intensityPrefix() + "(typeof aecApplyState === 'function' ? aecApplyState(" +
+      jsString("intensidade") + "," + jsString(panelStateSpec()) + ",3) : 'SKIP')";
+    busy = true;
+    setButtonsDisabled(true);
+    setStatus("Ajustando intensidade…");
+    cep.evalScript(script, function (res) {
+      busy = false;
+      setButtonsDisabled(false);
+      updateGradLocks();
+      updateUndoButton();
+      var text = String(res);
+      if (text.indexOf("OK") === 0) {
+        setStatus(text, "ok");
+      } else if (text.indexOf("ERRO") === 0) {
+        setStatus(text, "err");
+      } else if (text.indexOf("SKIP") === 0) {
+        // selecao mudou desde a ultima aplicacao (ou main.jsx antigo sem
+        // aecApplyState): nao tenta mais ao vivo ate aplicar de novo
+        panelStateApplied = false;
+        if (text !== "SKIP") setStatus("Intensidade não reaplicada: " + text.replace(/^SKIP:\s*/, ""), "");
+        else setStatus("");
+      }
+    });
+  }
+
+  function scheduleLiveIntensity() {
+    if (!panelStateApplied) return;
+    if (intensityTimer) clearTimeout(intensityTimer);
+    intensityTimer = setTimeout(function () {
+      intensityTimer = null;
+      applyLiveIntensity();
+    }, 180);
+  }
+
+  function cancelLiveIntensity() {
+    if (intensityTimer) { clearTimeout(intensityTimer); intensityTimer = null; }
+  }
+
+  // ---- comparador antes/depois (canvas grande) ----
+  var cmpCanvas = null, cmpCtx = null, cmpHold = false;
+  var cmpDataBefore = null, cmpDataAfter = null;
+  // extras do preset/look ativo (inclui os grads que vieram com ele) e card ativo
+  var activeFxGrads = null;
+  // true = grads vieram de um preset/look (valores-base, escalados pela
+  // intensidade); false = ja estao nos valores finais (aba Grad / ler camada)
+  var activeFxGradsFromLook = false;
+  var activePresetId = null;
+
+  function compareFx() {
+    var k = intensityValue() / 100;
+    var fx = fxExtras(activeFx);
+    var rawGrads = (!activeFxGradsFromLook && activeFxGrads && activeFxGrads.length) ? activeFxGrads : null;
+    if (activeFxGrads && activeFxGradsFromLook && activeFxGrads.length) {
+      if (!fx) fx = { creative: null, vignette: null, glow: null, noise: 0, grad: [] };
+      fx.grad = [];
+      for (var i = 0; i < activeFxGrads.length; i++) fx.grad.push(gradCopy(activeFxGrads[i]));
+    }
+    var out = intensityFx(fx, k);
+    if (rawGrads) {
+      if (!out) out = { creative: null, vignette: null, glow: null, noise: 0, grad: [] };
+      out.grad = [];
+      for (var j = 0; j < rawGrads.length; j++) out.grad.push(gradCopy(rawGrads[j]));
+    }
+    return out;
+  }
+
+  function updateCompare() {
+    if (!cmpCtx || !baseData) return;
+    if (!$("s_" + SLIDERS[0].id)) return; // sliders ainda nao construidos
+    var k = intensityValue() / 100;
+    var out = cmpCtx.createImageData(W, H);
+    applyLook(baseData, out, intensityParams(currentSliderParams(), k), compareFx());
+    cmpDataBefore = baseData;
+    cmpDataAfter = out;
+    drawCompare();
+    var src = $("cmpSource");
+    if (src) src.textContent = previewSource === "comp" ? "frame da composição" : "prévia ilustrativa";
+  }
+
+  function drawCompare() {
+    if (!cmpCtx || !cmpDataAfter) return;
+    cmpCtx.putImageData((cmpHold && cmpDataBefore) ? cmpDataBefore : cmpDataAfter, 0, 0);
+    var b = $("cmpBadge");
+    if (b) {
+      b.textContent = cmpHold ? "antes" : "depois";
+      if (cmpHold) b.classList.add("before"); else b.classList.remove("before");
+    }
+    var btn = $("btnCmpHold");
+    if (btn) {
+      if (cmpHold) btn.classList.add("holding"); else btn.classList.remove("holding");
+      btn.textContent = cmpHold ? "Solte para ver o depois" : "Segurar para ver o antes";
+    }
+  }
+
+  // ---- favoritos e recentes (localStorage) ----
+  var FAV_KEY = "aecFavs_v1";
+  var RECENT_KEY = "aecRecents_v1";
+  var RECENT_LIMIT = 6;
+  var favIds = {};
+  var recentIds = [];
+
+  function loadFavs() {
+    favIds = {};
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(FAV_KEY) : null;
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (data && data.length) for (var i = 0; i < data.length; i++) favIds[String(data[i])] = 1;
+    } catch (e) { favIds = {}; }
+  }
+
+  function saveFavs() {
+    try {
+      if (!window.localStorage) return;
+      var arr = [];
+      for (var id in favIds) if (favIds.hasOwnProperty(id)) arr.push(id);
+      window.localStorage.setItem(FAV_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function isFav(id) { return !!favIds[id]; }
+
+  function toggleFav(id) {
+    if (favIds[id]) delete favIds[id]; else favIds[id] = 1;
+    saveFavs();
+    syncFavUI();
+    setStatus(favIds[id] ? ("Favorito: " + presetLabel(id)) : ("Removido dos favoritos: " + presetLabel(id)), "");
+  }
+
+  function syncFavUI() {
+    var stars = document.querySelectorAll(".fav-star");
+    for (var i = 0; i < stars.length; i++) {
+      var id = stars[i].getAttribute("data-fav");
+      var on = !!favIds[id];
+      stars[i].textContent = on ? "★" : "☆";
+      if (on) stars[i].classList.add("on"); else stars[i].classList.remove("on");
+      var card = stars[i].parentNode;
+      if (card && card.classList) {
+        if (on) card.classList.add("is-fav"); else card.classList.remove("is-fav");
+      }
+    }
+  }
+
+  function presetLabel(id) {
+    var i;
+    for (i = 0; i < PRESET_LIST.length; i++) if (PRESET_LIST[i].id === id) return PRESET_LIST[i].label;
+    for (i = 0; i < LIBRARY_LIST.length; i++) if (LIBRARY_LIST[i].id === id) return LIBRARY_LIST[i].label;
+    for (i = 0; i < LOOKS_LIST.length; i++) if (LOOKS_LIST[i].id === id) return LOOKS_LIST[i].label;
+    for (i = 0; i < userPresets.length; i++) if (userPresets[i].id === id) return userPresets[i].name;
+    return id;
+  }
+
+  function loadRecents() {
+    recentIds = [];
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(RECENT_KEY) : null;
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (data && data.length) {
+        for (var i = 0; i < data.length && recentIds.length < RECENT_LIMIT; i++) {
+          var id = String(data[i]);
+          if (recentIds.indexOf(id) < 0) recentIds.push(id);
+        }
+      }
+    } catch (e) { recentIds = []; }
+  }
+
+  function saveRecents() {
+    try {
+      if (window.localStorage) window.localStorage.setItem(RECENT_KEY, JSON.stringify(recentIds));
+    } catch (e) {}
+  }
+
+  function pushRecent(id) {
+    if (!id) return;
+    var out = [id];
+    for (var i = 0; i < recentIds.length && out.length < RECENT_LIMIT; i++) {
+      if (recentIds[i] !== id) out.push(recentIds[i]);
+    }
+    recentIds = out;
+    saveRecents();
+    renderRecents();
+  }
+
+  function recentExists(id) {
+    if (PRESETS[id]) return true;
+    for (var i = 0; i < userPresets.length; i++) if (userPresets[i].id === id) return true;
+    return false;
+  }
+
+  function renderRecents() {
+    var row = $("recentRow");
+    var wrap = $("recentChips");
+    if (!row || !wrap) return;
+    wrap.innerHTML = "";
+    var shown = 0;
+    for (var i = 0; i < recentIds.length; i++) {
+      var id = recentIds[i];
+      if (!recentExists(id)) continue;
+      (function (rid) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "recent-chip";
+        chip.setAttribute("data-recent", rid);
+        chip.textContent = presetLabel(rid);
+        chip.title = "Aplicar novamente: " + presetLabel(rid);
+        chip.addEventListener("click", function () { applyRecent(rid); });
+        wrap.appendChild(chip);
+        shown++;
+      })(id);
+    }
+    row.style.display = shown ? "" : "none";
+  }
+
+  function applyRecent(id) {
+    for (var i = 0; i < userPresets.length; i++) {
+      if (userPresets[i].id === id) { applyUserPreset(userPresets[i]); return; }
+    }
+    if (PRESETS[id]) applyPresetById(id);
+  }
+
+  // ---- desfazer rapido (espelho do aecUndo do ExtendScript) ----
+  var panelUndoStack = [];
+  var PANEL_UNDO_MAX = 12;
+
+  function updateUndoButton() {
+    var b = $("btnUndo");
+    if (!b) return;
+    b.disabled = busy || panelUndoStack.length === 0;
+    b.title = panelUndoStack.length ? ("Desfazer: " + panelUndoStack[panelUndoStack.length - 1].label) : "Nada para desfazer";
+  }
+
+  function panelSnapshot(label) {
+    var fxCopy = null;
+    try { fxCopy = activeFx ? JSON.parse(JSON.stringify(activeFx)) : null; } catch (e) { fxCopy = null; }
+    var grads = [];
+    for (var i = 0; i < GRAD_STACK.length; i++) grads.push(gradCopy(GRAD_STACK[i]));
+    var fxg = null;
+    if (activeFxGrads && activeFxGrads.length) {
+      fxg = [];
+      for (var j = 0; j < activeFxGrads.length; j++) fxg.push(gradCopy(activeFxGrads[j]));
+    }
+    return {
+      label: String(label || "aplicação"),
+      sliders: currentSliderParams(),
+      fx: fxCopy,
+      fxGrads: fxg,
+      fxGradsFromLook: activeFxGradsFromLook,
+      activePresetId: activePresetId,
+      intensity: INTENSITY,
+      grad: grads,
+      gradSel: gradSel
+    };
+  }
+
+  function pushPanelUndo(label) {
+    try {
+      panelUndoStack.push(panelSnapshot(label));
+      while (panelUndoStack.length > PANEL_UNDO_MAX) panelUndoStack.shift();
+    } catch (e) {}
+    updateUndoButton();
+  }
+
+  function restorePanelSnapshot(s) {
+    if (!s) return;
+    activeFx = s.fx ? JSON.parse(JSON.stringify(s.fx)) : null;
+    activeFxGrads = null;
+    activeFxGradsFromLook = !!s.fxGradsFromLook;
+    if (s.fxGrads && s.fxGrads.length) {
+      activeFxGrads = [];
+      for (var j = 0; j < s.fxGrads.length; j++) activeFxGrads.push(gradCopy(s.fxGrads[j]));
+    }
+    if (s.intensity !== undefined && s.intensity !== null) INTENSITY = clampNum(Math.round(Number(s.intensity) || 0), 0, 100);
+    updateIntensityUI(false);
+    setSliders(s.sliders);
+    setActivePreset(s.activePresetId);
+    if (s.grad && s.grad.length) setGradStack(s.grad, s.gradSel);
+    updateCompare();
+  }
+
+  function panelUndo() {
+    if (busy) return;
+    cancelLiveIntensity();
+    var s = panelUndoStack.pop();
+    updateUndoButton();
+    restorePanelSnapshot(s);
+    panelStateApplied = false;
+    run(intensityPrefix() + "aecUndo()");
+  }
+
+  // ---- aplicar preset/look (card, recente ou surpreenda-me) ----
+  function applyPresetById(id) {
+    if (!PRESETS[id]) return;
+    var fx = LOOK_FX[id] || null;
+    pushPanelUndo("aplicar " + presetLabel(id));
+    setActivePreset(id);
+    setSliders(PRESETS[id]);
+    activeFx = fxExtras(fx);
+    activeFxGrads = (fx && fx.grad && fx.grad.length) ? fx.grad.map(gradNormalize) : null;
+    activeFxGradsFromLook = !!(activeFxGrads && activeFxGrads.length);
+    panelStateApplied = true;
+    pushRecent(id);
+    updateCompare();
+    run(intensityPrefix() + "aecApplyAnime(" + jsString(id) + ")");
+  }
+
+  // ---- variar / surpreenda-me / ler camada ----
+  var VARY_AMP = {
+    temperature: 12, tint: 8, exposure: 0.12, contrast: 10, saturation: 10,
+    highlights: 8, shadows: 10, whites: 6, blacks: 8
+  };
+  var SURPRISE_AMP = {
+    temperature: 22, tint: 11, exposure: 0.2, contrast: 14, saturation: 18,
+    highlights: 12, shadows: 14, whites: 9, blacks: 11
+  };
+
+  function randBetween(a, b) { return a + Math.random() * (b - a); }
+  function randInt(a, b) { return Math.floor(a + Math.random() * (b - a + 1)); }
+  function maybe(p) { return Math.random() < p; }
+  function roundFx(v, dec) { var f = Math.pow(10, dec); return Math.round(v * f) / f; }
+
+  function fitSlider(id, v) {
+    for (var i = 0; i < SLIDERS.length; i++) {
+      if (SLIDERS[i].id === id) {
+        var c = clampNum(v, SLIDERS[i].min, SLIDERS[i].max);
+        return id === "exposure" ? Math.round(c * 100) / 100 : Math.round(c);
+      }
+    }
+    return v;
+  }
+
+  // Variacao aleatoria dos 9 sliders em torno de base. skipProb = chance de
+  // manter um slider igual (0 = mexe em todos).
+  function jitterParams(base, amp, scale, skipProb) {
+    var out = {};
+    for (var i = 0; i < SLIDERS.length; i++) {
+      var s = SLIDERS[i];
+      var a = (amp[s.id] || 8) * scale;
+      var d = (skipProb && maybe(skipProb)) ? 0 : randBetween(-a, a);
+      out[s.id] = fitSlider(s.id, Number(base[s.id] || 0) + d);
+    }
+    return out;
+  }
+
+  // Varia os extras (Creative, Vignette, Glow, Grao) e, conforme o modo,
+  // as vezes acrescenta um extra novo. Sempre devolve um objeto novo.
+  function jitterFx(srcFx, scale, mode) {
+    var fx = fxExtras(srcFx) || { creative: null, vignette: null, glow: null, noise: 0 };
+    var out = { creative: null, vignette: null, glow: null, noise: 0 };
+    if (fx.creative) {
+      var c = fx.creative;
+      out.creative = {
+        fade: Math.round(clampNum(c.fade + randBetween(-10, 10) * scale, 0, 60)),
+        sharpen: Math.round(clampNum(c.sharpen + randBetween(-7, 7) * scale, -30, 30)),
+        vibrance: Math.round(clampNum(c.vibrance + randBetween(-12, 12) * scale, -35, 55)),
+        saturation: Math.round(clampNum(c.saturation + randBetween(-5, 5) * scale, -35, 45)),
+        tintBalance: Math.round(clampNum(c.tintBalance + randBetween(-5, 5) * scale, -25, 25))
+      };
+    }
+    if (fx.vignette) {
+      var v = fx.vignette;
+      out.vignette = {
+        amount: roundFx(clampNum(v.amount + randBetween(-0.45, 0.45) * scale, -4.5, 4.5), 2),
+        midpoint: Math.round(clampNum(v.midpoint + randBetween(-4, 4) * scale, 25, 75)),
+        roundness: Math.round(clampNum(v.roundness + randBetween(-10, 10) * scale, -100, 100)),
+        feather: Math.round(clampNum(v.feather + randBetween(-6, 6) * scale, 20, 85))
+      };
+    }
+    if (fx.glow) {
+      var g = fx.glow;
+      out.glow = {
+        threshold: Math.round(clampNum(g.threshold + randBetween(-12, 12) * scale, 110, 230)),
+        radius: Math.round(clampNum(g.radius + randBetween(-8, 8) * scale, 10, 90)),
+        intensity: roundFx(clampNum(g.intensity + randBetween(-0.15, 0.15) * scale, 0.15, 1.6), 2)
+      };
+    }
+    if (fx.noise > 0) {
+      var nz = clampNum(fx.noise + randBetween(-1.5, 1.5) * scale, 0, 14);
+      out.noise = nz < 0.4 ? 0 : roundFx(nz, 1);
+    }
+    if (mode === "surprise") {
+      if (!out.creative && maybe(0.65)) {
+        out.creative = {
+          fade: randInt(0, 16),
+          sharpen: maybe(0.45) ? randInt(-8, 12) : 0,
+          vibrance: randInt(-8, 22),
+          saturation: maybe(0.3) ? randInt(-6, 8) : 0,
+          tintBalance: maybe(0.5) ? randInt(-5, 6) : 0
+        };
+      }
+      if (!out.vignette && maybe(0.55)) {
+        out.vignette = { amount: -roundFx(randBetween(0.5, 2.6), 2), midpoint: randInt(40, 58), roundness: randInt(-10, 10), feather: randInt(48, 80) };
+      }
+      if (!out.glow && maybe(0.45)) {
+        out.glow = { threshold: randInt(150, 205), radius: randInt(20, 65), intensity: roundFx(randBetween(0.3, 1.1), 2) };
+      }
+      if (!(out.noise > 0) && maybe(0.4)) out.noise = randInt(1, 8);
+    } else {
+      if (!out.creative && maybe(0.38)) {
+        out.creative = { fade: randInt(0, 10), sharpen: maybe(0.3) ? randInt(-6, 8) : 0, vibrance: randInt(-6, 12), saturation: 0, tintBalance: maybe(0.3) ? randInt(-4, 5) : 0 };
+      }
+      if (!out.vignette && maybe(0.28)) {
+        out.vignette = { amount: -roundFx(randBetween(0.35, 1.3), 2), midpoint: randInt(46, 56), roundness: randInt(-6, 6), feather: randInt(55, 75) };
+      }
+      if (!out.glow && maybe(0.22)) {
+        out.glow = { threshold: randInt(165, 205), radius: randInt(22, 52), intensity: roundFx(randBetween(0.2, 0.6), 2) };
+      }
+      if (!(out.noise > 0) && maybe(0.3)) out.noise = randInt(1, 4);
+    }
+    if (!out.creative && !out.vignette && !out.glow && !(out.noise > 0)) return null;
+    return fxExtras(out);
+  }
+
+  function randomGrad() {
+    var angles = [0, 45, 90, 135, 180, 225, 270, 315];
+    return gradNormalize({
+      stops: (maybe(0.5) ? 1 : -1) * roundFx(randBetween(0.35, 1.5), 2),
+      angle: angles[randInt(0, angles.length - 1)],
+      pos: randInt(22, 78),
+      width: randInt(28, 70),
+      temp: maybe(0.7) ? randInt(-40, 45) : 0,
+      shape: 0
+    });
+  }
+
+  function jitterGrads(list, scale) {
+    var out = [];
+    for (var i = 0; i < list.length && i < GRAD_LIMIT; i++) {
+      var g = gradCopy(list[i]);
+      g.stops = roundFx(clampNum(g.stops + randBetween(-0.4, 0.4) * scale, -3, 3), 2);
+      g.angle = ((Math.round(g.angle + randBetween(-30, 30) * scale) % 360) + 360) % 360;
+      g.pos = Math.round(clampNum(g.pos + randBetween(-8, 8) * scale, 5, 95));
+      g.width = Math.round(clampNum(g.width + randBetween(-10, 10) * scale, 5, 100));
+      g.temp = Math.round(clampNum((g.temp || 0) + randBetween(-18, 18) * scale, -100, 100));
+      out.push(gradNormalize(g));
+    }
+    return out;
+  }
+
+  // Aplica um look montado no painel (Surpreenda-me / Variar): sliders,
+  // extras e grads atuais, escalados pela intensidade. fallbackId = id de
+  // preset usado se o main.jsx antigo ainda estiver carregado na memoria.
+  function applyCustomLook(params, fx, grads, label, note, fallbackId) {
+    if (busy) return;
+    pushPanelUndo(label);
+    setSliders(params);
+    activeFx = fxExtras(fx);
+    activeFxGrads = null;
+    if (grads && grads.length) {
+      activeFxGrads = [];
+      for (var i = 0; i < grads.length && i < GRAD_LIMIT; i++) activeFxGrads.push(gradNormalize(grads[i]));
+    }
+    activeFxGradsFromLook = !!(activeFxGrads && activeFxGrads.length);
+    setActivePreset(null);
+    updateCompare();
+    var legacy = fallbackId ? ("aecApplyAnime(" + jsString(fallbackId) + ")")
+      : ("aecApplyManual(" + readSliders().join(",") + ")");
+    panelStateApplied = true;
+    run(stateApplyScript(label, legacy, 0), note);
+  }
+
+  function varySliders() {
+    if (busy) return;
+    var cur = currentSliderParams();
+    var next = jitterParams(cur, VARY_AMP, randBetween(0.75, 1.35), 0.18);
+    var changed = false;
+    for (var i = 0; i < SLIDERS.length; i++) {
+      if (next[SLIDERS[i].id] !== cur[SLIDERS[i].id]) { changed = true; break; }
+    }
+    if (!changed) {
+      var s0 = SLIDERS[randInt(0, SLIDERS.length - 1)];
+      next[s0.id] = fitSlider(s0.id, cur[s0.id] + (s0.id === "exposure" ? 0.08 : 4) * (maybe(0.5) ? 1 : -1));
+    }
+    var fx = jitterFx(fxExtras(activeFx), randBetween(0.65, 1.2), "vary");
+    var grads = null;
+    if (activeFxGrads && activeFxGrads.length) grads = jitterGrads(activeFxGrads, 1);
+    else if (maybe(0.22)) grads = [randomGrad()];
+    applyCustomLook(next, fx, grads, "variar ajustes", "Use Desfazer para voltar.", null);
+  }
+
+  function surpriseLook() {
+    if (busy) return;
+    var pool = LOOKS_LIST.concat(LIBRARY_LIST);
+    if (!pool.length) return;
+    var pick = null;
+    for (var tries = 0; tries < 8; tries++) {
+      var cand = pool[Math.floor(Math.random() * pool.length)];
+      if (cand && cand.id !== lastSurpriseId) { pick = cand; break; }
+      if (!pick) pick = cand;
+    }
+    if (!pick) return;
+    lastSurpriseId = pick.id;
+    var baseParams = PRESETS[pick.id] || NEUTRAL;
+    var fxDef = LOOK_FX[pick.id] || null;
+    var baseFx = fxDef ? fxExtras(fxDef) : null;
+    var baseGrads = (fxDef && fxDef.grad && fxDef.grad.length) ? fxDef.grad.map(gradNormalize) : null;
+    var sf = randBetween(0.6, 1.25);
+    var params = jitterParams(baseParams, SURPRISE_AMP, sf, 0.06);
+    var fx = jitterFx(baseFx, randBetween(0.7, 1.2), "surprise");
+    var grads = null;
+    if (baseGrads && baseGrads.length) {
+      grads = jitterGrads(baseGrads, sf);
+      if (maybe(0.35) && grads.length < GRAD_LIMIT) grads.push(randomGrad());
+    } else if (maybe(0.5)) {
+      grads = [randomGrad()];
+      if (maybe(0.35)) grads.push(randomGrad());
+    }
+    var baseLbl = presetLabel(pick.id);
+    applyCustomLook(params, fx, grads, "Surpreenda-me: " + baseLbl,
+      "Surpreenda-me: variação aleatória de \"" + baseLbl + "\".", pick.id);
+  }
+
+  function readSelectedLayer() {
+    if (busy) return;
+    if (!cep || typeof cep.evalScript !== "function") {
+      setStatus("ERRO: API CEP indisponível (abra o painel dentro do After Effects).", "err");
+      return;
+    }
+    busy = true;
+    setButtonsDisabled(true);
+    setStatus("Lendo a camada selecionada…");
+    cep.evalScript("typeof aecReadSelected === 'function' ? aecReadSelected() : 'ERRO: jsx/main.jsx antigo (reinicie o painel).'", function (res) {
+      busy = false;
+      setButtonsDisabled(false);
+      updateGradLocks();
+      updateUndoButton();
+      var txt = typeof res === "string" ? res : "";
+      if (txt.indexOf("OK|") !== 0) {
+        setStatus(txt ? txt : "ERRO: não foi possível ler a camada selecionada.", "err");
+        return;
+      }
+      var parts = txt.split("|");
+      if (parts.length < 8) { setStatus("ERRO: resposta inesperada do After Effects.", "err"); return; }
+      var sec = parts.slice(1, 7);   // params | creative | vignette | glow | noise | grad
+      var had = parts[7] === "1";
+      var lname = parts.slice(8).join("|");
+
+      var pnums = sec[0].split(",");
+      var params = {};
+      for (var i = 0; i < SLIDERS.length; i++) {
+        var v = Number(pnums[i]);
+        params[SLIDERS[i].id] = isNaN(v) ? 0 : v;
+      }
+      var cr = null, vg = null, gl = null, nz = 0;
+      if (sec[1] !== "-") {
+        var c = sec[1].split(",");
+        if (c.length === 5) cr = { fade: Number(c[0]), sharpen: Number(c[1]), vibrance: Number(c[2]), saturation: Number(c[3]), tintBalance: Number(c[4]) };
+      }
+      if (sec[2] !== "-") {
+        var v2 = sec[2].split(",");
+        if (v2.length === 4) vg = { amount: Number(v2[0]), midpoint: Number(v2[1]), roundness: Number(v2[2]), feather: Number(v2[3]) };
+      }
+      if (sec[3] !== "-") {
+        var g3 = sec[3].split(",");
+        if (g3.length === 3) gl = { threshold: Number(g3[0]), radius: Number(g3[1]), intensity: Number(g3[2]) };
+      }
+      nz = Number(sec[4]);
+      if (isNaN(nz)) nz = 0;
+      activeFx = had ? fxExtras({ creative: cr, vignette: vg, glow: gl, noise: nz }) : null;
+      var glist = (sec[5] !== "-") ? parseGradSpec(sec[5]) : null;
+      activeFxGrads = null;
+      if (glist && glist.length) {
+        activeFxGrads = [];
+        for (var j = 0; j < glist.length; j++) activeFxGrads.push(gradCopy(glist[j]));
+        setGradStack(glist, 0);
+      }
+      activeFxGradsFromLook = false;
+      panelStateApplied = !!had;
+      setSliders(params);
+      setActivePreset(null);
+      updateCompare();
+      var msg = "OK: lido da camada \"" + lname + "\"";
+      if (!had) msg += " (sem efeito ainda — valores neutros)";
+      if (glist && glist.length) msg += " + " + glist.length + " grad(s)";
+      msg += ". Ajuste e clique em Aplicar ajustes manuais.";
+      setStatus(msg, "ok");
+    });
+  }
+
+  // ---- exportar / importar presets e grads (JSON) ----
+  function cepUtf8() {
+    return (window.cep && window.cep.encoding && window.cep.encoding.UTF8) ? window.cep.encoding.UTF8 : "UTF-8";
+  }
+
+  function buildExportData() {
+    var data = { version: PANEL_VERSION, app: "ColorAutoCorrection", presets: [], gradPresets: [] };
+    var i;
+    for (i = 0; i < userPresets.length; i++) {
+      data.presets.push({ name: userPresets[i].name, params: userPresets[i].params, fx: userPresets[i].fx || null });
+    }
+    for (i = 0; i < gradUserPresets.length; i++) {
+      data.gradPresets.push({ name: gradUserPresets[i].name, spec: gradUserPresets[i].spec });
+    }
+    return data;
+  }
+
+  function exportPresets() {
+    var data = buildExportData();
+    if (!data.presets.length && !data.gradPresets.length) {
+      setStatus("ERRO: nada para exportar — salve ao menos um preset ou preset de grad primeiro.", "err");
+      return;
+    }
+    var text = JSON.stringify(data, null, 2);
+    var fs = window.cep && window.cep.fs;
+    var canDialog = !!(fs && (typeof fs.showSaveDialogEx === "function" || typeof fs.showSaveDialog === "function"));
+    if (canDialog && typeof fs.writeFile === "function") {
+      var res = null;
+      try {
+        if (typeof fs.showSaveDialogEx === "function") res = fs.showSaveDialogEx("Exportar presets e grads", "", ["json"], "color-auto-correction-presets.json");
+        else res = fs.showSaveDialog("Exportar presets e grads", "", ["json"]);
+      } catch (e) { res = null; }
+      var path = "";
+      if (res && res.err === 0 && res.data) {
+        path = res.data;
+        if (typeof path === "object" && path.length) path = path[0];
+        path = String(path || "");
+      }
+      if (!path) { setStatus("Exportação cancelada.", ""); return; }
+      if (!/\.json$/i.test(path)) path += ".json";
+      var w = 1;
+      try { w = fs.writeFile(path, text, cepUtf8()); } catch (e2) { w = -1; }
+      var ok = (w === 0 || (w && w.err === 0));
+      if (ok) setStatus("OK: exportados " + data.presets.length + " preset(s) e " + data.gradPresets.length + " preset(s) de grad para " + path, "ok");
+      else setStatus("ERRO: não foi possível gravar o arquivo.", "err");
+      return;
+    }
+    // fallback (navegador): baixa um arquivo .json
+    try {
+      var blob = new Blob([text], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "color-auto-correction-presets.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e3) {} }, 1000);
+      setStatus("OK: exportados " + data.presets.length + " preset(s) e " + data.gradPresets.length + " preset(s) de grad.", "ok");
+    } catch (e4) {
+      setStatus("ERRO: exportação não suportada neste ambiente.", "err");
+    }
+  }
+
+  function importJsonText(text) {
+    var data = null;
+    var clean = String(text === undefined || text === null ? "" : text).replace(/^\uFEFF/, "");
+    try { data = JSON.parse(clean); } catch (e) { data = null; }
+    if (!data) { setStatus("ERRO: arquivo inválido (não é um JSON de presets).", "err"); return; }
+    var inPresets = null, inGrads = null;
+    if (data.presets && data.presets.length) inPresets = data.presets;
+    else if (data.length) inPresets = data;   // aceita tambem uma lista simples
+    if (data.gradPresets && data.gradPresets.length) inGrads = data.gradPresets;
+    if (!inPresets && !inGrads) { setStatus("ERRO: o arquivo não contém presets nem presets de grad.", "err"); return; }
+
+    var addedP = 0, updatedP = 0, skippedP = 0, i, k;
+    if (inPresets) {
+      for (i = 0; i < inPresets.length; i++) {
+        var item = inPresets[i] || {};
+        var name = String(item.name === undefined || item.name === null ? "" : item.name).replace(/^\s+|\s+$/g, "").slice(0, USER_PRESET_NAME_MAX).replace(/^\s+|\s+$/g, "");
+        if (!name) { skippedP++; continue; }
+        var built = { id: userPresetId(), name: name, params: paramsSanitize(item.params), fx: fxSanitize(item.fx) };
+        var found = -1;
+        for (k = 0; k < userPresets.length; k++) {
+          if (userPresets[k].name.toLowerCase() === name.toLowerCase()) { found = k; break; }
+        }
+        if (found >= 0) {
+          built.id = userPresets[found].id;
+          userPresets[found] = built;
+          updatedP++;
+        } else if (userPresets.length >= USER_PRESET_LIMIT) {
+          skippedP++;
+        } else {
+          userPresets.push(built);
+          addedP++;
+        }
+      }
+    }
+    var addedG = 0, updatedG = 0, skippedG = 0;
+    if (inGrads) {
+      for (i = 0; i < inGrads.length; i++) {
+        var gi = inGrads[i] || {};
+        var gname = String(gi.name === undefined || gi.name === null ? "" : gi.name).replace(/^\s+|\s+$/g, "").slice(0, 24).replace(/^\s+|\s+$/g, "");
+        var glist = parseGradSpec(String(gi.spec === undefined || gi.spec === null ? "" : gi.spec));
+        if (!gname || !glist) { skippedG++; continue; }
+        var gspec = glist.map(gradSpecOf).join(";");
+        var gfound = -1;
+        for (k = 0; k < gradUserPresets.length; k++) {
+          if (gradUserPresets[k].name.toLowerCase() === gname.toLowerCase()) { gfound = k; break; }
+        }
+        if (gfound >= 0) { gradUserPresets[gfound] = { name: gname, spec: gspec }; updatedG++; }
+        else if (gradUserPresets.length >= GRAD_USER_LIMIT) { skippedG++; }
+        else { gradUserPresets.push({ name: gname, spec: gspec }); addedG++; }
+      }
+    }
+    if (addedP + updatedP > 0) {
+      saveUserPresets();
+      renderUserPresets();
+    }
+    if (addedG + updatedG > 0) {
+      saveGradUserPresets();
+      renderGradPresets();
+    }
+    renderRecents();
+    if (addedP + updatedP + addedG + updatedG === 0) {
+      setStatus("ERRO: nenhum preset importado" + (skippedP + skippedG ? " (limite atingido ou itens inválidos)." : "."), "err");
+      return;
+    }
+    var msg = "OK: importados " + addedP + " preset(s) novo(s)";
+    if (updatedP) msg += ", " + updatedP + " atualizado(s)";
+    if (addedG + updatedG) msg += "; grads: " + addedG + " novo(s)" + (updatedG ? ", " + updatedG + " atualizado(s)" : "");
+    if (skippedP + skippedG) msg += " · ignorados: " + (skippedP + skippedG) + " (limite/inválidos)";
+    msg += ".";
+    setStatus(msg, "ok");
+  }
+
+  function importPresets() {
+    var fs = window.cep && window.cep.fs;
+    var canDialog = !!(fs && (typeof fs.showOpenDialogEx === "function" || typeof fs.showOpenDialog === "function"));
+    if (canDialog && typeof fs.readFile === "function") {
+      var res = null;
+      try {
+        if (typeof fs.showOpenDialogEx === "function") res = fs.showOpenDialogEx(false, false, "Importar presets e grads", "", ["json"]);
+        else res = fs.showOpenDialog(false, false, "Importar presets e grads", "", ["json"]);
+      } catch (e) { res = null; }
+      var path = "";
+      if (res && res.err === 0 && res.data) {
+        path = res.data;
+        if (typeof path === "object" && path.length) path = path[0];
+        path = String(path || "");
+      }
+      if (!path) { setStatus("Importação cancelada.", ""); return; }
+      var rd = null;
+      try { rd = fs.readFile(path, cepUtf8()); } catch (e2) { rd = null; }
+      if (rd && typeof rd === "string") importJsonText(rd);
+      else if (rd && rd.err === 0 && rd.data) importJsonText(String(rd.data));
+      else setStatus("ERRO: não foi possível ler o arquivo selecionado.", "err");
+      return;
+    }
+    // fallback (navegador): input file escondido
+    try {
+      var inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = ".json,application/json";
+      inp.style.display = "none";
+      inp.addEventListener("change", function () {
+        var f = inp.files && inp.files[0];
+        if (!f) { if (inp.parentNode) inp.parentNode.removeChild(inp); return; }
+        var fr = new FileReader();
+        fr.onload = function () { importJsonText(String(fr.result || "")); };
+        fr.onerror = function () { setStatus("ERRO: não foi possível ler o arquivo.", "err"); };
+        fr.readAsText(f);
+        setTimeout(function () { if (inp.parentNode) inp.parentNode.removeChild(inp); }, 800);
+      });
+      document.body.appendChild(inp);
+      inp.click();
+    } catch (e3) {
+      setStatus("ERRO: importação não suportada neste ambiente.", "err");
+    }
+  }
+
+  // ---- mini tutorial (aparece so na primeira abertura) ----
+  var TUT_KEY = "aecTutorialSeen_v1";
+
+  function tutorialSeen() {
+    try { return !!(window.localStorage && window.localStorage.getItem(TUT_KEY) === "1"); } catch (e) { return false; }
+  }
+
+  function showTutorial() {
+    var el = $("tutorial");
+    if (el) el.classList.add("show");
+  }
+
+  function hideTutorial(markSeen) {
+    var el = $("tutorial");
+    if (el) el.classList.remove("show");
+    if (markSeen) {
+      try { if (window.localStorage) window.localStorage.setItem(TUT_KEY, "1"); } catch (e) {}
+    }
+  }
+
+  // ======================= EVENTOS / INIT =======================
+
+  function bindEvents() {
+    $("btnManual").addEventListener("click", function () {
+      if (busy) return;
+      cancelLiveIntensity();
+      pushPanelUndo("aplicar ajustes manuais");
+      setActivePreset(null);
+      updateCompare();
+      applyPanelState("ajustes manuais", "aecApplyManual(" + readSliders().join(",") + ")", "", 0);
+    });
+
+    $("btnDefaults").addEventListener("click", function () {
+      cancelLiveIntensity();
+      pushPanelUndo("resetar padrão");
+      setActivePreset(null);
+      setSliders(NEUTRAL);
+      activeFx = null;
+      activeFxGrads = null;
+      activeFxGradsFromLook = false;
+      panelStateApplied = false;
+      updateCompare();
+      run("aecResetDefaults()");
+    });
+
+    $("btnReset").addEventListener("click", function () {
+      cancelLiveIntensity();
+      pushPanelUndo("remover efeito");
+      setActivePreset(null);
+      activeFx = null;
+      activeFxGrads = null;
+      activeFxGradsFromLook = false;
+      panelStateApplied = false;
+      updateCompare();
+      run("aecReset()");
+    });
+
+    $("btnUserPresetSave").addEventListener("click", function () {
+      saveCurrentUserPreset();
+    });
+    $("userPresetName").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.keyCode === 13) {
+        ev.preventDefault();
+        saveCurrentUserPreset();
+      }
+    });
+
+    $("btnDebug").addEventListener("click", function () {
+      run("aecDebug()");
+    });
+
+    $("btnRefreshPreview").addEventListener("click", function () {
+      requestFramePreview(true);
+    });
+
+    $("btnGradApply").addEventListener("click", function () {
+      applyGradStack();
+    });
+
+    $("btnGradRemove").addEventListener("click", function () {
+      pushPanelUndo("remover grads");
+      activeFxGrads = null;
+      activeFxGradsFromLook = false;
+      updateCompare();
+      run("aecRemoveGrad()");
+    });
+
+    $("btnGradSave").addEventListener("click", function () {
+      saveCurrentGradPreset();
+    });
+    $("gradPresetName").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.keyCode === 13) {
+        ev.preventDefault();
+        saveCurrentGradPreset();
+      }
+    });
+
+    if (gradCanvas) {
+      gradCanvas.addEventListener("pointerdown", function (ev) {
+        gradDrag = true;
+        try { gradCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+        gradPointer(ev);
+        ev.preventDefault();
+      });
+      gradCanvas.addEventListener("pointermove", function (ev) {
+        if (!gradDrag) return;
+        gradPointer(ev);
+        ev.preventDefault();
+      });
+      var endGradDrag = function (ev) {
+        gradDrag = false;
+        try { gradCanvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+      };
+      gradCanvas.addEventListener("pointerup", endGradDrag);
+      gradCanvas.addEventListener("pointercancel", endGradDrag);
+    }
+
+    // ---- v2.9: intensidade, desfazer, variar, surpreenda-me, ler camada ----
+    var intensityEl = $("intensity");
+    if (intensityEl) {
+      intensityEl.addEventListener("input", function () {
+        INTENSITY = clampNum(Math.round(Number(intensityEl.value) || 0), 0, 100);
+        if (intensityEl.value !== String(INTENSITY)) intensityEl.value = INTENSITY;
+        var out = $("intensityOut");
+        if (out) out.textContent = INTENSITY + "%";
+        updateCompare();
+        if (cep && typeof cep.evalScript === "function") {
+          try { cep.evalScript("typeof aecSetIntensity === 'function' && aecSetIntensity(" + INTENSITY + ");", function () {}); } catch (eInt) {}
+        }
+        // Se o painel ja aplicou algo, atualiza o efeito na camada ao vivo
+        scheduleLiveIntensity();
+      });
+      intensityEl.addEventListener("change", function () { scheduleLiveIntensity(); });
+    }
+
+    var undoEl = $("btnUndo");
+    if (undoEl) undoEl.addEventListener("click", function () { panelUndo(); });
+
+    var varyEl = $("btnVary");
+    if (varyEl) varyEl.addEventListener("click", function () { varySliders(); });
+
+    var surpriseEl = $("btnSurprise");
+    if (surpriseEl) surpriseEl.addEventListener("click", function () { surpriseLook(); });
+
+    var readEl = $("btnReadLayer");
+    if (readEl) readEl.addEventListener("click", function () { readSelectedLayer(); });
+
+    // ---- v2.9: comparador (segurar para ver o antes) ----
+    var cmpBtn = $("btnCmpHold");
+    if (cmpBtn) {
+      var cmpStart = function (ev) {
+        cmpHold = true;
+        drawCompare();
+        try { cmpBtn.setPointerCapture(ev.pointerId); } catch (eC1) {}
+        if (ev.preventDefault) ev.preventDefault();
+      };
+      var cmpEnd = function (ev) {
+        if (!cmpHold) return;
+        cmpHold = false;
+        drawCompare();
+        try { cmpBtn.releasePointerCapture(ev.pointerId); } catch (eC2) {}
+      };
+      cmpBtn.addEventListener("pointerdown", cmpStart);
+      cmpBtn.addEventListener("pointerup", cmpEnd);
+      cmpBtn.addEventListener("pointercancel", cmpEnd);
+      cmpBtn.addEventListener("pointerleave", function () { if (cmpHold) { cmpHold = false; drawCompare(); } });
+      cmpBtn.addEventListener("keydown", function (ev) {
+        if (ev.key === " " || ev.key === "Enter" || ev.keyCode === 32 || ev.keyCode === 13) {
+          cmpHold = true;
+          drawCompare();
+          ev.preventDefault();
+        }
+      });
+      cmpBtn.addEventListener("keyup", function () { if (cmpHold) { cmpHold = false; drawCompare(); } });
+    }
+    window.addEventListener("pointerup", function () { if (cmpHold) { cmpHold = false; drawCompare(); } });
+
+    // ---- v2.9: grad linear/radial + inverter direcao ----
+    var shapeLin = $("gradShapeLinear");
+    if (shapeLin) shapeLin.addEventListener("click", function () { setGradShape(0); });
+    var shapeRad = $("gradShapeRadial");
+    if (shapeRad) shapeRad.addEventListener("click", function () { setGradShape(1); });
+    var invEl = $("btnGradInvert");
+    if (invEl) invEl.addEventListener("click", function () { invertGradDirection(); });
+
+    // ---- v2.9: exportar / importar ----
+    var expP = $("btnExportPresets");
+    if (expP) expP.addEventListener("click", function () { exportPresets(); });
+    var impP = $("btnImportPresets");
+    if (impP) impP.addEventListener("click", function () { importPresets(); });
+    var expG = $("btnExportGrads");
+    if (expG) expG.addEventListener("click", function () { exportPresets(); });
+    var impG = $("btnImportGrads");
+    if (impG) impG.addEventListener("click", function () { importPresets(); });
+
+    // ---- v2.9: busca por nome (Presets e Looks) ----
+    var si = $("searchInput"), sil = $("searchInputLooks");
+    if (si) si.addEventListener("input", function () { setSearch(si.value); });
+    if (sil) sil.addEventListener("input", function () { setSearch(sil.value); });
+    var sc = $("searchClear");
+    if (sc) sc.addEventListener("click", function () { setSearch(""); try { si.focus(); } catch (eS1) {} });
+    var scl = $("searchClearLooks");
+    if (scl) scl.addEventListener("click", function () { setSearch(""); try { sil.focus(); } catch (eS2) {} });
+
+    // ---- v2.9: tutorial ----
+    var tutClose = $("btnTutorialClose");
+    if (tutClose) tutClose.addEventListener("click", function () { hideTutorial(true); });
+    var tutLink = $("btnTutorial");
+    if (tutLink) tutLink.addEventListener("click", function () { showTutorial(); });
+    var tutOverlay = $("tutorial");
+    if (tutOverlay) tutOverlay.addEventListener("click", function (ev) { if (ev.target === tutOverlay) hideTutorial(true); });
+
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      (function (tab) {
+        tab.addEventListener("click", function () {
+          switchTab(tab.getAttribute("data-tab"));
+        });
+      })(tabs[i]);
+    }
+
+    // Com o painel em foco consulta o AE com mais frequencia; sem foco,
+    // espaca as consultas (menos chamadas ao AE durante o trabalho na timeline).
+    window.addEventListener("focus", function () {
+      panelFocused = true;
+      restartPreviewWatcher();
+      refreshIfChanged(false);
+      syncGradFromAE();
+    });
+    window.addEventListener("blur", function () {
+      panelFocused = false;
+      restartPreviewWatcher();
+    });
+    // Se o painel fechar no meio de uma captura, encerra no AE (restaura os
+    // efeitos/resolucao da composicao ativa e apaga o PNG temporario).
+    window.addEventListener("beforeunload", function () {
+      try {
+        if (cep && typeof cep.evalScript === "function") {
+          cep.evalScript("typeof aecGrabPreviewEnd === 'function' && aecGrabPreviewEnd()", function () {});
+        }
+      } catch (eUnload) {}
+    });
+  }
+
+  function startUpdater() {
+    if (!window.CCPUpdate || typeof window.CCPUpdate.init !== "function") return;
+    window.CCPUpdate.init({
+      version: PANEL_VERSION,
+      onStatus: function (text, kind) { setStatus(text, kind || ""); },
+      onBusy: function (on) {
+        busy = on;
+        setButtonsDisabled(on);
+        if (!on) {
+          updateGradLocks();
+          updateUndoButton();
+        }
+      }
+    });
+  }
+
+  function init() {
+    plog("init start, href=" + location.href + " readyState=" + document.readyState + " cep=" + (!!window.cep));
+    if ($("panelVersion")) $("panelVersion").textContent = "v" + PANEL_VERSION;
+    baseCanvas = document.createElement("canvas");
+    baseCanvas.width = W;
+    baseCanvas.height = H;
+    baseCtx = baseCanvas.getContext("2d");
+    cmpCanvas = $("cmpCanvas");
+    cmpCtx = cmpCanvas ? cmpCanvas.getContext("2d") : null;
+
+    loadFavs();
+    loadRecents();
+    buildSliders();
+    setSliders(PRESETS.medium);
+    buildBasePresets();
+    buildLibrary();
+    buildLooks();
+    loadUserPresets();
+    renderUserPresets();
+    useDemoBase();
+    gradBase = document.createElement("canvas");
+    gradBase.width = GRAD_W;
+    gradBase.height = GRAD_H;
+    gradBaseCtx = gradBase.getContext("2d");
+    gradCanvas = $("gradCanvas");
+    if (gradCanvas) {
+      gradCanvas.width = GRAD_W * 2;
+      gradCanvas.height = GRAD_H * 2;
+      gradCtx = gradCanvas.getContext("2d");
+    }
+    loadGradUserPresets();
+    buildGradSliders();
+    renderGradStack();
+    syncGradSliders();
+    renderGradShortcuts();
+    renderGradPresets();
+    redrawGrad();
+    bindEvents();
+
+    // estado inicial dos controles v2.9
+    updateIntensityUI(false);
+    updateUndoButton();
+    renderRecents();
+    applyFilters();
+    updateCompare();
+    if (!tutorialSeen()) showTutorial();
+
+    loadScript(function () {
+      plog("loadScript done");
+      var updatedTo = "";
+      try {
+        if (window.sessionStorage) {
+          updatedTo = sessionStorage.getItem("aec.updated") || "";
+          if (updatedTo) sessionStorage.removeItem("aec.updated");
+        }
+      } catch (eUpd) {}
+      if (updatedTo) setStatus("Atualizado para a versão " + updatedTo + ".", "ok");
+      else setStatus("Pronto. Selecione as camadas e aplique a correção.", "");
+      refreshIfChanged(false);
+      syncGradFromAE();
+      startPreviewWatcher();
+      startUpdater();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
