@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ExtensionManifest Version="7.0"
                    ExtensionBundleId="com.claude.colorcorrection"
-                   ExtensionBundleVersion="2.9.2"
+                   ExtensionBundleVersion="2.9.3"
                    ExtensionBundleName="Color Auto Correction">
   <ExtensionList>
-    <Extension Id="com.claude.colorcorrection.panel" Version="2.9.2"/>
+    <Extension Id="com.claude.colorcorrection.panel" Version="2.9.3"/>
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
@@ -24,7 +24,7 @@
           <MainPath>./index.html</MainPath>
           <ScriptPath>./jsx/main.jsx</ScriptPath>
           <CEFCommandLine>
-            <!-- Node embutido: usado so pelo atualizador (update.js) para baixar/gravar os arquivos novos -->
+            <!-- Embedded Node: used only by the updater (update.js) to download/write the new files -->
             <Parameter>--enable-nodejs</Parameter>
             <Parameter>--mixed-context</Parameter>
           </CEFCommandLine>

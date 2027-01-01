@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <title>Color Auto Correction</title>
@@ -32,7 +32,7 @@
   }
   .sub { color: var(--muted); font-size: 10.5px; margin-bottom: 10px; }
 
-  /* ---- abas ---- */
+  /* ---- tabs ---- */
   .tabs {
     display: flex;
     gap: 4px;
@@ -91,7 +91,7 @@
     text-align: right;
   }
 
-  /* ---- cards de preset com mini preview ---- */
+  /* ---- preset cards with mini preview ---- */
   .presets { display: flex; gap: 6px; }
   .preset-card {
     flex: 1;
@@ -150,7 +150,7 @@
   }
   .preset-card:hover .badge { opacity: 1; }
 
-  /* ---- biblioteca de presets ---- */
+  /* ---- preset library ---- */
   .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
   .chip {
     padding: 3px 8px;
@@ -234,7 +234,7 @@
   }
   input[type="range"]:hover::-webkit-slider-thumb { background: #fff; }
 
-  /* ---- acoes ---- */
+  /* ---- actions ---- */
   .actions { display: flex; gap: 6px; margin-top: 10px; }
   .actions.secondary { margin-top: 6px; }
   .actions button {
@@ -324,7 +324,7 @@
   }
   .grad-note b { color: #b7b7b7; font-weight: 600; }
 
-  /* ---- grad: pilha, atalhos e presets ---- */
+  /* ---- grad: stack, shortcuts and presets ---- */
   .grad-stack { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
   .grad-item {
     display: inline-flex;
@@ -454,7 +454,7 @@
   .save-note { margin-top: 5px; color: #7d7d7d; font-size: 9.5px; line-height: 1.4; }
   .save-note b { color: #b7b7b7; font-weight: 600; }
 
-  /* ---- meus presets (salvos no painel) ---- */
+  /* ---- my presets (saved in the panel) ---- */
   .user-preset-card { overflow: hidden; }
   .user-preset-card .user-del {
     position: absolute;
@@ -489,7 +489,7 @@
   .help a:hover { color: #bbb; }
 
   /* ===== v2.9 ===== */
-  /* intensidade do preset (visivel em todas as abas) */
+  /* preset intensity (visible in all tabs) */
   .intensity-row {
     display: grid;
     grid-template-columns: auto 1fr 36px;
@@ -504,7 +504,7 @@
   .intensity-row label { color: #d0d0d0; font-size: 10.5px; white-space: nowrap; }
   .intensity-row output { color: var(--muted); font-size: 10.5px; text-align: right; font-variant-numeric: tabular-nums; }
 
-  /* recentes */
+  /* recents */
   .recent-row { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; min-width: 0; }
   .recent-label { color: #7d7d7d; font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
   .recent-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
@@ -524,7 +524,7 @@
   }
   .recent-chip:hover { border-color: var(--accent); color: #fff; }
 
-  /* busca por nome */
+  /* search by name */
   .search-row { display: flex; gap: 5px; margin-bottom: 8px; }
   .search-row input {
     flex: 1;
@@ -555,7 +555,7 @@
   .search-row button:hover { background: #2f3640; color: #fff; }
   #searchEmpty { margin-bottom: 8px; }
 
-  /* favoritos nos cards */
+  /* favorites on cards */
   .fav-star {
     position: absolute;
     top: 3px;
@@ -581,7 +581,7 @@
   .user-preset-card .fav-star { right: auto; left: 4px; }
   .user-preset-card .badge { left: 27px; }
 
-  /* ferramentas do preset do usuario: renomear, duplicar, apagar */
+  /* user preset tools: rename, duplicate, delete */
   .user-preset-card .user-tools {
     position: absolute;
     top: 4px;
@@ -627,7 +627,7 @@
     user-select: text;
   }
 
-  /* comparador antes/depois */
+  /* before/after comparator */
   .compare-stage {
     position: relative;
     border: 1px solid var(--line);
@@ -668,13 +668,13 @@
   #btnCmpHold:hover { background: #2f3640; border-color: #4a5a6a; }
   #btnCmpHold.holding { background: #6a3a1c; border-color: #b56a35; color: #fff; }
 
-  /* variar / surpreenda-me / desfazer */
+  /* vary / surprise me / undo */
   .actions.three { margin-top: 6px; }
   #btnVary:hover, #btnSurprise:hover { background: #2f3640; border-color: #4a5a6a; }
   #btnUndo:hover:not(:disabled) { background: #2f3640; border-color: #4a5a6a; }
   #btnReadLayer:hover { background: #2f3640; border-color: #4a5a6a; }
 
-  /* grad: formato e inverter */
+  /* grad: shape and invert */
   .grad-shape-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
   .seg button {
@@ -703,7 +703,7 @@
   }
   #btnGradInvert:hover { background: #2f3640; border-color: #4a5a6a; color: #fff; }
 
-  /* exportar / importar */
+  /* export / import */
   .io-row { display: flex; gap: 6px; margin: 6px 0 8px; }
   .io-row button {
     flex: 1;
@@ -720,7 +720,7 @@
   }
   .io-row button:hover { background: #2f3640; border-color: #4a5a6a; }
 
-  /* mini tutorial (primeira abertura) */
+  /* mini tutorial (first open) */
   .tut-overlay {
     position: fixed;
     inset: 0;
@@ -761,7 +761,7 @@
   }
   .tut-card button:hover { background: var(--accent-hover); }
 
-  /* atualizador (v2.9.2) */
+  /* updater (v2.9.3) */
   .head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .head-row h1 { min-width: 0; }
   .update-btn {
@@ -816,12 +816,12 @@
 <body>
   <div class="head-row">
     <h1>Color Auto Correction</h1>
-    <button id="btnUpdate" type="button" class="update-btn" title="Procura e instala uma versão nova da extensão">Atualizar extensão</button>
+    <button id="btnUpdate" type="button" class="update-btn" title="Checks for and installs a new version of the extension">Update extension</button>
   </div>
-  <div class="sub">Correção de cor para anime · Lumetri, Looks e Grad · <span id="panelVersion">v2.9.2</span></div>
+  <div class="sub">Color correction for anime · Lumetri, Looks & Grad · <span id="panelVersion">v2.9.3</span></div>
 
   <div class="tabs" role="tablist">
-    <button class="tab active" role="tab" data-tab="ajustes">Ajustes</button>
+    <button class="tab active" role="tab" data-tab="ajustes">Adjustments</button>
     <button class="tab" role="tab" data-tab="biblioteca">Presets <span class="count" id="libCount"></span></button>
     <button class="tab" role="tab" data-tab="looks">Looks <span class="count" id="looksCount"></span></button>
     <button class="tab" role="tab" data-tab="grad">Grad</button>
@@ -829,123 +829,123 @@
 
   <div id="updateNotice" class="update-notice" hidden>
     <span id="updateNoticeText"></span>
-    <button id="btnUpdateInstall" type="button">Atualizar agora</button>
-    <button id="btnUpdateLater" type="button" class="update-later">Agora não</button>
+    <button id="btnUpdateInstall" type="button">Update now</button>
+    <button id="btnUpdateLater" type="button" class="update-later">Not now</button>
   </div>
 
   <div class="preview-meta">
-    <span id="previewInfo">Prévia ilustrativa</span>
-    <a id="btnRefreshPreview" title="Captura o frame atual da composição para as prévias">Atualizar frame</a>
+    <span id="previewInfo">Illustrative preview</span>
+    <a id="btnRefreshPreview" title="Captures the current composition frame for the previews">Refresh frame</a>
   </div>
 
-  <div class="intensity-row" title="Força do efeito aplicado pelo painel: 100% = look completo; valores menores misturam o look com o neutro (sliders, efeitos e grads). Também atualiza ao vivo o efeito já aplicado na camada selecionada.">
-    <label for="intensity">Intensidade do preset</label>
+  <div class="intensity-row" title="Strength of the effect applied by the panel: 100% = full look; lower values blend the look with neutral (sliders, effects and grads). Also updates the already applied effect live on the selected layer.">
+    <label for="intensity">Preset intensity</label>
     <input id="intensity" type="range" min="0" max="100" step="1" value="100">
     <output id="intensityOut">100%</output>
   </div>
   <div class="recent-row" id="recentRow" style="display:none">
-    <span class="recent-label">Recentes</span>
+    <span class="recent-label">Recent</span>
     <span class="recent-chips" id="recentChips"></span>
   </div>
 
-  <!-- ABA 1: ajustes rapidos + manuais -->
+  <!-- TAB 1: quick adjustments + manual -->
   <div class="tab-panel active" id="panel-ajustes" role="tabpanel">
     <div class="section">
       <div class="section-title">
-        <span>Antes / Depois</span>
-        <span class="hint" id="cmpSource">prévia ilustrativa</span>
+        <span>Before / After</span>
+        <span class="hint" id="cmpSource">illustrative preview</span>
       </div>
       <div class="compare-stage">
         <canvas id="cmpCanvas" width="288" height="162"></canvas>
-        <span class="cmp-badge" id="cmpBadge">depois</span>
+        <span class="cmp-badge" id="cmpBadge">after</span>
       </div>
       <div class="cmp-bar">
-        <button id="btnCmpHold" type="button" title="Segure para ver o frame original (antes)">Segurar para ver o antes</button>
+        <button id="btnCmpHold" type="button" title="Hold to see the original frame (before)">Hold to see before</button>
       </div>
     </div>
 
     <div class="section">
       <div class="section-title">
-        <span>Presets rápidos</span>
-        <span class="hint">passe o mouse para ver o antes</span>
+        <span>Quick presets</span>
+        <span class="hint">hover to see before</span>
       </div>
       <div class="presets" id="presets"></div>
     </div>
 
     <div class="section">
-      <div class="section-title">Ajustes manuais</div>
+      <div class="section-title">Manual adjustments</div>
       <div class="sliders" id="sliders"></div>
     </div>
 
     <div class="actions three">
-      <button id="btnVary" type="button" title="Variação aleatória nos sliders atuais e, se houver, nos efeitos (Creative, vinheta, glow, grão) e grads do look">Variar</button>
-      <button id="btnSurprise" type="button" title="Sorteia um look e randomiza sliders, efeitos (Creative, vinheta, glow, grão) e grads">Surpreenda-me</button>
-      <button id="btnReadLayer" type="button" title="Lê os ajustes já aplicados na camada selecionada e traz para o painel">Ler camada</button>
+      <button id="btnVary" type="button" title="Random variation on current sliders and, if any, on the look's effects (Creative, vignette, glow, grain) and grads">Vary</button>
+      <button id="btnSurprise" type="button" title="Picks a random look and randomizes sliders, effects (Creative, vignette, glow, grain) and grads">Surprise me</button>
+      <button id="btnReadLayer" type="button" title="Reads the adjustments already applied to the selected layer and brings them into the panel">Read layer</button>
     </div>
 
     <div class="save-row">
-      <input id="userPresetName" type="text" maxlength="28" placeholder="Salvar ajustes atuais como preset…" autocomplete="off" spellcheck="false">
-      <button id="btnUserPresetSave" type="button" title="Salva os ajustes atuais como preset (aparece em Meus presets, na aba Presets)">Salvar preset</button>
+      <input id="userPresetName" type="text" maxlength="28" placeholder="Save current adjustments as a preset…" autocomplete="off" spellcheck="false">
+      <button id="btnUserPresetSave" type="button" title="Saves the current adjustments as a preset (shows under My presets in the Presets tab)">Save preset</button>
     </div>
-    <div class="save-note">Guarda os 9 sliders + efeitos do look ativo (Vinheta, Glow, Grão…) + grads aplicados no AE. Os presets ficam na aba <b>Presets</b>.</div>
+    <div class="save-note">Stores the 9 sliders + active look effects (Vignette, Glow, Grain…) + grads applied in AE. Presets are kept in the <b>Presets</b> tab.</div>
 
     <div class="actions">
-      <button id="btnManual">Aplicar ajustes manuais</button>
+      <button id="btnManual">Apply manual adjustments</button>
     </div>
     <div class="actions secondary">
-      <button id="btnUndo" type="button" title="Desfaz a última aplicação" disabled>Desfazer</button>
-      <button id="btnDefaults" title="Zera os ajustes do efeito, mantendo-o aplicado">Resetar padrão</button>
-      <button id="btnReset" title="Remove o efeito das camadas selecionadas">Remover efeito</button>
+      <button id="btnUndo" type="button" title="Undoes the last application" disabled>Undo</button>
+      <button id="btnDefaults" title="Resets the effect adjustments to default while keeping it applied">Reset to default</button>
+      <button id="btnReset" title="Removes the effect from the selected layers">Remove effect</button>
     </div>
   </div>
 
-  <!-- ABA 2: biblioteca de presets de color correction -->
+  <!-- TAB 2: color correction preset library -->
   <div class="tab-panel" id="panel-biblioteca" role="tabpanel">
     <div class="search-row">
-      <input id="searchInput" type="search" placeholder="Buscar por nome (presets, looks, meus presets)…" autocomplete="off" spellcheck="false">
-      <button id="searchClear" type="button" title="Limpar busca">×</button>
+      <input id="searchInput" type="search" placeholder="Search by name (presets, looks, my presets)…" autocomplete="off" spellcheck="false">
+      <button id="searchClear" type="button" title="Clear search">×</button>
     </div>
-    <div class="empty-note" id="searchEmpty" style="display:none">Nenhum preset encontrado com esse nome.</div>
+    <div class="empty-note" id="searchEmpty" style="display:none">No preset found with this name.</div>
     <div class="section" id="userPresetsSection">
       <div class="section-title">
-        <span>Meus presets</span>
-        <span class="hint" id="userPresetsHint">salve na aba Ajustes</span>
+        <span>My presets</span>
+        <span class="hint" id="userPresetsHint">save from the Adjustments tab</span>
       </div>
       <div class="preset-grid" id="userPresets"></div>
-      <div class="empty-note" id="userPresetsEmpty">Nenhum preset salvo ainda. Ajuste os sliders (e, se quiser, um look e os grads), dê um nome e clique em <b>Salvar preset</b> na aba <b>Ajustes</b>.</div>
+      <div class="empty-note" id="userPresetsEmpty">No saved presets yet. Adjust the sliders (and, if you want, a look and grads), give it a name and click <b>Save preset</b> in the <b>Adjustments</b> tab.</div>
       <div class="io-row">
-        <button id="btnExportPresets" type="button" title="Exporta Meus presets e os presets de grad para um arquivo JSON">Exportar presets e grads</button>
-        <button id="btnImportPresets" type="button" title="Importa presets e grads de um arquivo JSON">Importar</button>
+        <button id="btnExportPresets" type="button" title="Exports My presets and grad presets to a JSON file">Export presets & grads</button>
+        <button id="btnImportPresets" type="button" title="Imports presets and grads from a JSON file">Import</button>
       </div>
     </div>
     <div class="section">
       <div class="section-title">
-        <span>Biblioteca de presets</span>
-        <span class="hint">clique para aplicar · mouse = antes</span>
+        <span>Preset library</span>
+        <span class="hint">click to apply · hover = before</span>
       </div>
       <div class="chips" id="libChips"></div>
       <div class="preset-grid" id="library"></div>
     </div>
   </div>
 
-  <!-- ABA 3: Looks cinematográficos (cor + vignette + glow + grão) -->
+  <!-- TAB 3: Cinematic looks (color + vignette + glow + grain) -->
   <div class="tab-panel" id="panel-looks" role="tabpanel">
     <div class="search-row">
-      <input id="searchInputLooks" type="search" placeholder="Buscar look por nome…" autocomplete="off" spellcheck="false">
-      <button id="searchClearLooks" type="button" title="Limpar busca">×</button>
+      <input id="searchInputLooks" type="search" placeholder="Search look by name…" autocomplete="off" spellcheck="false">
+      <button id="searchClearLooks" type="button" title="Clear search">×</button>
     </div>
-    <div class="empty-note" id="searchEmptyLooks" style="display:none">Nenhum look encontrado com esse nome.</div>
+    <div class="empty-note" id="searchEmptyLooks" style="display:none">No look found with this name.</div>
     <div class="section">
       <div class="section-title">
-        <span>Looks cinematográficos</span>
-        <span class="hint">cor + lente + película · mouse = antes</span>
+        <span>Cinematic looks</span>
+        <span class="hint">color + lens + film · hover = before</span>
       </div>
       <div class="chips" id="lookChips"></div>
       <div class="preset-grid" id="looksGrid"></div>
     </div>
   </div>
 
-  <!-- ABA 4: Grad Exposure (exposição em degradê, inspirado no Grad do Looks) -->
+  <!-- TAB 4: Grad Exposure (gradient exposure, inspired by Looks' Grad) -->
   <div class="tab-panel" id="panel-grad" role="tabpanel">
     <div class="section">
       <div class="section-title">
@@ -953,67 +953,67 @@
         <span class="hint" id="gradHint">1 grad</span>
       </div>
       <div class="grad-stage">
-        <canvas id="gradCanvas" title="Arraste para definir a direção e a posição do grad selecionado"></canvas>
-        <span class="grad-tag">arraste para direcionar</span>
+        <canvas id="gradCanvas" title="Drag to set the selected grad's direction and position"></canvas>
+        <span class="grad-tag">drag to aim</span>
       </div>
       <div class="grad-stack" id="gradStack"></div>
       <div class="grad-shape-row">
-        <div class="seg" role="group" aria-label="Formato do grad">
-          <button id="gradShapeLinear" type="button" class="active" title="Grad linear: uma metade do quadro clareia/escurece">Linear</button>
-          <button id="gradShapeRadial" type="button" title="Grad radial/elíptico: luz ou sombra circular (spot)">Radial</button>
+        <div class="seg" role="group" aria-label="Grad shape">
+          <button id="gradShapeLinear" type="button" class="active" title="Linear grad: half the frame brightens/darkens">Linear</button>
+          <button id="gradShapeRadial" type="button" title="Radial/elliptical grad: circular light or shadow (spot)">Radial</button>
         </div>
-        <button id="btnGradInvert" type="button" title="Inverter direção: no linear gira 180°; no radial troca luz por sombra">Inverter direção</button>
+        <button id="btnGradInvert" type="button" title="Invert direction: in linear it rotates 180°; in radial it swaps light for shadow">Invert direction</button>
       </div>
       <div class="sliders" id="gradSliders"></div>
       <div class="actions">
-        <button id="btnGradApply" title="Envia a pilha de grads (camadas AAC Grad Exposure) para a composição ativa, acima da camada selecionada">Aplicar grad exposure</button>
-        <button id="btnGradRemove" title="Remove todas as camadas AAC Grad Exposure da composição ativa">Remover grads</button>
+        <button id="btnGradApply" title="Sends the grad stack (AAC Grad Exposure layers) to the active composition, above the selected layer">Apply grad exposure</button>
+        <button id="btnGradRemove" title="Removes all AAC Grad Exposure layers from the active composition">Remove grads</button>
       </div>
-      <div class="mini-title"><span>Atalhos</span><span class="hint">aplica no grad selecionado</span></div>
+      <div class="mini-title"><span>Shortcuts</span><span class="hint">applies to the selected grad</span></div>
       <div class="chips" id="gradShortcuts"></div>
-      <div class="mini-title"><span>Presets de grad</span><span class="hint">pilhas prontas · clique para aplicar</span></div>
+      <div class="mini-title"><span>Grad presets</span><span class="hint">ready-made stacks · click to apply</span></div>
       <div class="chips" id="gradPresets"></div>
       <div class="grad-save">
-        <input id="gradPresetName" type="text" maxlength="24" placeholder="Salvar pilha atual como preset…" autocomplete="off" spellcheck="false">
-        <button id="btnGradSave" type="button" title="Salva a pilha atual como preset de grad (fica guardado no painel)">Salvar</button>
+        <input id="gradPresetName" type="text" maxlength="24" placeholder="Save current stack as a preset…" autocomplete="off" spellcheck="false">
+        <button id="btnGradSave" type="button" title="Saves the current stack as a grad preset (stored in the panel)">Save</button>
       </div>
       <div class="io-row">
-        <button id="btnExportGrads" type="button" title="Exporta Meus presets e os presets de grad para um arquivo JSON">Exportar presets e grads</button>
-        <button id="btnImportGrads" type="button" title="Importa presets e grads de um arquivo JSON">Importar</button>
+        <button id="btnExportGrads" type="button" title="Exports My presets and grad presets to a JSON file">Export presets & grads</button>
+        <button id="btnImportGrads" type="button" title="Imports presets and grads from a JSON file">Import</button>
       </div>
       <div class="grad-note">
-        Selecione uma camada: cada grad vira uma camada de ajuste <b>AAC Grad Exposure</b>
-        logo acima dela (até 4, empilhados). No <b>linear</b>, a seta indica o lado em que a
-        exposição aumenta; no <b>radial</b> (elíptico), o ponto vira uma luz/sombra circular
-        centrada no ponto (posição + ângulo definem o centro) que se dissolve com a transição.
-        <b>Inverter direção</b> gira 180° o linear ou troca luz por sombra no radial.
-        <b>Temperatura</b> positiva esquenta, negativa esfria. <b>Resetar padrão</b>
-        e <b>Remover efeito</b> também removem todos os grads. Alguns <b>looks</b> já vêm
-        com grad (Blockbuster, Day for Night, Hero Shot, Lomo, Neon Dream e os de Anime).
+        Select a layer: each grad becomes an <b>AAC Grad Exposure</b> adjustment layer
+        right above it (up to 4, stacked). In <b>linear</b>, the arrow indicates the side where
+        exposure increases; in <b>radial</b> (elliptical), the point becomes a circular light/shadow
+        centered on the point (position + angle define the center) that fades out with the transition.
+        <b>Invert direction</b> rotates linear by 180° or swaps light for shadow in radial.
+        Positive <b>Temperature</b> warms, negative cools. <b>Reset to default</b>
+        and <b>Remove effect</b> also remove all grads. Some <b>looks</b> already come
+        with a grad (Blockbuster, Day for Night, Hero Shot, Lomo, Neon Dream and the Anime ones).
       </div>
     </div>
   </div>
 
-  <div id="status">Carregando script…</div>
+  <div id="status">Loading script…</div>
 
   <div class="help">
-    Selecione uma ou mais camadas na timeline antes de aplicar.<br>
-    <a id="btnDebug">Diagnóstico das camadas selecionadas</a> ·
-    <a id="btnTutorial">Dicas de uso</a>
+    Select one or more layers in the timeline before applying.<br>
+    <a id="btnDebug">Diagnostics for selected layers</a> ·
+    <a id="btnTutorial">Usage tips</a>
   </div>
 
   <div class="tut-overlay" id="tutorial">
     <div class="tut-card" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
-      <h2 id="tutTitle">Bem-vindo ao Color Auto Correction</h2>
+      <h2 id="tutTitle">Welcome to Color Auto Correction</h2>
       <ul>
-        <li><b>1.</b> Ative uma composição e selecione a(s) camada(s) na timeline.</li>
-        <li><b>2.</b> Clique num card de <b>preset</b> ou <b>look</b> para aplicar — passe o mouse no card para ver o antes. O <b>★</b> guarda favoritos.</li>
-        <li><b>3.</b> Ajuste os sliders e clique em <b>Aplicar ajustes manuais</b>; <b>Variar</b> dá uma variação aleatória e <b>Surpreenda-me</b> sorteia um look randomizando sliders, efeitos e grads.</li>
-        <li><b>4.</b> <b>Intensidade do preset</b> (0–100%) mistura o preset com o neutro: sliders, efeitos e grads.</li>
-        <li><b>5.</b> Na aba <b>Grad</b>, crie luz/sombra em degradê <b>linear</b> ou <b>radial</b>; <b>Inverter direção</b> troca o lado.</li>
-        <li><b>6.</b> <b>Ler camada</b> traz os ajustes já aplicados na camada; <b>Desfazer</b> volta atrás; <b>Exportar/Importar</b> leva seus presets para outro lugar.</li>
+        <li><b>1.</b> Activate a composition and select the layer(s) in the timeline.</li>
+        <li><b>2.</b> Click a <b>preset</b> or <b>look</b> card to apply — hover the card to see before. The <b>★</b> stores favorites.</li>
+        <li><b>3.</b> Adjust the sliders and click <b>Apply manual adjustments</b>; <b>Vary</b> applies a random variation and <b>Surprise me</b> picks a look randomizing sliders, effects and grads.</li>
+        <li><b>4.</b> <b>Preset intensity</b> (0–100%) blends the preset with neutral: sliders, effects and grads.</li>
+        <li><b>5.</b> In the <b>Grad</b> tab, create <b>linear</b> or <b>radial</b> gradient light/shadow; <b>Invert direction</b> flips the side.</li>
+        <li><b>6.</b> <b>Read layer</b> brings in the adjustments already applied to the layer; <b>Undo</b> goes back; <b>Export/Import</b> takes your presets elsewhere.</li>
       </ul>
-      <button id="btnTutorialClose" type="button">Entendi, vamos lá</button>
+      <button id="btnTutorialClose" type="button">Got it, let's go</button>
     </div>
   </div>
 
@@ -1022,12 +1022,12 @@
 (function () {
   "use strict";
 
-  var PANEL_VERSION = "2.9.2";
+  var PANEL_VERSION = "2.9.3";
   var cep = window.__adobe_cep__;
   var busy = false;
 
-  // Mesmos valores/ids do main.jsx (AEC_PRESETS). Usados nos sliders, na
-  // prévia em canvas e no envio (aecApplyAnime("<id>")).
+  // Same values/ids as main.jsx (AEC_PRESETS). Used in the sliders, in the
+  // canvas preview and when sending (aecApplyAnime("<id>")).
   var PRESETS = {
     // basicos
     soft:   { temperature: 6,  tint: -3, exposure: 0,    contrast: 3, saturation: 8,  highlights: 4,  shadows: -5,  whites: 3, blacks: -3 },
@@ -1056,8 +1056,8 @@
     vivid:   { temperature: 8,  tint: 0,   exposure: 0.1,  contrast: 20,  saturation: 55,  highlights: 6,  shadows: -8, whites: 8,  blacks: -8 },
     neon:    { temperature: -20, tint: 22, exposure: 0.1,  contrast: 28,  saturation: 48,  highlights: 12, shadows: 8,  whites: 10, blacks: -10 },
 
-    // ===== LOOKS (inspirados em Magic Bullet Looks): parte Lumetri basica =====
-    // Os extras (Creative, Vignette, Glow, Grain) ficam em LOOK_FX mais abaixo.
+    // ===== LOOKS (inspired by Magic Bullet Looks): basic Lumetri part =====
+    // The extras (Creative, Vignette, Glow, Grain) are in LOOK_FX further below.
     blockbuster:  { temperature: 18,  tint: -4,  exposure: 0.05,  contrast: 22,  saturation: 8,   highlights: 8,   shadows: 4,   whites: 8,   blacks: -10 },
     dayfornight:  { temperature: -40, tint: 6,   exposure: -0.55, contrast: 14,  saturation: -22, highlights: -14, shadows: -18, whites: -8,  blacks: -8 },
     bleach:       { temperature: -6,  tint: 0,   exposure: 0.1,   contrast: 38,  saturation: -38, highlights: 6,   shadows: -6,  whites: 10,  blacks: -6 },
@@ -1075,7 +1075,7 @@
     sepia:        { temperature: 48,  tint: 6,   exposure: 0.05,  contrast: 8,   saturation: -80, highlights: -6,  shadows: 18,  whites: -6,  blacks: 16 },
     animefilm:    { temperature: 10,  tint: 2,   exposure: 0.08,  contrast: 14,  saturation: 12,  highlights: 0,   shadows: 10,  whites: 0,   blacks: 4 },
 
-    // ===== LOOKS ANIME (v2.9) =====
+    // ===== ANIME LOOKS (v2.9) =====
     shinkai:      { temperature: -12, tint: 4,   exposure: 0.22,  contrast: 16,  saturation: 22,  highlights: 10,  shadows: 16,  whites: 6,   blacks: 6   },
     animesunset:  { temperature: 42,  tint: 12,  exposure: 0.12,  contrast: 18,  saturation: 30,  highlights: 14,  shadows: 14,  whites: 8,   blacks: -4  },
     neonnight:    { temperature: -28, tint: 18,  exposure: -0.05, contrast: 22,  saturation: 34,  highlights: 10,  shadows: 12,  whites: 6,   blacks: -8  },
@@ -1084,53 +1084,53 @@
     cel:          { temperature: 6,   tint: 2,   exposure: 0.16,  contrast: 24,  saturation: 30,  highlights: 12,  shadows: 8,   whites: 8,   blacks: -10 }
   };
 
-  // Aba 1: presets rapidos (cards grandes)
+  // Tab 1: quick presets (large cards)
   var PRESET_LIST = [
-    { id: "soft",   label: "Suave" },
-    { id: "medium", label: "Médio" },
-    { id: "strong", label: "Forte" }
+    { id: "soft",   label: "Soft" },
+    { id: "medium", label: "Medium" },
+    { id: "strong", label: "Strong" }
   ];
 
-  // Aba 2: biblioteca de presets (categorias + cards)
+  // Tab 2: preset library (categories + cards)
   var CATEGORIES = [
-    { id: "all",   label: "Todos" },
-    { id: "warm",  label: "Quentes" },
-    { id: "cold",  label: "Frios" },
+    { id: "all",   label: "All" },
+    { id: "warm",  label: "Warm" },
+    { id: "cold",  label: "Cool" },
     { id: "cine",  label: "Cinema" },
-    { id: "style", label: "Estilizados" }
+    { id: "style", label: "Stylized" }
   ];
 
   var LIBRARY_LIST = [
-    { id: "golden",     label: "Hora Dourada",   cat: "warm"  },
-    { id: "sunset",     label: "Pôr do Sol",     cat: "warm"  },
-    { id: "retro",      label: "Retrô",          cat: "warm"  },
-    { id: "night",      label: "Noite de Lua",   cat: "cold"  },
-    { id: "winter",     label: "Inverno",        cat: "cold"  },
-    { id: "moody",      label: "Melancólico",    cat: "cold"  },
+    { id: "golden",     label: "Golden Hour",   cat: "warm"  },
+    { id: "sunset",     label: "Sunset",        cat: "warm"  },
+    { id: "retro",      label: "Retro",         cat: "warm"  },
+    { id: "night",      label: "Moonlit Night", cat: "cold"  },
+    { id: "winter",     label: "Winter",        cat: "cold"  },
+    { id: "moody",      label: "Moody",         cat: "cold"  },
     { id: "tealorange", label: "Teal & Orange",  cat: "cine"  },
-    { id: "cinema",     label: "Cinemático",     cat: "cine"  },
-    { id: "macabre",    label: "Macabro",        cat: "cine"  },
-    { id: "classic",    label: "Anime Clássico", cat: "style" },
+    { id: "cinema",     label: "Cinematic",     cat: "cine"  },
+    { id: "macabre",    label: "Macabre",       cat: "cine"  },
+    { id: "classic",    label: "Classic Anime", cat: "style" },
     { id: "pastel",     label: "Pastel",         cat: "style" },
-    { id: "dreamy",     label: "Sonho",          cat: "style" },
-    { id: "vivid",      label: "Pop Vívido",     cat: "style" },
+    { id: "dreamy",     label: "Dreamy",        cat: "style" },
+    { id: "vivid",      label: "Vivid Pop",     cat: "style" },
     { id: "neon",       label: "Neon",           cat: "style" }
   ];
 
-  // Aba 3: Looks cinematográficos (estilo Magic Bullet Looks)
+  // Tab 3: Cinematic looks (Magic Bullet Looks style)
   var LOOK_CATEGORIES = [
-    { id: "all",   label: "Todos" },
+    { id: "all",   label: "All" },
     { id: "anime", label: "Anime" },
     { id: "cine",  label: "Cinema" },
-    { id: "film",  label: "Filme" },
-    { id: "lens",  label: "Lente" },
-    { id: "style", label: "Criativo" }
+    { id: "film",  label: "Film" },
+    { id: "lens",  label: "Lens" },
+    { id: "style", label: "Creative" }
   ];
 
   var LOOKS_LIST = [
     { id: "shinkai",     label: "Shinkai Skies", cat: "anime" },
     { id: "animesunset", label: "Sunset Anime",  cat: "anime" },
-    { id: "neonnight",   label: "Noite Neon",    cat: "anime" },
+    { id: "neonnight",   label: "Neon Night",    cat: "anime" },
     { id: "pastelcandy", label: "Pastel Candy",  cat: "anime" },
     { id: "ghibli",      label: "Ghibli-like",   cat: "anime" },
     { id: "cel",         label: "Cel Shine",     cat: "anime" },
@@ -1148,15 +1148,15 @@
     { id: "halation",    label: "Halation",      cat: "lens"  },
     { id: "neonlens",    label: "Neon Dream",    cat: "lens"  },
     { id: "vhs",         label: "VHS 90s",       cat: "style" },
-    { id: "sepia",       label: "Sépia Antiga",  cat: "style" },
+    { id: "sepia",       label: "Aged Sepia",   cat: "style" },
     { id: "animefilm",   label: "Anime Film",    cat: "style" }
   ];
 
-  // Extras dos looks (mesmos valores de AEC_PRESETS no main.jsx):
+  // Look extras (same values as AEC_PRESETS in main.jsx):
   // creative { fade, vibrance, tintBalance, sharpen, saturation }
   // vignette { amount, midpoint, feather, roundness }
   // glow { threshold, radius, intensity } | noise: 0..100
-  // grad: mesma pilha de "grad" do main.jsx ([] = sem grad embutido)
+  // grad: same "grad" stack as main.jsx ([] = no built-in grad)
   var LOOK_FX = {
     blockbuster: { creative: { fade: 8, vibrance: 25, tintBalance: 0 },  vignette: { amount: -1.6, midpoint: 45, feather: 65 }, glow: { threshold: 190, radius: 28, intensity: 0.55 },
                    grad: [{ stops: -1, angle: 90, pos: 58, width: 40, temp: 0 }, { stops: 0.9, angle: 35, pos: 30, width: 55, temp: 30 }] },
@@ -1190,18 +1190,18 @@
     cel:         { creative: { fade: 3, vibrance: 20, sharpen: 14 }, vignette: { amount: -0.8, midpoint: 50, feather: 64 }, glow: { threshold: 182, radius: 26, intensity: 0.65 } }
   };
 
-  // Valores padrao/neutros do Lumetri (imagem original)
+  // Default/neutral Lumetri values (original image)
   var NEUTRAL = {
     temperature: 0, tint: 0, exposure: 0, contrast: 0, saturation: 0,
     highlights: 0, shadows: 0, whites: 0, blacks: 0
   };
 
   var SLIDERS = [
-    { id: "temperature", label: "Temperatura", min: -100, max: 100, step: 1 },
+    { id: "temperature", label: "Temperature", min: -100, max: 100, step: 1 },
     { id: "tint",        label: "Tint",        min: -100, max: 100, step: 1 },
-    { id: "exposure",    label: "Exposição",   min: -3,   max: 3,   step: 0.05 },
-    { id: "contrast",    label: "Contraste",   min: -100, max: 100, step: 1 },
-    { id: "saturation",  label: "Saturação",   min: -100, max: 100, step: 1 },
+    { id: "exposure",    label: "Exposure",    min: -3,   max: 3,   step: 0.05 },
+    { id: "contrast",    label: "Contrast",    min: -100, max: 100, step: 1 },
+    { id: "saturation",  label: "Saturation",  min: -100, max: 100, step: 1 },
     { id: "highlights",  label: "Highlights",  min: -100, max: 100, step: 1 },
     { id: "shadows",     label: "Shadows",     min: -100, max: 100, step: 1 },
     { id: "whites",      label: "Whites",      min: -100, max: 100, step: 1 },
@@ -1210,9 +1210,9 @@
 
   function $(id) { return document.getElementById(id); }
 
-  // Log de diagnostico: DESLIGADO por padrao. Cada plog() ligado custa um
-  // evalScript (bloqueante no AE) + append de arquivo; so ative para depurar
-  // com ?aecdebug=1 na URL do painel ou localStorage.setItem("aecDebugLog","1").
+  // Diagnostic log: OFF by default. Each enabled plog() costs one
+  // evalScript (blocking in AE) + file append; only enable it to debug
+  // with ?aecdebug=1 in the panel URL or localStorage.setItem("aecDebugLog","1").
   var DEBUG_LOG = false;
   try {
     DEBUG_LOG = /[?&]aecdebug=1/.test(String(location.search || "")) || localStorage.getItem("aecDebugLog") === "1";
@@ -1290,10 +1290,10 @@
   }
 
   // ======================= GRAD EXPOSURE =======================
-  // Mesmos limites do main.jsx: stops -3..+3, angulo 0..359, posicao 0..100,
-  // transicao 5..100% da diagonal e temperatura -100..+100. A pilha tem de 1
-  // a 4 grads; o canvas usa coordenadas logicas 288x162 (16:9) desenhadas em
-  // 2x para ficarem nitidas.
+  // Same limits as main.jsx: stops -3..+3, angle 0..359, position 0..100,
+  // transition 5..100% of the diagonal and temperature -100..+100. The stack has 1
+  // to 4 grads; the canvas uses logical coordinates 288x162 (16:9) drawn at
+  // 2x to stay crisp.
 
   var GRAD_W = 288, GRAD_H = 162;
   var GRAD_LIMIT = 4;
@@ -1301,44 +1301,44 @@
   var GRAD_STACK = [gradCopy(GRAD_DEFAULT)];
   var gradSel = 0;
   var GRAD_SLIDERS = [
-    { id: "stops", label: "Exposição",   min: -3,   max: 3,   step: 0.1 },
-    { id: "angle", label: "Ângulo",      min: 0,    max: 359, step: 1 },
-    { id: "pos",   label: "Posição",     min: 0,    max: 100, step: 1 },
-    { id: "width", label: "Transição",   min: 5,    max: 100, step: 1 },
-    { id: "temp",  label: "Temperatura", min: -100, max: 100, step: 1 }
+    { id: "stops", label: "Exposure",    min: -3,   max: 3,   step: 0.1 },
+    { id: "angle", label: "Angle",       min: 0,    max: 359, step: 1 },
+    { id: "pos",   label: "Position",    min: 0,    max: 100, step: 1 },
+    { id: "width", label: "Transition",  min: 5,    max: 100, step: 1 },
+    { id: "temp",  label: "Temperature", min: -100, max: 100, step: 1 }
   ];
   var gradCanvas = null, gradCtx = null, gradDrag = false;
   var gradBase = null, gradBaseCtx = null;
 
-  // Atalhos: definem o grad selecionado e aplicam a pilha na hora.
+  // Shortcuts: set the selected grad and apply the stack right away.
   var GRAD_SHORTCUTS = [
-    { id: "ndtop",  label: "ND topo",        desc: "escurece o topo (ND grad)",          g: { stops: -1.2, angle: 90,  pos: 58, width: 38, temp: 0 } },
-    { id: "ndbase", label: "ND base",        desc: "escurece a base",                    g: { stops: -1.0, angle: 270, pos: 58, width: 38, temp: 0 } },
-    { id: "window", label: "Luz de janela",  desc: "luz quente suave entrando pela esquerda", g: { stops: 1.1, angle: 180, pos: 35, width: 50, temp: 30 } },
-    { id: "flare",  label: "Clarão lateral", desc: "clarão quente vindo da direita",     g: { stops: 1.4,  angle: 0,   pos: 22, width: 55, temp: 40 } },
-    { id: "rim",    label: "Contraluz",      desc: "luz quente descendo do topo",        g: { stops: 1.2,  angle: 90,  pos: 40, width: 45, temp: 25 } },
-    { id: "night",  label: "Noite fria",     desc: "topo escuro e frio",                 g: { stops: -1.2, angle: 90,  pos: 62, width: 45, temp: -35 } }
+    { id: "ndtop",  label: "ND Top",         desc: "darkens the top (ND grad)",          g: { stops: -1.2, angle: 90,  pos: 58, width: 38, temp: 0 } },
+    { id: "ndbase", label: "ND Bottom",      desc: "darkens the bottom",                 g: { stops: -1.0, angle: 270, pos: 58, width: 38, temp: 0 } },
+    { id: "window", label: "Window Light",   desc: "soft warm light coming from the left", g: { stops: 1.1, angle: 180, pos: 35, width: 50, temp: 30 } },
+    { id: "flare",  label: "Side Flare",     desc: "warm flare coming from the right",   g: { stops: 1.4,  angle: 0,   pos: 22, width: 55, temp: 40 } },
+    { id: "rim",    label: "Rim Light",      desc: "warm light coming down from the top", g: { stops: 1.2,  angle: 90,  pos: 40, width: 45, temp: 25 } },
+    { id: "night",  label: "Cold Night",     desc: "dark, cool top",                     g: { stops: -1.2, angle: 90,  pos: 62, width: 45, temp: -35 } }
   ];
 
-  // Presets de grad (pilhas prontas). O usuario tambem pode salvar os seus.
+  // Grad presets (ready-made stacks). Users can also save their own.
   var GRAD_PRESETS = [
-    { id: "ndtop",  name: "ND Topo",        desc: "um grad escurecendo o topo",
+    { id: "ndtop",  name: "ND Top",          desc: "a grad darkening the top",
       items: [ { stops: -1.2, angle: 90, pos: 58, width: 38, temp: 0 } ] },
-    { id: "window", name: "Luz de Janela",  desc: "luz quente suave pela esquerda",
+    { id: "window", name: "Window Light",   desc: "soft warm light from the left",
       items: [ { stops: 1.1, angle: 180, pos: 35, width: 50, temp: 30 } ] },
-    { id: "flare",  name: "Clarão Lateral", desc: "clarão quente pela direita",
+    { id: "flare",  name: "Side Flare",     desc: "warm flare from the right",
       items: [ { stops: 1.4, angle: 0, pos: 22, width: 55, temp: 40 } ] },
-    { id: "cine",   name: "Duplo Cinema",   desc: "ND no topo + luz quente no canto inferior direito",
+    { id: "cine",   name: "Double Cinema",  desc: "ND on top + warm light in the bottom-right corner",
       items: [ { stops: -1.1, angle: 90, pos: 58, width: 40, temp: 0 }, { stops: 0.8, angle: 315, pos: 70, width: 45, temp: 25 } ] },
-    { id: "golden", name: "Golden Hour",    desc: "luz dourada no canto superior direito + sombra fria no inferior esquerdo",
+    { id: "golden", name: "Golden Hour",    desc: "golden light in the top-right corner + cool shadow in the bottom-left",
       items: [ { stops: 1.1, angle: 35, pos: 30, width: 55, temp: 45 }, { stops: -0.8, angle: 215, pos: 70, width: 42, temp: -10 } ] },
-    { id: "blue",   name: "Noite Azul",     desc: "topo escuro e frio + base levemente azulada",
+    { id: "blue",   name: "Blue Night",     desc: "dark, cool top + slightly bluish bottom",
       items: [ { stops: -1.2, angle: 90, pos: 62, width: 45, temp: -35 }, { stops: 0.6, angle: 270, pos: 20, width: 50, temp: -20 } ] }
   ];
 
   var GRAD_STORAGE_KEY = "aecGradPresets_v1";
   var GRAD_USER_LIMIT = 12;
-  var gradUserPresets = [];   // [{ name, spec }] salvos no localStorage
+  var gradUserPresets = [];   // [{ name, spec }] saved in localStorage
 
   function gradClamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
@@ -1370,8 +1370,8 @@
     };
   }
 
-  // "stops,angle,pos,width,temp,shape;..." -> array de grads (ou null)
-  // temp e shape sao opcionais: shape 0 = linear (padrao), 1 = radial/elitico.
+  // "stops,angle,pos,width,temp,shape;..." -> array of grads (or null)
+  // temp and shape are optional: shape 0 = linear (default), 1 = radial/elliptical.
   function parseGradSpec(str) {
     if (typeof str !== "string") return null;
     var clean = str.replace(/\s+/g, "");
@@ -1408,7 +1408,7 @@
     return GRAD_STACK.map(gradSpecOf).join(";");
   }
 
-  // Formato do grad selecionado: 0 = linear, 1 = radial/elíptico
+  // Selected grad shape: 0 = linear, 1 = radial/elliptical
   function syncGradShapeUI() {
     var lin = $("gradShapeLinear"), rad = $("gradShapeRadial");
     if (!lin || !rad) return;
@@ -1423,10 +1423,10 @@
     syncGradShapeUI();
     renderGradStack();
     redrawGrad();
-    setStatus(g.shape ? "Grad radial/elíptico: o ponto vira luz/sombra circular; o ângulo posiciona o centro." : "Grad linear: a metade do lado da seta clareia/escurece.", "");
+    setStatus(g.shape ? "Radial/elliptical grad: the point becomes a circular light/shadow; the angle positions the center." : "Linear grad: the half on the arrow side brightens/darkens.", "");
   }
 
-  // Linear: gira 180°. Radial: troca luz por sombra (inverte a exposição).
+  // Linear: rotates 180°. Radial: swaps light for shadow (inverts exposure).
   function invertGradDirection() {
     var g = curGrad();
     if (g.shape) {
@@ -1438,7 +1438,7 @@
     syncGradSliders();
     renderGradStack();
     redrawGrad();
-    setStatus(g.shape ? "Radial invertido: luz ↔ sombra." : "Direção invertida: ângulo +180°.", "");
+    setStatus(g.shape ? "Inverted radial: light ↔ shadow." : "Direction inverted: angle +180°.", "");
   }
 
   function curGrad() {
@@ -1503,7 +1503,7 @@
     syncGradShapeUI();
   }
 
-  // Atualiza o grad selecionado (usado pelo arraste no canvas)
+  // Updates the selected grad (used by dragging on the canvas)
   function setGradValues(stops, angle, pos, width, temp) {
     var cur = curGrad();
     var g = gradNormalize({
@@ -1519,14 +1519,14 @@
   function updateGradHint() {
     var el = $("gradHint");
     if (!el) return;
-    el.textContent = GRAD_STACK.length === 1 ? "1 grad" : GRAD_STACK.length + " grads empilhados";
+    el.textContent = GRAD_STACK.length === 1 ? "1 grad" : GRAD_STACK.length + " stacked grads";
   }
 
   function updateGradLocks() {
     var add = $("btnGradAdd");
     if (add) {
       add.disabled = busy || GRAD_STACK.length >= GRAD_LIMIT;
-      add.title = GRAD_STACK.length >= GRAD_LIMIT ? "Máximo de " + GRAD_LIMIT + " grads empilhados" : "Adiciona um grad à pilha (editado no quadro e nos sliders)";
+      add.title = GRAD_STACK.length >= GRAD_LIMIT ? "Maximum of " + GRAD_LIMIT + " stacked grads" : "Adds a grad to the stack (edit it in the frame and sliders)";
     }
     var xs = document.querySelectorAll("#gradStack .grad-x");
     for (var i = 0; i < xs.length; i++) xs[i].disabled = busy || GRAD_STACK.length <= 1;
@@ -1540,7 +1540,7 @@
     renderGradStack();
     syncGradSliders();
     redrawGrad();
-    setStatus("Grad removido da pilha. Clique em Aplicar grad exposure para atualizar o After Effects.", "");
+    setStatus("Grad removed from the stack. Click Apply grad exposure to update After Effects.", "");
   }
 
   function renderGradStack() {
@@ -1556,7 +1556,7 @@
       pick.type = "button";
       pick.className = "grad-pill";
       pick.setAttribute("data-idx", String(i));
-      pick.title = "Editar o grad " + (i + 1) + " (temperatura " + formatGradValue("temp", g.temp) + ")";
+      pick.title = "Edit grad " + (i + 1) + " (temperature " + formatGradValue("temp", g.temp) + ")";
       var idx = document.createElement("span");
       idx.className = "gp-idx";
       idx.textContent = String(i + 1);
@@ -1577,7 +1577,7 @@
       del.className = "grad-x";
       del.setAttribute("data-idx", String(i));
       del.textContent = "×";
-      del.title = GRAD_STACK.length <= 1 ? "A pilha precisa de pelo menos 1 grad" : "Remover o grad " + (i + 1) + " da pilha";
+      del.title = GRAD_STACK.length <= 1 ? "The stack needs at least 1 grad" : "Remove grad " + (i + 1) + " from the stack";
       del.addEventListener("click", function (ev) {
         ev.stopPropagation();
         removeGradAt(i);
@@ -1600,7 +1600,7 @@
       renderGradStack();
       syncGradSliders();
       redrawGrad();
-      setStatus("Grad " + GRAD_STACK.length + " adicionado à pilha. Ajuste os valores e clique em Aplicar grad exposure.", "");
+      setStatus("Grad " + GRAD_STACK.length + " added to the stack. Adjust the values and click Apply grad exposure.", "");
     });
     wrap.appendChild(add);
 
@@ -1608,7 +1608,7 @@
     updateGradLocks();
   }
 
-  // Substitui a pilha do editor (usado pelos presets e pela sincronizacao com o AE)
+  // Replaces the editor stack (used by presets and syncing with AE)
   function setGradStack(list, selIdx) {
     if (!list || !list.length) return;
     var out = [];
@@ -1623,7 +1623,7 @@
     redrawGrad();
   }
 
-  // Le a pilha de grads que ja esta na composicao ativa e atualiza o editor
+  // Reads the grad stack already in the active composition and updates the editor
   function syncGradFromAE() {
     if (!cep || typeof cep.evalScript !== "function" || busy) return;
     cep.evalScript("typeof aecGetGrad === 'function' ? aecGetGrad() : 'none'", function (res) {
@@ -1633,10 +1633,10 @@
     });
   }
 
-  // Simula a pilha de grads (exposicao + temperatura) sobre um ImageData.
-  // Mesma geometria do main.jsx: s0=(pos/100-0.5)*L, tw=max(0.03,width/100)*L,
-  // mascara suave (smoothstep) na faixa [s0-tw/2, s0+tw/2] ao longo da direcao.
-  // Usada no quadro da aba Grad e nas previas dos looks que tem grad.
+  // Simulates the grad stack (exposure + temperature) over an ImageData.
+  // Same geometry as main.jsx: s0=(pos/100-0.5)*L, tw=max(0.03,width/100)*L,
+  // soft mask (smoothstep) in the [s0-tw/2, s0+tw/2] range along the direction.
+  // Used in the Grad tab frame and in previews for looks that have a grad.
   function applyGradSim(img, grads) {
     if (!img || !grads || !grads.length) return;
     var w = img.width, h = img.height, px = img.data;
@@ -1659,8 +1659,8 @@
         tbl.push({ m: Math.pow(2, g.stops * wt), r: 1 + tr * wt, g: 1 + tg * wt, b: 1 + tb * wt });
       }
       if (g.shape) {
-        // radial/eliptico: elipse centrada em s0 com semi-eixos a = tw/2 e
-        // b = 0.72*a; peso 1 no centro, 0 na elipse de semi-eixos (2a, 2b)
+        // radial/elliptical: ellipse centered at s0 with semi-axes a = tw/2 and
+        // b = 0.72*a; weight 1 at the center, 0 on the ellipse with semi-axes (2a, 2b)
         pre.push({ radial: true, dx: dx, dy: dy, nx: nx, ny: ny, s0: s0, a: tw / 2, b: tw / 2 * 0.72, tbl: tbl });
       } else {
         pre.push({ radial: false, dx: dx, dy: dy, s0: s0 - tw / 2, inv: 1 / tw, tbl: tbl });
@@ -1713,7 +1713,7 @@
     ctx.closePath();
   }
 
-  // Cena ilustrativa: céu, sol, montanhas e colina (coordenadas logicas 288x162)
+  // Illustrative scene: sky, sun, mountains and hill (logical coordinates 288x162)
   function drawGradScene(ctx) {
     var w = GRAD_W, h = GRAD_H;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1751,7 +1751,7 @@
     ctx.lineTo(288, 162); ctx.lineTo(0, 162); ctx.closePath(); ctx.fill();
   }
 
-  // Desenha a cena com todos os grads simulados + as guias do grad selecionado
+  // Draws the scene with all simulated grads + the selected grad's guides
   function redrawGrad() {
     if (!gradCtx || !gradBaseCtx) return;
     drawGradScene(gradBaseCtx);
@@ -1780,7 +1780,7 @@
       var s0 = (g.pos / 100 - 0.5) * L;
       var tw = Math.max(0.03, g.width / 100) * L;
       if (g.shape) {
-        // radial/eliptico: contorno da elipse (centro no ponto) + limite externo
+        // radial/elliptical: ellipse outline (centered on the point) + outer bound
         var ecx = cx + dx * s0, ecy = cy + dy * s0;
         var ea = tw / 2, eb = ea * 0.72;
         var rot = Math.atan2(dy, dx);
@@ -1820,7 +1820,7 @@
       }
     }
 
-    // grads nao selecionados primeiro (mais discretos), selecionado por cima
+    // unselected grads first (subtler), selected one on top
     var order = [];
     for (var i = 0; i < GRAD_STACK.length; i++) if (i !== gradSel) order.push(i);
     order.push(gradSel);
@@ -1828,17 +1828,17 @@
       drawGradLines(GRAD_STACK[order[k]], order[k] === gradSel);
     }
 
-    // geometria do grad selecionado
+    // selected grad geometry
     var srad = sel.angle * Math.PI / 180;
     var dxs = Math.cos(srad), dys = -Math.sin(srad);
     var s0s = (sel.pos / 100 - 0.5) * L;
 
-    // alca na linha central (limitada a area visivel)
+    // handle on the center line (clamped to the visible area)
     var hpx = gradClamp(cx + dxs * s0s, 12, w - 12);
     var hpy = gradClamp(cy + dys * s0s, 12, h - 12);
 
-    // seta do sentido em que a exposicao aumenta: sai da alca; se a alca
-    // estiver colada na borda, a seta fica no centro do quadro
+    // arrow for the direction exposure increases: starts at the handle; if the handle
+    // is stuck to the edge, the arrow stays in the center of the frame
     function drawArrow(sx, sy, ex, ey) {
       var vx = ex - sx, vy = ey - sy;
       var vl = Math.sqrt(vx * vx + vy * vy);
@@ -1880,7 +1880,7 @@
     ctx.fillStyle = "#7fc0ff"; ctx.fill();
     ctx.restore();
 
-    // etiqueta: stops + temperatura (+ indice na pilha se houver mais de um)
+    // label: stops + temperature (+ stack index if there is more than one)
     var st = sel.stops;
     var label = (st > 0 ? "+" : "") + st.toFixed(1) + " stop" + (Math.abs(st) === 1 ? "" : "s");
     if (sel.shape) label += " · radial";
@@ -1897,8 +1897,8 @@
     ctx.restore();
   }
 
-  // Arraste no canvas: a direcao vai do centro ate o ponteiro (lado iluminado/
-  // escurecido) e a linha central passa pelo ponteiro. Age no grad selecionado.
+  // Drag on the canvas: the direction goes from the center to the pointer (brightened/
+  // darkened side) and the center line passes through the pointer. Acts on the selected grad.
   function gradPointer(ev) {
     if (!gradCanvas) return;
     var rect = gradCanvas.getBoundingClientRect();
@@ -1915,7 +1915,7 @@
     setGradValues(g.stops, Math.round(ang) % 360, 50 + dist / L * 100, g.width, g.temp);
   }
 
-  // ---------- atalhos e presets de grad ----------
+  // ---------- grad shortcuts and presets ----------
 
   function makeGradChip(label, title, onClick) {
     var chip = document.createElement("button");
@@ -1932,8 +1932,8 @@
     if (!wrap) return;
     wrap.innerHTML = "";
     GRAD_SHORTCUTS.forEach(function (sc) {
-      wrap.appendChild(makeGradChip(sc.label, sc.desc + " — define o grad selecionado e aplica a pilha na hora", function () {
-        pushPanelUndo("atalho grad: " + sc.label);
+      wrap.appendChild(makeGradChip(sc.label, sc.desc + " — sets the selected grad and applies the stack right away", function () {
+        pushPanelUndo("grad shortcut: " + sc.label);
         var g = gradNormalize(sc.g);
         var cur = curGrad();
         cur.stops = g.stops; cur.angle = g.angle; cur.pos = g.pos; cur.width = g.width; cur.temp = g.temp; cur.shape = g.shape;
@@ -1977,7 +1977,7 @@
     if (!wrap) return;
     wrap.innerHTML = "";
     GRAD_PRESETS.forEach(function (p) {
-      wrap.appendChild(makeGradChip(p.name, p.desc + " — substitui a pilha e aplica na hora", function () {
+      wrap.appendChild(makeGradChip(p.name, p.desc + " — replaces the stack and applies right away", function () {
         pushPanelUndo("grad: " + p.name);
         setGradStack(p.items, 0);
         applyGradStackNow();
@@ -1986,7 +1986,7 @@
     gradUserPresets.forEach(function (p, i) {
       var box = document.createElement("span");
       box.className = "grad-user-wrap";
-      var chip = makeGradChip(p.name, "Preset salvo — substitui a pilha e aplica na hora", function () {
+      var chip = makeGradChip(p.name, "Saved preset — replaces the stack and applies right away", function () {
         var list = parseGradSpec(p.spec);
         if (!list) return;
         pushPanelUndo("grad: " + p.name);
@@ -1998,13 +1998,13 @@
       del.type = "button";
       del.className = "grad-x grad-user-del";
       del.textContent = "×";
-      del.title = "Apagar o preset salvo \"" + p.name + "\"";
+      del.title = "Delete saved preset \"" + p.name + "\"";
       del.addEventListener("click", function (ev) {
         ev.stopPropagation();
         gradUserPresets.splice(i, 1);
         saveGradUserPresets();
         renderGradPresets();
-        setStatus("Preset de grad removido: " + p.name, "");
+        setStatus("Grad preset removed: " + p.name, "");
       });
       box.appendChild(chip);
       box.appendChild(del);
@@ -2017,7 +2017,7 @@
     if (!input) return;
     var name = String(input.value || "").replace(/^\s+|\s+$/g, "");
     if (!name) {
-      setStatus("ERRO: digite um nome para salvar o preset de grad.", "err");
+      setStatus("ERROR: enter a name to save the grad preset.", "err");
       try { input.focus(); } catch (e) {}
       return;
     }
@@ -2028,7 +2028,7 @@
       if (gradUserPresets[i].name.toLowerCase() === name.toLowerCase()) { found = i; break; }
     }
     if (found < 0 && gradUserPresets.length >= GRAD_USER_LIMIT) {
-      setStatus("ERRO: limite de " + GRAD_USER_LIMIT + " presets de grad salvos — apague um antes de salvar outro.", "err");
+      setStatus("ERROR: limit of " + GRAD_USER_LIMIT + " saved grad presets — delete one before saving another.", "err");
       return;
     }
     if (found >= 0) gradUserPresets[found] = { name: name, spec: spec };
@@ -2036,16 +2036,16 @@
     var ok = saveGradUserPresets();
     input.value = "";
     renderGradPresets();
-    if (ok) setStatus("OK: preset de grad \"" + name + "\" salvo (" + GRAD_STACK.length + " grad(s)).", "ok");
-    else setStatus("ERRO: não foi possível gravar o preset (armazenamento indisponível).", "err");
+    if (ok) setStatus("OK: grad preset \"" + name + "\" saved (" + GRAD_STACK.length + " grad(s)).", "ok");
+    else setStatus("ERROR: could not write the preset (storage unavailable).", "err");
   }
 
   function applyGradStack() {
-    pushPanelUndo("aplicar grad exposure");
+    pushPanelUndo("apply grad exposure");
     applyGradStackNow();
   }
 
-  // Envia a pilha atual sem mexer no historico (usado por quem ja guardou o snapshot)
+  // Sends the current stack without touching history (used by callers that already saved the snapshot)
   function applyGradStackNow() {
     activeFxGrads = null;
     activeFxGradsFromLook = false;
@@ -2056,18 +2056,18 @@
     run("aecApplyGradStack('" + gradSpec() + "')");
   }
 
-  // ======================= MEUS PRESETS (salvos no painel) =======================
-  // Um preset salvo guarda os 9 ajustes dos sliders, os extras do look/preset
-  // ativo (Creative, Vignette, Glow, Grain) e os grads aplicados no After
-  // Effects no momento de salvar. Ficam no localStorage do painel
-  // (aecUserPresets_v1) e aparecem em "Meus presets", na aba Presets.
+  // ======================= MY PRESETS (saved in the panel) =======================
+  // A saved preset stores the 9 slider adjustments, the active look/preset
+  // extras (Creative, Vignette, Glow, Grain) and the grads applied in After
+  // Effects at save time. They live in the panel's localStorage
+  // (aecUserPresets_v1) and appear under "My presets" in the Presets tab.
 
   var USER_PRESET_KEY = "aecUserPresets_v1";
   var USER_PRESET_LIMIT = 24;
   var USER_PRESET_NAME_MAX = 28;
   var userPresets = [];      // [{ id, name, params, fx }]
   var userPresetSeq = 0;
-  var activeFx = null;       // extras do look/preset ativo: { creative, vignette, glow, noise } ou null
+  var activeFx = null;       // active look/preset extras: { creative, vignette, glow, noise } or null
   var savingUserPreset = false;
 
   function userNum(v, fallback) {
@@ -2082,8 +2082,8 @@
     return "up_" + (new Date().getTime()).toString(36) + "_" + userPresetSeq;
   }
 
-  // Literal de string JS 100% ASCII (escapa nao-ASCII como \uXXXX), para
-  // passar nomes com acento/aspas com seguranca pelo evalScript do CEP.
+  // 100% ASCII JS string literal (escapes non-ASCII as \uXXXX), to
+  // safely pass names with accents/quotes through CEP's evalScript.
   function jsString(s) {
     return "\"" + String(s).replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/[\u0000-\u001f\u007f-\uffff]/g, function (ch) {
       return "\\u" + ("0000" + ch.charCodeAt(0).toString(16)).slice(-4);
@@ -2115,7 +2115,7 @@
     };
   }
 
-  // Somente os extras de um look/preset (sem grad): { creative, vignette, glow, noise }
+  // Only the extras of a look/preset (no grad): { creative, vignette, glow, noise }
   function fxExtras(src) {
     if (!src) return null;
     var has = src.creative || src.vignette || src.glow || userNum(src.noise, 0) > 0;
@@ -2132,7 +2132,7 @@
     return !!(fx && (fx.creative || fx.vignette || fx.glow || userNum(fx.noise, 0) > 0 || (fx.grad && fx.grad.length)));
   }
 
-  // Normaliza um fx vindo do localStorage/JSON (creative/vignette/glow/noise/grad)
+  // Normalizes an fx coming from localStorage/JSON (creative/vignette/glow/noise/grad)
   function fxSanitize(src) {
     if (!src || typeof src !== "object") return null;
     var ex = fxExtras(src);
@@ -2173,7 +2173,7 @@
     return paramsSanitize(p);
   }
 
-  // Spec enviado ao main.jsx (aecApplyUserPreset): params|creative|vignette|glow|noise|grad
+  // Spec sent to main.jsx (aecApplyUserPreset): params|creative|vignette|glow|noise|grad
   function userPresetSpec(p) {
     var fx = p.fx || null;
     var cr = fx && fx.creative ? fillCreative(fx.creative) : null;
@@ -2233,10 +2233,10 @@
 
   function fxParts(fx) {
     if (!fx) return "";
-    var parts = ["Cor"];
-    if (fx.vignette) parts.push("Vinheta");
+    var parts = ["Color"];
+    if (fx.vignette) parts.push("Vignette");
     if (fx.glow) parts.push("Glow");
-    if (userNum(fx.noise, 0) > 0) parts.push("Grão");
+    if (userNum(fx.noise, 0) > 0) parts.push("Grain");
     if (fx.grad && fx.grad.length) parts.push("Grad");
     return parts.join(" + ");
   }
@@ -2246,8 +2246,8 @@
     var card = cards[p.id];
     if (!card || !card.ctx) return;
     var spec = userPresetSpec(p);
-    // Reaproveita a previa ja calculada para este mesmo preset/frame
-    // (ex.: ao apagar outro preset ou redesenhar os cards).
+    // Reuses the preview already computed for this same preset/frame
+    // (e.g. when deleting another preset or redrawing the cards).
     if (!presetData[p.id] || userPreviewCache[p.id] !== spec) {
       var out = baseCtx.createImageData(W, H);
       applyLook(baseData, out, p.params, p.fx || null);
@@ -2258,8 +2258,8 @@
   }
 
   function clearUserCards() {
-    // Os dados calculados (presetData/cache) sao preservados para reuso;
-    // os cards (canvas/ctx) sao recriados em renderUserPresets.
+    // Computed data (presetData/cache) is preserved for reuse;
+    // cards (canvas/ctx) are recreated in renderUserPresets.
     var ids = [];
     for (var id in cards) {
       if (cards.hasOwnProperty(id) && id.indexOf("up_") === 0) ids.push(id);
@@ -2274,14 +2274,14 @@
         userPresets.splice(i, 1);
         saveUserPresets();
         renderUserPresets();
-        setStatus("Preset removido: " + name, "");
+        setStatus("Preset removed: " + name, "");
         return;
       }
     }
   }
 
   function applyUserPreset(p) {
-    pushPanelUndo("aplicar " + p.name);
+    pushPanelUndo("apply " + p.name);
     setActivePreset(p.id);
     setSliders(p.params);
     activeFx = fxExtras(p.fx);
@@ -2293,18 +2293,18 @@
     run(intensityPrefix() + "aecApplyUserPreset(" + jsString(p.name) + "," + jsString(userPresetSpec(p)) + ")");
   }
 
-  // Renomeia um preset do usuario (o nome nao pode repetir outro)
+  // Renames a user preset (the name cannot repeat another one)
   function commitUserPresetRename(p, newName) {
     newName = String(newName === undefined || newName === null ? "" : newName).replace(/^\s+|\s+$/g, "").slice(0, USER_PRESET_NAME_MAX).replace(/^\s+|\s+$/g, "");
     if (!newName) {
-      setStatus("ERRO: o nome do preset não pode ficar vazio.", "err");
+      setStatus("ERROR: preset name cannot be empty.", "err");
       renderUserPresets();
       return;
     }
     if (newName === p.name) { renderUserPresets(); return; }
     for (var i = 0; i < userPresets.length; i++) {
       if (userPresets[i] !== p && userPresets[i].name.toLowerCase() === newName.toLowerCase()) {
-        setStatus("ERRO: já existe um preset chamado \"" + newName + "\".", "err");
+        setStatus("ERROR: a preset named \"" + newName + "\" already exists.", "err");
         renderUserPresets();
         return;
       }
@@ -2312,10 +2312,10 @@
     p.name = newName;
     saveUserPresets();
     renderUserPresets();
-    setStatus("OK: preset renomeado para \"" + newName + "\".", "ok");
+    setStatus("OK: preset renamed to \"" + newName + "\".", "ok");
   }
 
-  // Troca o nome do card por um campo de texto (Enter/blur salva, Esc cancela)
+  // Replaces the card name with a text field (Enter/blur saves, Esc cancels)
   function beginRenameUserPreset(p) {
     if (busy) return;
     var card = cards[p.id] && cards[p.id].el;
@@ -2327,7 +2327,7 @@
     input.className = "preset-name-input";
     input.maxLength = USER_PRESET_NAME_MAX;
     input.value = p.name;
-    input.setAttribute("aria-label", "Novo nome do preset");
+    input.setAttribute("aria-label", "New preset name");
     nameEl.parentNode.replaceChild(input, nameEl);
     var done = false;
     function finish(commit) {
@@ -2346,10 +2346,10 @@
     try { input.focus(); input.select(); } catch (e) {}
   }
 
-  // Cria uma copia do preset com nome unico ("Nome (cópia)", "Nome (2)"...)
+  // Creates a copy of the preset with a unique name ("Name (copy)", "Name (2)"...)
   function duplicateUserPreset(p) {
     if (userPresets.length >= USER_PRESET_LIMIT) {
-      setStatus("ERRO: limite de " + USER_PRESET_LIMIT + " presets salvos — apague um antes de duplicar.", "err");
+      setStatus("ERROR: limit of " + USER_PRESET_LIMIT + " saved presets — delete one before duplicating.", "err");
       return;
     }
     function taken(name) {
@@ -2358,7 +2358,7 @@
       }
       return false;
     }
-    var name = (p.name.slice(0, USER_PRESET_NAME_MAX - 8) + " (cópia)").replace(/^\s+|\s+$/g, "");
+    var name = (p.name.slice(0, USER_PRESET_NAME_MAX - 8) + " (copy)").replace(/^\s+|\s+$/g, "");
     var n = 2;
     while (taken(name)) {
       var suf = " (" + n + ")";
@@ -2376,7 +2376,7 @@
     if (idx < 0) userPresets.push(copy); else userPresets.splice(idx + 1, 0, copy);
     saveUserPresets();
     renderUserPresets();
-    setStatus("OK: preset duplicado como \"" + name + "\".", "ok");
+    setStatus("OK: preset duplicated as \"" + name + "\".", "ok");
   }
 
   function createUserPresetCard(p) {
@@ -2387,7 +2387,7 @@
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
     card.setAttribute("data-preset", p.id);
-    card.title = "Aplicar " + p.name + (summary ? " (" + summary + ")" : "");
+    card.title = "Apply " + p.name + (summary ? " (" + summary + ")" : "");
 
     var canvas = document.createElement("canvas");
     canvas.width = W;
@@ -2397,12 +2397,12 @@
 
     var badge = document.createElement("span");
     badge.className = "badge";
-    badge.textContent = "antes";
+    badge.textContent = "before";
 
     var fav = document.createElement("span");
     fav.className = "fav-star" + (favOn ? " on" : "");
     fav.textContent = favOn ? "★" : "☆";
-    fav.title = "Favoritar / desfavoritar";
+    fav.title = "Add to / remove from favorites";
     fav.setAttribute("role", "button");
     fav.setAttribute("data-fav", p.id);
     fav.addEventListener("click", function (ev) {
@@ -2416,9 +2416,9 @@
     var dup = document.createElement("span");
     dup.className = "user-tool user-dup";
     dup.textContent = "⧉";
-    dup.title = "Duplicar o preset \"" + p.name + "\"";
+    dup.title = "Duplicate preset \"" + p.name + "\"";
     dup.setAttribute("role", "button");
-    dup.setAttribute("aria-label", "Duplicar preset " + p.name);
+    dup.setAttribute("aria-label", "Duplicate preset " + p.name);
     dup.addEventListener("click", function (ev) {
       ev.stopPropagation();
       duplicateUserPreset(p);
@@ -2427,9 +2427,9 @@
     var ren = document.createElement("span");
     ren.className = "user-tool user-ren";
     ren.textContent = "✎";
-    ren.title = "Renomear o preset \"" + p.name + "\"";
+    ren.title = "Rename preset \"" + p.name + "\"";
     ren.setAttribute("role", "button");
-    ren.setAttribute("aria-label", "Renomear preset " + p.name);
+    ren.setAttribute("aria-label", "Rename preset " + p.name);
     ren.addEventListener("click", function (ev) {
       ev.stopPropagation();
       beginRenameUserPreset(p);
@@ -2438,9 +2438,9 @@
     var del = document.createElement("span");
     del.className = "user-del";
     del.textContent = "×";
-    del.title = "Apagar o preset \"" + p.name + "\"";
+    del.title = "Delete preset \"" + p.name + "\"";
     del.setAttribute("role", "button");
-    del.setAttribute("aria-label", "Apagar preset " + p.name);
+    del.setAttribute("aria-label", "Delete preset " + p.name);
     del.addEventListener("click", function (ev) {
       ev.stopPropagation();
       deleteUserPreset(p.id);
@@ -2500,11 +2500,11 @@
     var empty = $("userPresetsEmpty");
     if (empty) empty.style.display = userPresets.length ? "none" : "";
     var hint = $("userPresetsHint");
-    if (hint) hint.textContent = userPresets.length ? (userPresets.length + (userPresets.length === 1 ? " salvo" : " salvos") + " · ★ ✎ ⧉ ×") : "salve na aba Ajustes";
+    if (hint) hint.textContent = userPresets.length ? (userPresets.length + (userPresets.length === 1 ? " preset saved" : " presets saved") + " · ★ ✎ ⧉ ×") : "save from the Adjustments tab";
     var libCount = $("libCount");
     if (libCount) libCount.textContent = String(LIBRARY_LIST.length + userPresets.length);
-    // As previas dos presets do usuario so sao desenhadas quando a aba
-    // Presets esta visivel (e em lotes, sem travar o painel).
+    // User preset previews are only drawn when the Presets tab
+    // is visible (and in batches, so the panel does not freeze).
     userPreviewsToken++;
     if (typeof applyFilters === "function") applyFilters();
     if (currentTab === "biblioteca") scheduleUserPreviews();
@@ -2516,7 +2516,7 @@
     if (!input || savingUserPreset) return;
     var name = String(input.value || "").replace(/^\s+|\s+$/g, "");
     if (!name) {
-      setStatus("ERRO: digite um nome para salvar o preset.", "err");
+      setStatus("ERROR: enter a name to save the preset.", "err");
       try { input.focus(); } catch (e) {}
       return;
     }
@@ -2526,7 +2526,7 @@
       if (userPresets[i].name.toLowerCase() === name.toLowerCase()) { found = i; break; }
     }
     if (found < 0 && userPresets.length >= USER_PRESET_LIMIT) {
-      setStatus("ERRO: limite de " + USER_PRESET_LIMIT + " presets salvos — apague um na aba Presets antes de salvar outro.", "err");
+      setStatus("ERROR: limit of " + USER_PRESET_LIMIT + " saved presets — delete one in the Presets tab before saving another.", "err");
       return;
     }
     savingUserPreset = true;
@@ -2566,7 +2566,7 @@
       if (userPresets[i].name.toLowerCase() === name.toLowerCase()) { found = i; break; }
     }
     if (found < 0 && userPresets.length >= USER_PRESET_LIMIT) {
-      setStatus("ERRO: limite de " + USER_PRESET_LIMIT + " presets salvos — apague um na aba Presets antes de salvar outro.", "err");
+      setStatus("ERROR: limit of " + USER_PRESET_LIMIT + " saved presets — delete one in the Presets tab before saving another.", "err");
       return;
     }
     var updated = found >= 0;
@@ -2581,20 +2581,20 @@
     var input = $("userPresetName");
     if (input) input.value = "";
     renderUserPresets();
-    if (ok) setStatus("OK: preset \"" + name + "\" " + (updated ? "atualizado" : "salvo") + ".", "ok");
-    else setStatus("ERRO: não foi possível gravar o preset (armazenamento indisponível).", "err");
+    if (ok) setStatus("OK: preset \"" + name + "\" " + (updated ? "updated" : "saved") + ".", "ok");
+    else setStatus("ERROR: could not write the preset (storage unavailable).", "err");
   }
 
   // ======================= CEP / EXTENDSCRIPT =======================
 
   function evalScript(script, done) {
     if (!cep || typeof cep.evalScript !== "function") {
-      setStatus("ERRO: API CEP indisponível (abra o painel dentro do After Effects).", "err");
+      setStatus("ERROR: CEP API unavailable (open the panel inside After Effects).", "err");
       return;
     }
     cep.evalScript(script, function (res) {
       if (res === "EvalScript error." || res === "undefined") {
-        setStatus("ERRO: falha ao executar o script no After Effects.\n" + script, "err");
+        setStatus("ERROR: failed to run the script in After Effects.\n" + script, "err");
       } else {
         done(res);
       }
@@ -2605,7 +2605,7 @@
     if (busy) return;
     busy = true;
     setButtonsDisabled(true);
-    setStatus("Aplicando…");
+    setStatus("Applying…");
     evalScript(script, function (res) {
       busy = false;
       setButtonsDisabled(false);
@@ -2613,7 +2613,7 @@
       updateUndoButton();
       var text = String(res);
       var kind = "";
-      if (text.indexOf("ERRO") === 0) kind = "err";
+      if (text.indexOf("ERROR") === 0) kind = "err";
       else if (text.indexOf("OK") === 0) kind = "ok";
       if (note) text += " " + note;
       setStatus(text, kind);
@@ -2627,7 +2627,7 @@
 
   function loadScript(done) {
     if (!cep) {
-      setStatus("ERRO: API CEP indisponível.", "err");
+      setStatus("ERROR: CEP API unavailable.", "err");
       return;
     }
     evalScript("typeof aecApplyAnime", function (res) {
@@ -2639,44 +2639,44 @@
           if (res2 === "function") {
             done();
           } else {
-            setStatus("ERRO: não foi possível carregar jsx/main.jsx.\n" + String(r), "err");
+            setStatus("ERROR: could not load jsx/main.jsx.\n" + String(r), "err");
           }
         });
       });
     });
   }
 
-  // ======================= PRÉVIA DOS PRESETS =======================
+  // ======================= PRESET PREVIEWS =======================
 
   var W = 288, H = 162;
   var baseCanvas = null, baseCtx = null, baseData = null;
   var cards = {};        // id -> { canvas, ctx }
-  var presetData = {};   // id -> ImageData processado
+  var presetData = {};   // id -> processed ImageData
   var previewBusy = false;
   var previewSource = "demo";
-  var capturedSig = null;      // assinatura do frame ja capturado
-  var lastStableSig = null;    // ultima assinatura vista no polling
-  var previewFailSig = null;   // falha transitoria de captura: assinatura e contagem
+  var capturedSig = null;      // signature of the already captured frame
+  var lastStableSig = null;    // last signature seen in polling
+  var previewFailSig = null;   // transient capture failure: signature and count
   var previewFailCount = 0;
   var previewTimer = null;
-  var previewSeq = 0;          // cancela capturas antigas (start/poll/end)
-  var sigBusy = false;         // evita empilhar consultas se o AE estiver ocupado
+  var previewSeq = 0;          // cancels older captures (start/poll/end)
+  var sigBusy = false;         // avoids piling up queries if AE is busy
   var panelFocused = true;
-  var POLL_MS = 1200;          // painel em foco
-  var POLL_MS_IDLE = 3000;     // painel sem foco: consulta bem mais espacada
+  var POLL_MS = 1200;          // panel focused
+  var POLL_MS_IDLE = 3000;     // panel unfocused: much more spaced-out polling
   var currentTab = "ajustes";
-  // Previas sao calculadas sob demanda para a aba visivel (e em lotes
-  // pequenos nos grupos mais pesados) para o painel nao congelar.
+  // Previews are computed on demand for the visible tab (and in small
+  // batches for the heavier groups) so the panel does not freeze.
   var previewDirty = { ajustes: true, biblioteca: true, looks: true };
   var looksToken = 0;
   var userPreviewsToken = 0;
-  var userPreviewCache = {};   // id -> spec usada na ultima previa calculada
+  var userPreviewCache = {};   // id -> spec used in the last computed preview
 
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 
   var NOISE_LUT = null;
 
-  // Tabela fixa de ruido pseudoaleatorio (grao de filme) reutilizada nos looks
+  // Fixed pseudo-random noise table (film grain) reused in the looks
   function ensureNoiseLut() {
     if (NOISE_LUT) return;
     var n = W * H;
@@ -2688,7 +2688,7 @@
     }
   }
 
-  // Box blur separavel in-place (horizontal + vertical, borda repetida)
+  // Separable in-place box blur (horizontal + vertical, repeated edge)
   function boxBlur(arr, w, h, r) {
     var tmp = new Float32Array(arr.length);
     var win = r * 2 + 1;
@@ -2725,8 +2725,8 @@
     }
   }
 
-  // Simula o efeito Glow (ADBE Glo2): pega o brilho acima do threshold,
-  // borra e compoe em screen.
+  // Simulates the Glow effect (ADBE Glo2): takes brightness above the threshold,
+  // blurs it and composites in screen mode.
   function applyGlowSim(data, gl) {
     var th = clamp01((gl.threshold === undefined ? 153 : gl.threshold) / 255);
     var radius = gl.radius === undefined ? 10 : gl.radius;
@@ -2761,7 +2761,7 @@
     }
   }
 
-  // Simula o grao do efeito Noise (ADBE Noise)
+  // Simulates the grain of the Noise effect (ADBE Noise)
   function applyGrainSim(data, amount) {
     ensureNoiseLut();
     var k = (amount / 100) * 1.15 * 255;
@@ -2774,10 +2774,10 @@
     }
   }
 
-  // Aproximação em canvas do que o Lumetri + extras fazem:
-  // Lumetri basico (WB, exposição, contraste, tons, saturação), Creative
-  // (vibrance, faded film, tint balance, saturação criativa), Vignette,
-  // e os extras Glow e Grain (nos looks). fx = LOOK_FX[id] ou null.
+  // Canvas approximation of what Lumetri + extras do:
+  // Basic Lumetri (WB, exposure, contrast, tones, saturation), Creative
+  // (vibrance, faded film, tint balance, creative saturation), Vignette,
+  // and the Glow and Grain extras (in looks). fx = LOOK_FX[id] or null.
   function applyLook(src, dst, p, fx) {
     var sd = src.data, od = dst.data;
     var temp = p.temperature || 0, tint = p.tint || 0, exp = p.exposure || 0,
@@ -2820,9 +2820,9 @@
 
         // white balance
         r *= gainR; g *= gainG; b *= gainB;
-        // exposição
+        // exposure
         r *= expMul; g *= expMul; b *= expMul;
-        // contraste em torno do cinza médio
+        // contrast around mid gray
         r = (r - 0.5) * conF + 0.5;
         g = (g - 0.5) * conF + 0.5;
         b = (b - 0.5) * conF + 0.5;
@@ -2831,7 +2831,7 @@
         var l = 0.2126 * cr0 + 0.7152 * cg0 + 0.0722 * cb0;
         var inv = 1 - l;
 
-        // ajustes tonais com peso por faixa de luminância
+        // tonal adjustments weighted by luminance range
         var dl = shD * inv * inv * (0.6 + 0.4 * inv)
                + hlD * l * l
                + bkD * inv * inv * inv * inv
@@ -2839,20 +2839,20 @@
 
         r += dl; g += dl; b += dl;
 
-        // Tint Balance (Creative): verde <-> magenta
+        // Tint Balance (Creative): green <-> magenta
         if (tb) {
           r *= 1 + tb * 0.04;
           g *= 1 - tb * 0.10;
           b *= 1 + tb * 0.04;
         }
 
-        // saturação (basica + criativa)
+        // saturation (basic + creative)
         var l2 = 0.2126 * clamp01(r) + 0.7152 * clamp01(g) + 0.0722 * clamp01(b);
         r = l2 + (r - l2) * satF;
         g = l2 + (g - l2) * satF;
         b = l2 + (b - l2) * satF;
 
-        // Vibrance: realça mais as cores pouco saturadas
+        // Vibrance: boosts less saturated colors more
         if (vib) {
           var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
           var cs = mx > 0.0001 ? (mx - mn) / mx : 0;
@@ -2863,14 +2863,14 @@
           b = l3 + (b - l3) * vb;
         }
 
-        // Faded Film: levanta os pretos (preto vira cinza)
+        // Faded Film: lifts the blacks (black becomes gray)
         if (fade > 0) {
           r = fade + r * (1 - fade);
           g = fade + g * (1 - fade);
           b = fade + b * (1 - fade);
         }
 
-        // Vignette do Lumetri
+        // Lumetri Vignette
         if (hasVig) {
           var dx = (x / (W - 1)) * 2 - 1;
           var dist = Math.sqrt(dx * dx + dy * dy) / vDenom;
@@ -2889,9 +2889,9 @@
 
     if (gl) applyGlowSim(od, gl);
     if (noise > 0) applyGrainSim(od, noise);
-    // Grads embutidos no look (camada de ajuste AAC Grad Exposure).
-    // applyGradSim espera um ImageData (usa width/height/data), por isso
-    // recebe "dst" e nao o array "od".
+    // Grads built into the look (AAC Grad Exposure adjustment layer).
+    // applyGradSim expects an ImageData (uses width/height/data), so it
+    // receives "dst" and not the "od" array.
     if (fx && fx.grad && fx.grad.length) applyGradSim(dst, fx.grad);
   }
 
@@ -2910,13 +2910,13 @@
     drawPreset(id);
   }
 
-  // Marca todas as previas como desatualizadas (novo frame capturado).
-  // So a aba visivel e recalculada agora; as outras ficam para quando abrirem.
+  // Marks all previews as stale (new frame captured).
+  // Only the visible tab is recomputed now; the others wait until opened.
   function recomputePresets() {
     if (!baseData || !baseCtx) return;
     looksToken++;
     userPreviewsToken++;
-    userPreviewCache = {}; // o frame base mudou: invalida as previas dos usuarios
+    userPreviewCache = {}; // base frame changed: invalidates user previews
     previewDirty.ajustes = true;
     previewDirty.biblioteca = true;
     previewDirty.looks = true;
@@ -2941,8 +2941,8 @@
     }
   }
 
-  // Looks (glow/grao) sao mais pesados: calcula em lotes de ~12ms para o
-  // painel continuar respondendo. Um novo frame cancela o lote anterior.
+  // Looks (glow/grain) are heavier: computed in ~12ms batches so the
+  // panel stays responsive. A new frame cancels the previous batch.
   function scheduleLooksPreviews() {
     ensureNoiseLut();
     previewDirty.looks = false;
@@ -2960,7 +2960,7 @@
     setTimeout(step, 0);
   }
 
-  // Presets do usuario: idem, em lotes e reaproveitando previas em cache.
+  // User presets: same idea, in batches and reusing cached previews.
   function scheduleUserPreviews() {
     var token = ++userPreviewsToken;
     if (!userPresets.length || !baseData || !baseCtx) return;
@@ -2980,10 +2980,10 @@
   function fxSummary(id) {
     var fx = LOOK_FX[id];
     if (!fx) return "";
-    var parts = ["Cor"];
-    if (fx.vignette) parts.push("Vinheta");
+    var parts = ["Color"];
+    if (fx.vignette) parts.push("Vignette");
     if (fx.glow) parts.push("Glow");
-    if (fx.noise) parts.push("Grão");
+    if (fx.noise) parts.push("Grain");
     if (fx.grad && fx.grad.length) parts.push("Grad");
     return parts.join(" + ");
   }
@@ -2995,7 +2995,7 @@
     card.type = "button";
     card.className = "preset-card" + (favOn ? " is-fav" : "");
     card.setAttribute("data-preset", p.id);
-    card.title = "Aplicar " + p.label + (summary ? " (" + summary + ")" : "");
+    card.title = "Apply " + p.label + (summary ? " (" + summary + ")" : "");
 
     var canvas = document.createElement("canvas");
     canvas.width = W;
@@ -3005,12 +3005,12 @@
 
     var badge = document.createElement("span");
     badge.className = "badge";
-    badge.textContent = "antes";
+    badge.textContent = "before";
 
     var fav = document.createElement("span");
     fav.className = "fav-star" + (favOn ? " on" : "");
     fav.textContent = favOn ? "★" : "☆";
-    fav.title = "Favoritar / desfavoritar";
+    fav.title = "Add to / remove from favorites";
     fav.setAttribute("role", "button");
     fav.setAttribute("data-fav", p.id);
     fav.addEventListener("click", function (ev) {
@@ -3049,9 +3049,9 @@
     });
   }
 
-  // ---- abas Biblioteca e Looks ----
+  // ---- Library and Looks tabs ----
 
-  // ---- busca por nome + filtro por categoria (Presets e Looks) ----
+  // ---- search by name + category filter (Presets and Looks) ----
   var libCat = "all", lookCat = "all", searchQuery = "";
 
   function normQuery() {
@@ -3102,7 +3102,7 @@
     var empty = $("searchEmpty");
     if (empty) {
       if (q && libShown === 0 && userShown === 0) {
-        empty.textContent = lookShown > 0 ? "Nenhum preset aqui com esse nome — há " + lookShown + " look(s) na aba Looks." : "Nenhum preset encontrado com esse nome.";
+        empty.textContent = lookShown > 0 ? "No preset here with that name — there are " + lookShown + " look(s) in the Looks tab." : "No preset found with this name.";
         empty.style.display = "";
       } else {
         empty.style.display = "none";
@@ -3189,21 +3189,21 @@
     if (!iw || !ih) return null;
 
     baseCtx.clearRect(0, 0, W, H);
-    // Fundo preto: PNG com transparência (comp com fundo transparente) vira
-    // preto opaco, como no visualizador do AE, em vez de deixar o canvas vazio.
+    // Black background: a transparent PNG (comp with transparent background) becomes
+    // opaque black, as in the AE viewer, instead of leaving the canvas empty.
     baseCtx.fillStyle = "#000";
     baseCtx.fillRect(0, 0, W, H);
     baseCtx.imageSmoothingEnabled = true;
     try { baseCtx.imageSmoothingQuality = "high"; } catch (e) {}
 
-    // cover: preenche o card 16:9 cortando o excesso central
+    // cover: fills the 16:9 card by cropping the excess around the center
     var scale = Math.max(W / iw, H / ih);
     var sw = W / scale, sh = H / scale;
     var sx = (iw - sw) / 2, sy = (ih - sh) / 2;
     baseCtx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
 
     baseData = baseCtx.getImageData(0, 0, W, H);
-    // Detecta frame totalmente preto/vazio (captura que falhou em silêncio)
+    // Detects a fully black/empty frame (capture that failed silently)
     var maxLum = 0;
     var d = baseData.data;
     for (var i = 0; i < d.length; i += 4) {
@@ -3214,12 +3214,12 @@
     return { dark: maxLum < 4, max: maxLum };
   }
 
-  // Cena ilustrativa (usada enquanto nenhum frame real foi capturado)
+  // Illustrative scene (used while no real frame has been captured)
   function drawDemoScene(ctx) {
     ctx.save();
     ctx.scale(W / 320, H / 180);
 
-    // céu
+    // sky
     var sky = ctx.createLinearGradient(0, 0, 0, 180);
     sky.addColorStop(0, "#141f4a");
     sky.addColorStop(0.42, "#395fa8");
@@ -3228,7 +3228,7 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, 320, 180);
 
-    // sol
+    // sun
     var glow = ctx.createRadialGradient(246, 76, 2, 246, 76, 56);
     glow.addColorStop(0, "rgba(255,248,220,0.95)");
     glow.addColorStop(0.32, "rgba(255,216,140,0.6)");
@@ -3238,7 +3238,7 @@
     ctx.fillStyle = "#fff2c8";
     ctx.beginPath(); ctx.arc(246, 76, 15, 0, Math.PI * 2); ctx.fill();
 
-    // nuvens
+    // clouds
     function cloud(cx, cy, s, alpha) {
       ctx.fillStyle = "rgba(255,255,255," + alpha + ")";
       ctx.beginPath();
@@ -3252,7 +3252,7 @@
     cloud(282, 112, 0.8, 0.45);
     cloud(190, 28, 0.7, 0.35);
 
-    // montanhas distantes
+    // distant mountains
     ctx.fillStyle = "#3b3f7a";
     ctx.beginPath();
     ctx.moveTo(0, 132); ctx.lineTo(38, 106); ctx.lineTo(70, 124); ctx.lineTo(104, 98);
@@ -3261,22 +3261,22 @@
     ctx.fillStyle = "rgba(255,196,140,0.35)";
     ctx.beginPath(); ctx.moveTo(38, 106); ctx.lineTo(50, 116); ctx.lineTo(40, 118); ctx.lineTo(30, 114); ctx.closePath(); ctx.fill();
 
-    // colinas próximas
+    // nearby hills
     ctx.fillStyle = "#1c2a4d";
     ctx.beginPath();
     ctx.moveTo(0, 146); ctx.quadraticCurveTo(60, 128, 130, 148);
     ctx.quadraticCurveTo(210, 164, 320, 140);
     ctx.lineTo(320, 180); ctx.lineTo(0, 180); ctx.closePath(); ctx.fill();
 
-    // partículas de luz
+    // light particles
     ctx.fillStyle = "rgba(255,238,190,0.8)";
     var dots = [[205, 58, 1.3], [224, 96, 1], [270, 52, 1.1], [286, 88, 0.9], [166, 52, 1], [212, 118, 0.9]];
     for (var i = 0; i < dots.length; i++) {
       ctx.beginPath(); ctx.arc(dots[i][0], dots[i][1], dots[i][2], 0, Math.PI * 2); ctx.fill();
     }
 
-    // ---- personagem ----
-    // cabelo de trás
+    // ---- character ----
+    // back hair
     ctx.fillStyle = "#1a2148";
     ctx.beginPath(); ctx.ellipse(120, 94, 41, 44, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath();
@@ -3286,7 +3286,7 @@
     ctx.moveTo(160, 96); ctx.quadraticCurveTo(176, 130, 166, 160);
     ctx.lineTo(148, 148); ctx.quadraticCurveTo(156, 122, 146, 100); ctx.closePath(); ctx.fill();
 
-    // corpo / jaqueta
+    // body / jacket
     ctx.fillStyle = "#23335e";
     ctx.beginPath();
     ctx.moveTo(64, 180); ctx.quadraticCurveTo(72, 146, 104, 136);
@@ -3296,18 +3296,18 @@
     ctx.beginPath(); ctx.moveTo(92, 150); ctx.quadraticCurveTo(100, 164, 96, 178); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(148, 150); ctx.quadraticCurveTo(142, 164, 146, 178); ctx.stroke();
 
-    // pescoço
+    // neck
     ctx.fillStyle = "#e7b28d";
     ctx.beginPath(); ctx.moveTo(110, 118); ctx.lineTo(130, 118); ctx.lineTo(132, 138); ctx.lineTo(108, 138); ctx.closePath(); ctx.fill();
 
-    // rosto
+    // face
     ctx.fillStyle = "#ffd7ba";
     ctx.beginPath(); ctx.ellipse(120, 94, 29, 32, 0, 0, Math.PI * 2); ctx.fill();
-    // sombra lateral do rosto
+    // side shadow on the face
     ctx.fillStyle = "rgba(214,142,110,0.35)";
     ctx.beginPath(); ctx.ellipse(136, 102, 12, 22, -0.2, 0, Math.PI * 2); ctx.fill();
 
-    // franja
+    // bangs
     ctx.fillStyle = "#232c5c";
     ctx.beginPath();
     ctx.moveTo(89, 94);
@@ -3316,15 +3316,15 @@
     ctx.lineTo(143, 80); ctx.lineTo(136, 93); ctx.lineTo(127, 76);
     ctx.lineTo(119, 91); ctx.lineTo(110, 76); ctx.lineTo(101, 91); ctx.lineTo(95, 80);
     ctx.closePath(); ctx.fill();
-    // brilho do cabelo
+    // hair shine
     ctx.strokeStyle = "rgba(120,150,230,0.6)"; ctx.lineWidth = 3; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(100, 68); ctx.quadraticCurveTo(112, 58, 128, 60); ctx.stroke();
-    // mechas laterais
+    // side strands
     ctx.fillStyle = "#232c5c";
     ctx.beginPath(); ctx.moveTo(89, 90); ctx.quadraticCurveTo(80, 118, 88, 138); ctx.lineTo(97, 126); ctx.quadraticCurveTo(92, 108, 96, 92); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(151, 90); ctx.quadraticCurveTo(160, 118, 154, 136); ctx.lineTo(145, 126); ctx.quadraticCurveTo(149, 108, 145, 92); ctx.closePath(); ctx.fill();
 
-    // olhos
+    // eyes
     function eye(cx, cy) {
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.ellipse(cx, cy, 6.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
@@ -3340,7 +3340,7 @@
     eye(107, 100);
     eye(134, 100);
 
-    // sobrancelhas
+    // eyebrows
     ctx.strokeStyle = "#3a2b55"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(100, 88); ctx.quadraticCurveTo(107, 85, 114, 88); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(127, 88); ctx.quadraticCurveTo(134, 85, 141, 88); ctx.stroke();
@@ -3350,11 +3350,11 @@
     ctx.beginPath(); ctx.ellipse(100, 110, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(141, 110, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
 
-    // boca
+    // mouth
     ctx.strokeStyle = "#a35050"; ctx.lineWidth = 1.5; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(116, 116); ctx.quadraticCurveTo(121, 120, 126, 116); ctx.stroke();
 
-    // cachecol
+    // scarf
     ctx.fillStyle = "#f06a4f";
     ctx.beginPath(); ctx.moveTo(144, 136); ctx.quadraticCurveTo(182, 136, 204, 150);
     ctx.lineTo(190, 164); ctx.quadraticCurveTo(168, 150, 140, 148); ctx.closePath(); ctx.fill();
@@ -3396,10 +3396,10 @@
     }
   }
 
-  // ---- captura assincrona do frame (v2.9.1) ----
-  // A captura no AE e feita em duas etapas (aecGrabPreviewStart/End) para o
-  // PNG ser gravado sem travar o AE; aqui o painel espera o arquivo ficar
-  // completo (PNG termina no bloco IEND) e so entao le o base64.
+  // ---- asynchronous frame capture (v2.9.1) ----
+  // Capture in AE is done in two steps (aecGrabPreviewStart/End) so the
+  // PNG is written without blocking AE; here the panel waits for the file to be
+  // complete (PNG ends at the IEND block) and only then reads the base64.
   var previewCaptureModes = ["fast", "full"];
 
   function pngBase64Complete(b64) {
@@ -3409,7 +3409,7 @@
       var bin = atob(b64);
       if (bin.length < 12) return false;
       var t = bin.substring(bin.length - 12);
-      // ultimos 12 bytes de um PNG: tamanho 0 + "IEND" + CRC AE 42 60 82
+      // last 12 bytes of a PNG: size 0 + "IEND" + CRC AE 42 60 82
       return t.charCodeAt(0) === 0 && t.charCodeAt(1) === 0 && t.charCodeAt(2) === 0 && t.charCodeAt(3) === 0 &&
         t.charCodeAt(4) === 0x49 && t.charCodeAt(5) === 0x45 && t.charCodeAt(6) === 0x4e && t.charCodeAt(7) === 0x44 &&
         t.charCodeAt(8) === 0xae && t.charCodeAt(9) === 0x42 && t.charCodeAt(10) === 0x60 && t.charCodeAt(11) === 0x82;
@@ -3445,12 +3445,12 @@
   }
 
   function finishPreviewFailure(showErrors, sigForCapture, res) {
-    var detail = (typeof res === "string" && res.indexOf("ERRO:") === 0) ? res.substring(5).trim() : "";
+    var detail = (typeof res === "string" && res.indexOf("ERROR:") === 0) ? res.substring(6).trim() : "";
     if (sigForCapture) {
-      // Falha transitoria (ex.: o PNG nao saiu a tempo): o polling tenta
-      // de novo no proximo ciclo; se falhar duas vezes seguidas, para por
-      // esta assinatura para nao ficar tentando em loop.
-      var transient = (typeof res !== "string") || detail.indexOf("nao foi possivel gerar a previa") >= 0;
+      // Transient failure (e.g. the PNG was not ready in time): polling tries
+      // again on the next cycle; if it fails twice in a row, it stops for
+      // this signature so it does not keep retrying in a loop.
+      var transient = (typeof res !== "string") || detail.indexOf("could not generate the preview") >= 0;
       if (transient) {
         if (previewFailSig === sigForCapture) previewFailCount++;
         else { previewFailSig = sigForCapture; previewFailCount = 1; }
@@ -3460,10 +3460,10 @@
       }
     }
     if (previewSource === "comp") {
-      setPreviewInfo(detail ? "Prévia: último frame capturado (" + detail + ")" : "Prévia: último frame capturado");
+      setPreviewInfo(detail ? "Preview: last captured frame (" + detail + ")" : "Preview: last captured frame");
     } else {
       useDemoBase();
-      setPreviewInfo(showErrors && detail ? "Prévia ilustrativa — " + detail : "Prévia ilustrativa (ative uma composição e clique em Atualizar frame)");
+      setPreviewInfo(showErrors && detail ? "Illustrative preview — " + detail : "Illustrative preview (activate a composition and click Refresh frame)");
     }
     previewBusy = false;
   }
@@ -3496,19 +3496,19 @@
         });
       }
       if (stats && stats.dark && attempt + 1 < previewCaptureModes.length) {
-        // Frame todo preto/vazio (ex.: a captura em resolucao reduzida nao
-        // renderizou o video): tenta de novo em resolucao cheia.
+        // Fully black/empty frame (e.g. the reduced-resolution capture did
+        // not render the video): try again at full resolution.
         plog("captured frame is dark (max=" + stats.max + "): retrying mode=" + previewCaptureModes[attempt + 1]);
         previewBusy = false;
         requestFramePreview(showErrors, sigForCapture, attempt + 1);
         return;
       }
-      setPreviewInfo(stats && stats.dark ? "Prévia: frame atual da composição (frame escuro)" : "Prévia: frame atual da composição");
+      setPreviewInfo(stats && stats.dark ? "Preview: current composition frame (dark frame)" : "Preview: current composition frame");
       previewBusy = false;
     };
     img.onerror = function () {
       plog("img.onerror");
-      handleCaptureFailure(showErrors, sigForCapture, "ERRO: falha ao carregar o frame capturado", attempt, "img.onerror");
+      handleCaptureFailure(showErrors, sigForCapture, "ERROR: failed to load the captured frame", attempt, "img.onerror");
     };
     img.src = "data:image/png;base64," + data;
     plog("img.src set, base64 length=" + data.length);
@@ -3521,14 +3521,14 @@
     var mode = previewCaptureModes[attempt] || "fast";
     var seq = ++previewSeq;
     previewBusy = true;
-    setPreviewInfo("Gerando prévia do frame…");
+    setPreviewInfo("Generating frame preview…");
     plog("requestFramePreview: start mode=" + mode + " attempt=" + attempt + " sig=" + sigForCapture);
 
     cep.evalScript("typeof aecGrabPreviewStart === 'function' ? aecGrabPreviewStart('" + mode + "') : 'LEGACY'", function (res) {
       if (seq !== previewSeq) return;
       plog("aecGrabPreviewStart returned: " + String(res));
       if (res === "LEGACY") {
-        // jsx antigo ainda carregado na memoria do AE: usa o fluxo sincrono
+        // old jsx still loaded in AE memory: use the synchronous flow
         previewBusy = false;
         requestFramePreviewLegacy(showErrors, sigForCapture);
         return;
@@ -3541,11 +3541,11 @@
       var timeoutMs = (mode === "fast") ? 12000 : 25000;
       pollCaptureFile(path, seq, timeoutMs, function (data, why) {
         if (seq !== previewSeq) return;
-        // encerra a captura no AE: restaura efeitos/resolucao e apaga o PNG
+        // ends capture in AE: restores effects/resolution and deletes the PNG
         try { cep.evalScript("typeof aecGrabPreviewEnd === 'function' && aecGrabPreviewEnd()", function () {}); } catch (eEnd) {}
         if (!data) {
           plog("capture poll failed: " + why + " path=" + path);
-          handleCaptureFailure(showErrors, sigForCapture, "ERRO: nao foi possivel gerar a previa.", attempt, why);
+          handleCaptureFailure(showErrors, sigForCapture, "ERROR: could not generate the preview.", attempt, why);
           return;
         }
         loadCapturedImage(data, sigForCapture, attempt, showErrors);
@@ -3553,13 +3553,13 @@
     });
   }
 
-  // Fluxo sincrono antigo: usado so se o jsx/main.jsx novo ainda nao tiver
-  // sido carregado na memoria do AE (aecGrabPreviewStart inexistente).
+  // Legacy synchronous flow: used only if the new jsx/main.jsx has not
+  // yet been loaded into AE memory (aecGrabPreviewStart missing).
   function requestFramePreviewLegacy(showErrors, sigForCapture) {
     if (previewBusy || busy) return;
     if (!cep || typeof cep.evalScript !== "function") return;
     previewBusy = true;
-    setPreviewInfo("Gerando prévia do frame…");
+    setPreviewInfo("Generating frame preview…");
     plog("requestFramePreviewLegacy: calling aecGrabPreview() sig=" + sigForCapture);
 
     cep.evalScript("aecGrabPreview()", function (res) {
@@ -3576,7 +3576,7 @@
       if (!data) {
         if (sigForCapture) capturedSig = sigForCapture;
         if (previewSource === "demo") useDemoBase();
-        setPreviewInfo("Prévia: não foi possível ler o PNG capturado");
+        setPreviewInfo("Preview: could not read the captured PNG");
         finish();
         return;
       }
@@ -3595,14 +3595,14 @@
             if (s !== "none" && s !== "") capturedSig = s;
           });
         }
-        setPreviewInfo("Prévia: frame atual da composição");
+        setPreviewInfo("Preview: current composition frame");
         finish();
       };
       img.onerror = function () {
         plog("img.onerror");
         if (sigForCapture) capturedSig = sigForCapture;
         if (previewSource === "demo") useDemoBase();
-        setPreviewInfo("Prévia: falha ao carregar o frame capturado");
+        setPreviewInfo("Preview: failed to load the captured frame");
         finish();
       };
       img.src = "data:image/png;base64," + data;
@@ -3617,8 +3617,8 @@
     });
   }
 
-  // Observa a composicao ativa: quando o frame fica estavel (abriu comp,
-  // pausou o playhead etc.) captura automaticamente o frame do AE.
+  // Watches the active composition: when the frame becomes stable (comp opened,
+  // playhead paused etc.) automatically captures the AE frame.
   function pollPreviewState() {
     if (previewBusy || busy || sigBusy) return;
     try { if (document.hidden) return; } catch (eH) {}
@@ -3626,7 +3626,7 @@
     queryPreviewSignature(function (sig) {
       sigBusy = false;
       if (previewBusy || busy) return;
-      // AE renderizando (fila / pre-render): nao captura nada agora
+      // AE rendering (queue / pre-render): do not capture anything now
       if (sig === "rendering") return;
 
       if (sig === "none" || sig === "") {
@@ -3634,19 +3634,19 @@
         if (previewSource === "comp") {
           capturedSig = null;
           useDemoBase();
-          setPreviewInfo("Prévia ilustrativa (ative uma composição e clique em Atualizar frame)");
+          setPreviewInfo("Illustrative preview (activate a composition and click Refresh frame)");
         }
         return;
       }
 
       if (sig !== lastStableSig) {
-        // ainda mudando (abrindo comp, arrastando playhead, em reproducao...)
+        // still changing (opening comp, dragging playhead, playing...)
         lastStableSig = sig;
         return;
       }
 
       if (sig !== capturedSig) {
-        plog("poll: capturando frame estavel sig=" + sig);
+        plog("poll: capturing stable frame sig=" + sig);
         requestFramePreview(false, sig);
       }
     });
@@ -3669,7 +3669,7 @@
     startPreviewWatcher();
   }
 
-  // Usado no carregamento e ao voltar o foco para o painel
+  // Used on load and when focus returns to the panel
   function refreshIfChanged(showErrors) {
     if (previewBusy || busy) return;
     queryPreviewSignature(function (sig) {
@@ -3682,11 +3682,11 @@
     });
   }
 
-  // ======================= v2.9: EXTRAS DO PAINEL =======================
-  // Intensidade, comparador antes/depois, favoritos/recentes, desfazer,
-  // variar/surpreenda-me, ler camada, exportar/importar e tutorial.
+  // ======================= v2.9: PANEL EXTRAS =======================
+  // Intensity, before/after comparator, favorites/recents, undo,
+  // vary/surprise me, read layer, export/import and tutorial.
 
-  // ---- intensidade do preset (0..100%) ----
+  // ---- preset intensity (0..100%) ----
   var INTENSITY = 100;
 
   function intensityValue() {
@@ -3695,7 +3695,7 @@
     return clampNum(Math.round(n), 0, 100);
   }
 
-  // Escala os parametros do Lumetri misturando com o neutro (0)
+  // Scales Lumetri parameters by blending with neutral (0)
   function intensityParams(p, k) {
     if (k >= 0.999) return p;
     var out = {};
@@ -3708,8 +3708,8 @@
     return out;
   }
 
-  // Escala os extras (Creative, Vignette, Glow, Grain e grads) proporcionalmente
-  // (mesma logica do aecScalePreset do main.jsx)
+  // Scales extras (Creative, Vignette, Glow, Grain and grads) proportionally
+  // (same logic as aecScalePreset in main.jsx)
   function intensityFx(fx, k) {
     if (!fx) return null;
     if (k >= 0.999) return fx;
@@ -3757,20 +3757,20 @@
     }
   }
 
-  // Prefixo de script que acerta a intensidade no motor antes de aplicar
+  // Script prefix that sets intensity in the engine before applying
   function intensityPrefix() {
     return "typeof aecSetIntensity === 'function' && aecSetIntensity(" + intensityValue() + ");";
   }
 
-  // ---- estado atual do painel enviado ao AE (v2.9.1) ----
-  // O main.jsx tem a funcao aecApplyState(label, spec, flags) que aplica o
-  // estado completo (sliders + extras + grads) escalado pela intensidade.
+  // ---- current panel state sent to AE (v2.9.1) ----
+  // main.jsx has the function aecApplyState(label, spec, flags) that applies the
+  // full state (sliders + extras + grads) scaled by intensity.
   // spec = params|creative|vignette|glow|noise|grad:
-  //   "-" nas 4 secoes de extras = nao mexe nos extras AAC da camada;
-  //   "-" em grad = nao mexe nos grads da composicao.
-  var panelStateApplied = false;  // ja aplicou algo do painel na camada atual?
-  var intensityTimer = null;      // debounce da intensidade "ao vivo"
-  var lastSurpriseId = null;      // evita sortear o mesmo look duas vezes
+  //   "-" in the 4 extras sections = do not touch the layer's AAC extras;
+  //   "-" in grad = do not touch the composition's grads.
+  var panelStateApplied = false;  // has anything from the panel been applied to the current layer yet?
+  var intensityTimer = null;      // debounce for "live" intensity
+  var lastSurpriseId = null;      // avoids picking the same look twice in a row
 
   function panelStateSpec() {
     var pp = currentSliderParams();
@@ -3788,9 +3788,9 @@
       nz = String(clampNum(userNum(fx.noise, 0), 0, 100));
     }
     var gs = "-";
-    // grads de look sao enviados como valores-base (o AE escala pela
-    // intensidade); grads manuais (aba Grad / lidos da camada) ja estao nos
-    // valores finais no AE, entao nao sao reenviados.
+    // look grads are sent as base values (AE scales by
+    // intensity); manual grads (Grad tab / read from layer) are already at
+    // final values in AE, so they are not resent.
     if (activeFxGrads && activeFxGrads.length && activeFxGradsFromLook) {
       var gp = [];
       for (var j = 0; j < activeFxGrads.length; j++) gp.push(gradSpecOf(activeFxGrads[j]));
@@ -3799,8 +3799,8 @@
     return [pv.join(","), cr, vg, gl, nz, gs].join("|");
   }
 
-  // Monta o script de aplicacao do estado atual. Se o main.jsx ainda for o
-  // antigo (sem aecApplyState), cai para o script legado informado.
+  // Builds the script to apply the current state. If main.jsx is still the
+  // old one (without aecApplyState), falls back to the given legacy script.
   function stateApplyScript(label, legacyScript, flags) {
     var spec = panelStateSpec();
     var call = "typeof aecApplyState === 'function' ? aecApplyState(" +
@@ -3808,17 +3808,17 @@
     return intensityPrefix() + call;
   }
 
-  // Aplica sliders + extras + grads atuais (escalados pela intensidade).
-  // Quem chama ja guardou o snapshot em pushPanelUndo.
+  // Applies current sliders + extras + grads (scaled by intensity).
+  // The caller has already saved the snapshot in pushPanelUndo.
   function applyPanelState(label, legacyScript, note, skipUndoFlag) {
     if (busy) return;
     panelStateApplied = true;
     run(stateApplyScript(label, legacyScript, skipUndoFlag ? 1 : 0), note);
   }
 
-  // Intensidade "ao vivo": depois que algo foi aplicado pelo painel, mexer no
-  // slider reaplica o estado atual com a nova intensidade (com debounce e so
-  // se a selecao continuar a mesma - o main.jsx devolve "SKIP" caso contrario).
+  // "Live" intensity: after something was applied by the panel, moving the
+  // slider reapplies the current state with the new intensity (debounced and only
+  // if the selection stays the same — main.jsx returns "SKIP" otherwise).
   function applyLiveIntensity() {
     if (!panelStateApplied) return;
     if (busy) {
@@ -3828,10 +3828,10 @@
     }
     if (!cep || typeof cep.evalScript !== "function") return;
     var script = intensityPrefix() + "(typeof aecApplyState === 'function' ? aecApplyState(" +
-      jsString("intensidade") + "," + jsString(panelStateSpec()) + ",3) : 'SKIP')";
+      jsString("intensity") + "," + jsString(panelStateSpec()) + ",3) : 'SKIP')";
     busy = true;
     setButtonsDisabled(true);
-    setStatus("Ajustando intensidade…");
+    setStatus("Adjusting intensity…");
     cep.evalScript(script, function (res) {
       busy = false;
       setButtonsDisabled(false);
@@ -3840,13 +3840,13 @@
       var text = String(res);
       if (text.indexOf("OK") === 0) {
         setStatus(text, "ok");
-      } else if (text.indexOf("ERRO") === 0) {
+      } else if (text.indexOf("ERROR") === 0) {
         setStatus(text, "err");
       } else if (text.indexOf("SKIP") === 0) {
-        // selecao mudou desde a ultima aplicacao (ou main.jsx antigo sem
-        // aecApplyState): nao tenta mais ao vivo ate aplicar de novo
+        // selection changed since the last application (or old main.jsx without
+        // aecApplyState): do not try live again until applying again
         panelStateApplied = false;
-        if (text !== "SKIP") setStatus("Intensidade não reaplicada: " + text.replace(/^SKIP:\s*/, ""), "");
+        if (text !== "SKIP") setStatus("Intensity not reapplied: " + text.replace(/^SKIP:\s*/, ""), "");
         else setStatus("");
       }
     });
@@ -3865,13 +3865,13 @@
     if (intensityTimer) { clearTimeout(intensityTimer); intensityTimer = null; }
   }
 
-  // ---- comparador antes/depois (canvas grande) ----
+  // ---- before/after comparator (large canvas) ----
   var cmpCanvas = null, cmpCtx = null, cmpHold = false;
   var cmpDataBefore = null, cmpDataAfter = null;
-  // extras do preset/look ativo (inclui os grads que vieram com ele) e card ativo
+  // active preset/look extras (includes grads that came with it) and active card
   var activeFxGrads = null;
-  // true = grads vieram de um preset/look (valores-base, escalados pela
-  // intensidade); false = ja estao nos valores finais (aba Grad / ler camada)
+  // true = grads came from a preset/look (base values, scaled by
+  // intensity); false = already at final values (Grad tab / read layer)
   var activeFxGradsFromLook = false;
   var activePresetId = null;
 
@@ -3895,7 +3895,7 @@
 
   function updateCompare() {
     if (!cmpCtx || !baseData) return;
-    if (!$("s_" + SLIDERS[0].id)) return; // sliders ainda nao construidos
+    if (!$("s_" + SLIDERS[0].id)) return; // sliders not built yet
     var k = intensityValue() / 100;
     var out = cmpCtx.createImageData(W, H);
     applyLook(baseData, out, intensityParams(currentSliderParams(), k), compareFx());
@@ -3903,7 +3903,7 @@
     cmpDataAfter = out;
     drawCompare();
     var src = $("cmpSource");
-    if (src) src.textContent = previewSource === "comp" ? "frame da composição" : "prévia ilustrativa";
+    if (src) src.textContent = previewSource === "comp" ? "composition frame" : "illustrative preview";
   }
 
   function drawCompare() {
@@ -3911,17 +3911,17 @@
     cmpCtx.putImageData((cmpHold && cmpDataBefore) ? cmpDataBefore : cmpDataAfter, 0, 0);
     var b = $("cmpBadge");
     if (b) {
-      b.textContent = cmpHold ? "antes" : "depois";
+      b.textContent = cmpHold ? "before" : "after";
       if (cmpHold) b.classList.add("before"); else b.classList.remove("before");
     }
     var btn = $("btnCmpHold");
     if (btn) {
       if (cmpHold) btn.classList.add("holding"); else btn.classList.remove("holding");
-      btn.textContent = cmpHold ? "Solte para ver o depois" : "Segurar para ver o antes";
+      btn.textContent = cmpHold ? "Release to see after" : "Hold to see before";
     }
   }
 
-  // ---- favoritos e recentes (localStorage) ----
+  // ---- favorites and recents (localStorage) ----
   var FAV_KEY = "aecFavs_v1";
   var RECENT_KEY = "aecRecents_v1";
   var RECENT_LIMIT = 6;
@@ -3953,7 +3953,7 @@
     if (favIds[id]) delete favIds[id]; else favIds[id] = 1;
     saveFavs();
     syncFavUI();
-    setStatus(favIds[id] ? ("Favorito: " + presetLabel(id)) : ("Removido dos favoritos: " + presetLabel(id)), "");
+    setStatus(favIds[id] ? ("Favorite: " + presetLabel(id)) : ("Removed from favorites: " + presetLabel(id)), "");
   }
 
   function syncFavUI() {
@@ -4032,7 +4032,7 @@
         chip.className = "recent-chip";
         chip.setAttribute("data-recent", rid);
         chip.textContent = presetLabel(rid);
-        chip.title = "Aplicar novamente: " + presetLabel(rid);
+        chip.title = "Apply again: " + presetLabel(rid);
         chip.addEventListener("click", function () { applyRecent(rid); });
         wrap.appendChild(chip);
         shown++;
@@ -4048,7 +4048,7 @@
     if (PRESETS[id]) applyPresetById(id);
   }
 
-  // ---- desfazer rapido (espelho do aecUndo do ExtendScript) ----
+  // ---- quick undo (mirror of ExtendScript's aecUndo) ----
   var panelUndoStack = [];
   var PANEL_UNDO_MAX = 12;
 
@@ -4056,7 +4056,7 @@
     var b = $("btnUndo");
     if (!b) return;
     b.disabled = busy || panelUndoStack.length === 0;
-    b.title = panelUndoStack.length ? ("Desfazer: " + panelUndoStack[panelUndoStack.length - 1].label) : "Nada para desfazer";
+    b.title = panelUndoStack.length ? ("Undo: " + panelUndoStack[panelUndoStack.length - 1].label) : "Nothing to undo";
   }
 
   function panelSnapshot(label) {
@@ -4070,7 +4070,7 @@
       for (var j = 0; j < activeFxGrads.length; j++) fxg.push(gradCopy(activeFxGrads[j]));
     }
     return {
-      label: String(label || "aplicação"),
+      label: String(label || "application"),
       sliders: currentSliderParams(),
       fx: fxCopy,
       fxGrads: fxg,
@@ -4117,11 +4117,11 @@
     run(intensityPrefix() + "aecUndo()");
   }
 
-  // ---- aplicar preset/look (card, recente ou surpreenda-me) ----
+  // ---- apply preset/look (card, recent or surprise me) ----
   function applyPresetById(id) {
     if (!PRESETS[id]) return;
     var fx = LOOK_FX[id] || null;
-    pushPanelUndo("aplicar " + presetLabel(id));
+    pushPanelUndo("apply " + presetLabel(id));
     setActivePreset(id);
     setSliders(PRESETS[id]);
     activeFx = fxExtras(fx);
@@ -4133,7 +4133,7 @@
     run(intensityPrefix() + "aecApplyAnime(" + jsString(id) + ")");
   }
 
-  // ---- variar / surpreenda-me / ler camada ----
+  // ---- vary / surprise me / read layer ----
   var VARY_AMP = {
     temperature: 12, tint: 8, exposure: 0.12, contrast: 10, saturation: 10,
     highlights: 8, shadows: 10, whites: 6, blacks: 8
@@ -4158,8 +4158,8 @@
     return v;
   }
 
-  // Variacao aleatoria dos 9 sliders em torno de base. skipProb = chance de
-  // manter um slider igual (0 = mexe em todos).
+  // Random variation of the 9 sliders around a base. skipProb = chance of
+  // keeping a slider unchanged (0 = changes all of them).
   function jitterParams(base, amp, scale, skipProb) {
     var out = {};
     for (var i = 0; i < SLIDERS.length; i++) {
@@ -4171,8 +4171,8 @@
     return out;
   }
 
-  // Varia os extras (Creative, Vignette, Glow, Grao) e, conforme o modo,
-  // as vezes acrescenta um extra novo. Sempre devolve um objeto novo.
+  // Varies the extras (Creative, Vignette, Glow, Grain) and, depending on mode,
+  // sometimes adds a new extra. Always returns a new object.
   function jitterFx(srcFx, scale, mode) {
     var fx = fxExtras(srcFx) || { creative: null, vignette: null, glow: null, noise: 0 };
     var out = { creative: null, vignette: null, glow: null, noise: 0 };
@@ -4266,9 +4266,9 @@
     return out;
   }
 
-  // Aplica um look montado no painel (Surpreenda-me / Variar): sliders,
-  // extras e grads atuais, escalados pela intensidade. fallbackId = id de
-  // preset usado se o main.jsx antigo ainda estiver carregado na memoria.
+  // Applies a look built in the panel (Surprise me / Vary): current sliders,
+  // extras and grads, scaled by intensity. fallbackId = preset id
+  // used if the old main.jsx is still loaded in memory.
   function applyCustomLook(params, fx, grads, label, note, fallbackId) {
     if (busy) return;
     pushPanelUndo(label);
@@ -4304,7 +4304,7 @@
     var grads = null;
     if (activeFxGrads && activeFxGrads.length) grads = jitterGrads(activeFxGrads, 1);
     else if (maybe(0.22)) grads = [randomGrad()];
-    applyCustomLook(next, fx, grads, "variar ajustes", "Use Desfazer para voltar.", null);
+    applyCustomLook(next, fx, grads, "vary adjustments", "Use Undo to go back.", null);
   }
 
   function surpriseLook() {
@@ -4335,31 +4335,31 @@
       if (maybe(0.35)) grads.push(randomGrad());
     }
     var baseLbl = presetLabel(pick.id);
-    applyCustomLook(params, fx, grads, "Surpreenda-me: " + baseLbl,
-      "Surpreenda-me: variação aleatória de \"" + baseLbl + "\".", pick.id);
+    applyCustomLook(params, fx, grads, "Surprise me: " + baseLbl,
+      "Surprise me: random variation of \"" + baseLbl + "\".", pick.id);
   }
 
   function readSelectedLayer() {
     if (busy) return;
     if (!cep || typeof cep.evalScript !== "function") {
-      setStatus("ERRO: API CEP indisponível (abra o painel dentro do After Effects).", "err");
+      setStatus("ERROR: CEP API unavailable (open the panel inside After Effects).", "err");
       return;
     }
     busy = true;
     setButtonsDisabled(true);
-    setStatus("Lendo a camada selecionada…");
-    cep.evalScript("typeof aecReadSelected === 'function' ? aecReadSelected() : 'ERRO: jsx/main.jsx antigo (reinicie o painel).'", function (res) {
+    setStatus("Reading selected layer…");
+    cep.evalScript("typeof aecReadSelected === 'function' ? aecReadSelected() : 'ERROR: old jsx/main.jsx (reopen the panel).'", function (res) {
       busy = false;
       setButtonsDisabled(false);
       updateGradLocks();
       updateUndoButton();
       var txt = typeof res === "string" ? res : "";
       if (txt.indexOf("OK|") !== 0) {
-        setStatus(txt ? txt : "ERRO: não foi possível ler a camada selecionada.", "err");
+        setStatus(txt ? txt : "ERROR: could not read the selected layer.", "err");
         return;
       }
       var parts = txt.split("|");
-      if (parts.length < 8) { setStatus("ERRO: resposta inesperada do After Effects.", "err"); return; }
+      if (parts.length < 8) { setStatus("ERROR: unexpected response from After Effects.", "err"); return; }
       var sec = parts.slice(1, 7);   // params | creative | vignette | glow | noise | grad
       var had = parts[7] === "1";
       var lname = parts.slice(8).join("|");
@@ -4398,15 +4398,15 @@
       setSliders(params);
       setActivePreset(null);
       updateCompare();
-      var msg = "OK: lido da camada \"" + lname + "\"";
-      if (!had) msg += " (sem efeito ainda — valores neutros)";
+      var msg = "OK: read from layer \"" + lname + "\"";
+      if (!had) msg += " (no effect yet — neutral values)";
       if (glist && glist.length) msg += " + " + glist.length + " grad(s)";
-      msg += ". Ajuste e clique em Aplicar ajustes manuais.";
+      msg += ". Adjust and click Apply manual adjustments.";
       setStatus(msg, "ok");
     });
   }
 
-  // ---- exportar / importar presets e grads (JSON) ----
+  // ---- export / import presets and grads (JSON) ----
   function cepUtf8() {
     return (window.cep && window.cep.encoding && window.cep.encoding.UTF8) ? window.cep.encoding.UTF8 : "UTF-8";
   }
@@ -4426,7 +4426,7 @@
   function exportPresets() {
     var data = buildExportData();
     if (!data.presets.length && !data.gradPresets.length) {
-      setStatus("ERRO: nada para exportar — salve ao menos um preset ou preset de grad primeiro.", "err");
+      setStatus("ERROR: nothing to export — save at least one preset or grad preset first.", "err");
       return;
     }
     var text = JSON.stringify(data, null, 2);
@@ -4435,8 +4435,8 @@
     if (canDialog && typeof fs.writeFile === "function") {
       var res = null;
       try {
-        if (typeof fs.showSaveDialogEx === "function") res = fs.showSaveDialogEx("Exportar presets e grads", "", ["json"], "color-auto-correction-presets.json");
-        else res = fs.showSaveDialog("Exportar presets e grads", "", ["json"]);
+        if (typeof fs.showSaveDialogEx === "function") res = fs.showSaveDialogEx("Export presets and grads", "", ["json"], "color-auto-correction-presets.json");
+        else res = fs.showSaveDialog("Export presets and grads", "", ["json"]);
       } catch (e) { res = null; }
       var path = "";
       if (res && res.err === 0 && res.data) {
@@ -4444,16 +4444,16 @@
         if (typeof path === "object" && path.length) path = path[0];
         path = String(path || "");
       }
-      if (!path) { setStatus("Exportação cancelada.", ""); return; }
+      if (!path) { setStatus("Export cancelled.", ""); return; }
       if (!/\.json$/i.test(path)) path += ".json";
       var w = 1;
       try { w = fs.writeFile(path, text, cepUtf8()); } catch (e2) { w = -1; }
       var ok = (w === 0 || (w && w.err === 0));
-      if (ok) setStatus("OK: exportados " + data.presets.length + " preset(s) e " + data.gradPresets.length + " preset(s) de grad para " + path, "ok");
-      else setStatus("ERRO: não foi possível gravar o arquivo.", "err");
+      if (ok) setStatus("OK: exported " + data.presets.length + " preset(s) and " + data.gradPresets.length + " grad preset(s) to " + path, "ok");
+      else setStatus("ERROR: could not write the file.", "err");
       return;
     }
-    // fallback (navegador): baixa um arquivo .json
+    // fallback (browser): downloads a .json file
     try {
       var blob = new Blob([text], { type: "application/json" });
       var url = URL.createObjectURL(blob);
@@ -4464,9 +4464,9 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e3) {} }, 1000);
-      setStatus("OK: exportados " + data.presets.length + " preset(s) e " + data.gradPresets.length + " preset(s) de grad.", "ok");
+      setStatus("OK: exported " + data.presets.length + " preset(s) and " + data.gradPresets.length + " grad preset(s).", "ok");
     } catch (e4) {
-      setStatus("ERRO: exportação não suportada neste ambiente.", "err");
+      setStatus("ERROR: export not supported in this environment.", "err");
     }
   }
 
@@ -4474,12 +4474,12 @@
     var data = null;
     var clean = String(text === undefined || text === null ? "" : text).replace(/^\uFEFF/, "");
     try { data = JSON.parse(clean); } catch (e) { data = null; }
-    if (!data) { setStatus("ERRO: arquivo inválido (não é um JSON de presets).", "err"); return; }
+    if (!data) { setStatus("ERROR: invalid file (not a presets JSON).", "err"); return; }
     var inPresets = null, inGrads = null;
     if (data.presets && data.presets.length) inPresets = data.presets;
-    else if (data.length) inPresets = data;   // aceita tambem uma lista simples
+    else if (data.length) inPresets = data;   // also accepts a simple list
     if (data.gradPresets && data.gradPresets.length) inGrads = data.gradPresets;
-    if (!inPresets && !inGrads) { setStatus("ERRO: o arquivo não contém presets nem presets de grad.", "err"); return; }
+    if (!inPresets && !inGrads) { setStatus("ERROR: the file contains no presets or grad presets.", "err"); return; }
 
     var addedP = 0, updatedP = 0, skippedP = 0, i, k;
     if (inPresets) {
@@ -4531,13 +4531,13 @@
     }
     renderRecents();
     if (addedP + updatedP + addedG + updatedG === 0) {
-      setStatus("ERRO: nenhum preset importado" + (skippedP + skippedG ? " (limite atingido ou itens inválidos)." : "."), "err");
+      setStatus("ERROR: no preset imported" + (skippedP + skippedG ? " (limit reached or invalid items)." : "."), "err");
       return;
     }
-    var msg = "OK: importados " + addedP + " preset(s) novo(s)";
-    if (updatedP) msg += ", " + updatedP + " atualizado(s)";
-    if (addedG + updatedG) msg += "; grads: " + addedG + " novo(s)" + (updatedG ? ", " + updatedG + " atualizado(s)" : "");
-    if (skippedP + skippedG) msg += " · ignorados: " + (skippedP + skippedG) + " (limite/inválidos)";
+    var msg = "OK: imported " + addedP + " new preset(s)";
+    if (updatedP) msg += ", " + updatedP + " updated";
+    if (addedG + updatedG) msg += "; grads: " + addedG + " new" + (updatedG ? ", " + updatedG + " updated" : "");
+    if (skippedP + skippedG) msg += " · skipped: " + (skippedP + skippedG) + " (limit/invalid)";
     msg += ".";
     setStatus(msg, "ok");
   }
@@ -4548,8 +4548,8 @@
     if (canDialog && typeof fs.readFile === "function") {
       var res = null;
       try {
-        if (typeof fs.showOpenDialogEx === "function") res = fs.showOpenDialogEx(false, false, "Importar presets e grads", "", ["json"]);
-        else res = fs.showOpenDialog(false, false, "Importar presets e grads", "", ["json"]);
+        if (typeof fs.showOpenDialogEx === "function") res = fs.showOpenDialogEx(false, false, "Import presets and grads", "", ["json"]);
+        else res = fs.showOpenDialog(false, false, "Import presets and grads", "", ["json"]);
       } catch (e) { res = null; }
       var path = "";
       if (res && res.err === 0 && res.data) {
@@ -4557,15 +4557,15 @@
         if (typeof path === "object" && path.length) path = path[0];
         path = String(path || "");
       }
-      if (!path) { setStatus("Importação cancelada.", ""); return; }
+      if (!path) { setStatus("Import cancelled.", ""); return; }
       var rd = null;
       try { rd = fs.readFile(path, cepUtf8()); } catch (e2) { rd = null; }
       if (rd && typeof rd === "string") importJsonText(rd);
       else if (rd && rd.err === 0 && rd.data) importJsonText(String(rd.data));
-      else setStatus("ERRO: não foi possível ler o arquivo selecionado.", "err");
+      else setStatus("ERROR: could not read the selected file.", "err");
       return;
     }
-    // fallback (navegador): input file escondido
+    // fallback (browser): hidden file input
     try {
       var inp = document.createElement("input");
       inp.type = "file";
@@ -4576,18 +4576,18 @@
         if (!f) { if (inp.parentNode) inp.parentNode.removeChild(inp); return; }
         var fr = new FileReader();
         fr.onload = function () { importJsonText(String(fr.result || "")); };
-        fr.onerror = function () { setStatus("ERRO: não foi possível ler o arquivo.", "err"); };
+        fr.onerror = function () { setStatus("ERROR: could not read the file.", "err"); };
         fr.readAsText(f);
         setTimeout(function () { if (inp.parentNode) inp.parentNode.removeChild(inp); }, 800);
       });
       document.body.appendChild(inp);
       inp.click();
     } catch (e3) {
-      setStatus("ERRO: importação não suportada neste ambiente.", "err");
+      setStatus("ERROR: import not supported in this environment.", "err");
     }
   }
 
-  // ---- mini tutorial (aparece so na primeira abertura) ----
+  // ---- mini tutorial (shown only on first open) ----
   var TUT_KEY = "aecTutorialSeen_v1";
 
   function tutorialSeen() {
@@ -4613,15 +4613,15 @@
     $("btnManual").addEventListener("click", function () {
       if (busy) return;
       cancelLiveIntensity();
-      pushPanelUndo("aplicar ajustes manuais");
+      pushPanelUndo("apply manual adjustments");
       setActivePreset(null);
       updateCompare();
-      applyPanelState("ajustes manuais", "aecApplyManual(" + readSliders().join(",") + ")", "", 0);
+      applyPanelState("manual adjustments", "aecApplyManual(" + readSliders().join(",") + ")", "", 0);
     });
 
     $("btnDefaults").addEventListener("click", function () {
       cancelLiveIntensity();
-      pushPanelUndo("resetar padrão");
+      pushPanelUndo("reset to default");
       setActivePreset(null);
       setSliders(NEUTRAL);
       activeFx = null;
@@ -4634,7 +4634,7 @@
 
     $("btnReset").addEventListener("click", function () {
       cancelLiveIntensity();
-      pushPanelUndo("remover efeito");
+      pushPanelUndo("remove effect");
       setActivePreset(null);
       activeFx = null;
       activeFxGrads = null;
@@ -4667,7 +4667,7 @@
     });
 
     $("btnGradRemove").addEventListener("click", function () {
-      pushPanelUndo("remover grads");
+      pushPanelUndo("remove grads");
       activeFxGrads = null;
       activeFxGradsFromLook = false;
       updateCompare();
@@ -4704,7 +4704,7 @@
       gradCanvas.addEventListener("pointercancel", endGradDrag);
     }
 
-    // ---- v2.9: intensidade, desfazer, variar, surpreenda-me, ler camada ----
+    // ---- v2.9: intensity, undo, vary, surprise me, read layer ----
     var intensityEl = $("intensity");
     if (intensityEl) {
       intensityEl.addEventListener("input", function () {
@@ -4716,7 +4716,7 @@
         if (cep && typeof cep.evalScript === "function") {
           try { cep.evalScript("typeof aecSetIntensity === 'function' && aecSetIntensity(" + INTENSITY + ");", function () {}); } catch (eInt) {}
         }
-        // Se o painel ja aplicou algo, atualiza o efeito na camada ao vivo
+        // If the panel has already applied something, update the layer effect live
         scheduleLiveIntensity();
       });
       intensityEl.addEventListener("change", function () { scheduleLiveIntensity(); });
@@ -4734,7 +4734,7 @@
     var readEl = $("btnReadLayer");
     if (readEl) readEl.addEventListener("click", function () { readSelectedLayer(); });
 
-    // ---- v2.9: comparador (segurar para ver o antes) ----
+    // ---- v2.9: comparator (hold to see before) ----
     var cmpBtn = $("btnCmpHold");
     if (cmpBtn) {
       var cmpStart = function (ev) {
@@ -4764,7 +4764,7 @@
     }
     window.addEventListener("pointerup", function () { if (cmpHold) { cmpHold = false; drawCompare(); } });
 
-    // ---- v2.9: grad linear/radial + inverter direcao ----
+    // ---- v2.9: grad linear/radial + invert direction ----
     var shapeLin = $("gradShapeLinear");
     if (shapeLin) shapeLin.addEventListener("click", function () { setGradShape(0); });
     var shapeRad = $("gradShapeRadial");
@@ -4772,7 +4772,7 @@
     var invEl = $("btnGradInvert");
     if (invEl) invEl.addEventListener("click", function () { invertGradDirection(); });
 
-    // ---- v2.9: exportar / importar ----
+    // ---- v2.9: export / import ----
     var expP = $("btnExportPresets");
     if (expP) expP.addEventListener("click", function () { exportPresets(); });
     var impP = $("btnImportPresets");
@@ -4782,7 +4782,7 @@
     var impG = $("btnImportGrads");
     if (impG) impG.addEventListener("click", function () { importPresets(); });
 
-    // ---- v2.9: busca por nome (Presets e Looks) ----
+    // ---- v2.9: search by name (Presets and Looks) ----
     var si = $("searchInput"), sil = $("searchInputLooks");
     if (si) si.addEventListener("input", function () { setSearch(si.value); });
     if (sil) sil.addEventListener("input", function () { setSearch(sil.value); });
@@ -4808,8 +4808,8 @@
       })(tabs[i]);
     }
 
-    // Com o painel em foco consulta o AE com mais frequencia; sem foco,
-    // espaca as consultas (menos chamadas ao AE durante o trabalho na timeline).
+    // When the panel is focused, polls AE more often; when unfocused,
+    // spaces out queries (fewer calls to AE while working on the timeline).
     window.addEventListener("focus", function () {
       panelFocused = true;
       restartPreviewWatcher();
@@ -4820,8 +4820,8 @@
       panelFocused = false;
       restartPreviewWatcher();
     });
-    // Se o painel fechar no meio de uma captura, encerra no AE (restaura os
-    // efeitos/resolucao da composicao ativa e apaga o PNG temporario).
+    // If the panel closes during a capture, ends it in AE (restores the
+    // active composition's effects/resolution and deletes the temporary PNG).
     window.addEventListener("beforeunload", function () {
       try {
         if (cep && typeof cep.evalScript === "function") {
@@ -4886,7 +4886,7 @@
     redrawGrad();
     bindEvents();
 
-    // estado inicial dos controles v2.9
+    // initial state of v2.9 controls
     updateIntensityUI(false);
     updateUndoButton();
     renderRecents();
@@ -4903,8 +4903,8 @@
           if (updatedTo) sessionStorage.removeItem("aec.updated");
         }
       } catch (eUpd) {}
-      if (updatedTo) setStatus("Atualizado para a versão " + updatedTo + ".", "ok");
-      else setStatus("Pronto. Selecione as camadas e aplique a correção.", "");
+      if (updatedTo) setStatus("Updated to version " + updatedTo + ".", "ok");
+      else setStatus("Ready. Select the layers and apply the correction.", "");
       refreshIfChanged(false);
       syncGradFromAE();
       startPreviewWatcher();

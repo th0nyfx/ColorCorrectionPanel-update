@@ -1,11 +1,11 @@
-// Color Auto Correction - atualizador automatico (v2.9.2)
-// Le o update.json do repositorio publico no GitHub, baixa os arquivos novos,
-// confere o SHA-256 de cada um e grava na pasta da extensao. Depois recarrega
-// o script no After Effects (main.jsx) e o painel, sem precisar fechar o AE
-// (a menos que o manifest.xml mude de estrutura - ai pede para reiniciar).
+// Color Auto Correction - automatic updater (v2.9.3)
+// Reads update.json from the public GitHub repository, downloads the new files,
+// verifies each one's SHA-256 and writes them to the extension folder. Then it reloads
+// the script in After Effects (main.jsx) and the panel, without having to close AE
+// (unless manifest.xml changes structure - then it asks to restart).
 //
-// Usa o Node embutido no CEP (--enable-nodejs --mixed-context no manifest.xml).
-// Sem Node, o botao avisa que e preciso reiniciar o After Effects.
+// Uses the Node embedded in CEP (--enable-nodejs --mixed-context in manifest.xml).
+// Without Node, the button warns that After Effects needs to be restarted.
 (function (root) {
   "use strict";
 
@@ -20,7 +20,7 @@
     timeout: 30000
   };
 
-  // So estes arquivos podem ser baixados/gravados pela atualizacao.
+  // Only these files can be downloaded/written by the updater.
   var ALLOWED = {
     "index.html": true,
     "update.js": true,
@@ -54,7 +54,7 @@
   function nodeAvailable() { return !!ensureNode(); }
 
   function nodeError() {
-    var e = new Error("componente de atualizacao indisponivel (Node nao carregado)");
+    var e = new Error("update component unavailable (Node not loaded)");
     e.code = "no_node";
     return e;
   }
@@ -79,40 +79,40 @@
     return false;
   }
 
-  // Retorna "" se o update.json estiver valido; senao a mensagem de erro.
+  // Returns "" if update.json is valid; otherwise the error message.
   function validateFeed(info) {
-    if (!info || typeof info !== "object" || Object.prototype.toString.call(info) === "[object Array]") return "update.json invalido.";
-    if (!isVersion(info.version)) return "versao invalida no update.json.";
+    if (!info || typeof info !== "object" || Object.prototype.toString.call(info) === "[object Array]") return "invalid update.json.";
+    if (!isVersion(info.version)) return "invalid version in update.json.";
     if (!info.files || typeof info.files !== "object" || Object.prototype.toString.call(info.files) === "[object Array]") {
-      return "lista de arquivos ausente no update.json.";
+      return "missing file list in update.json.";
     }
     var keys = Object.keys(info.files);
-    if (!keys.length) return "update.json sem arquivos.";
+    if (!keys.length) return "update.json has no files.";
     var hasIndex = false, hasJsx = false, hasUpdate = false;
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
-      if (!Object.prototype.hasOwnProperty.call(ALLOWED, k)) return "arquivo nao permitido no update.json: " + k;
+      if (!Object.prototype.hasOwnProperty.call(ALLOWED, k)) return "file not allowed in update.json: " + k;
       var f = info.files[k];
-      if (!f || typeof f !== "object" || !isSha(f.sha256)) return "sha256 invalido para " + k + ".";
+      if (!f || typeof f !== "object" || !isSha(f.sha256)) return "invalid sha256 for " + k + ".";
       if (f.size !== undefined) {
         if (typeof f.size !== "number" || f.size < 0 || Math.floor(f.size) !== f.size || f.size > MAX_FILE) {
-          return "tamanho invalido para " + k + ".";
+          return "invalid size for " + k + ".";
         }
       }
       if (k === "index.html") hasIndex = true;
       if (k === "jsx/main.jsx") hasJsx = true;
       if (k === "update.js") hasUpdate = true;
     }
-    if (!hasIndex || !hasJsx || !hasUpdate) return "update.json precisa incluir index.html, update.js e jsx/main.jsx.";
-    if (info.notes !== undefined && typeof info.notes !== "string") return "notes invalido.";
-    if (info.notes && info.notes.length > 2000) return "notes muito longo.";
-    if (info.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(info.date))) return "data invalida no update.json.";
+    if (!hasIndex || !hasJsx || !hasUpdate) return "update.json must include index.html, update.js and jsx/main.jsx.";
+    if (info.notes !== undefined && typeof info.notes !== "string") return "invalid notes.";
+    if (info.notes && info.notes.length > 2000) return "notes too long.";
+    if (info.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(info.date))) return "invalid date in update.json.";
     return "";
   }
 
   function parseFeed(text) {
     var info;
-    try { info = JSON.parse(String(text)); } catch (e) { return { err: "update.json invalido (JSON)." }; }
+    try { info = JSON.parse(String(text)); } catch (e) { return { err: "invalid update.json (JSON)." }; }
     var err = validateFeed(info);
     if (err) return { err: err };
     return { info: info };
@@ -122,7 +122,7 @@
     var n = ensureNode();
     if (!n) return done(nodeError());
     var mod = /^https:/i.test(url) ? n.https : n.http;
-    if (!mod || typeof mod.get !== "function") return done(new Error("modulo http indisponivel"));
+    if (!mod || typeof mod.get !== "function") return done(new Error("http module unavailable"));
     var over = false;
     function end(err, buf) { if (over) return; over = true; done(err, buf); }
     var req;
@@ -147,7 +147,7 @@
           have += d.length;
           if (maxBytes && have > maxBytes) {
             try { if (res.destroy) res.destroy(); } catch (e) {}
-            return end(new Error("arquivo grande demais"));
+            return end(new Error("file too large"));
           }
           parts.push(d);
           if (total && onProgress) onProgress(Math.min(have / total, 1));
@@ -155,7 +155,7 @@
         res.on("error", function (e) { end(e); });
         res.on("end", function () {
           if (over) return;
-          if (total && have < total) return end(new Error("conexao interrompida"));
+          if (total && have < total) return end(new Error("connection interrupted"));
           end(null, n.Buffer.concat(parts));
         });
       });
@@ -164,7 +164,7 @@
     if (req && typeof req.setTimeout === "function") {
       req.setTimeout(cfg.timeout, function () {
         try { if (req.destroy) req.destroy(); } catch (e) {}
-        end(new Error("tempo esgotado"));
+        end(new Error("timed out"));
       });
     }
   }
@@ -184,7 +184,7 @@
       get(rawUrl, MAX_FEED, null, function (err2, buf2) {
         var info2 = !err2 && parseBuf(buf2);
         if (info2) return done(null, info2);
-        var e = new Error(err2 ? (err2.message || String(err2)) : (err ? (err.message || String(err)) : "resposta invalida"));
+        var e = new Error(err2 ? (err2.message || String(err2)) : (err ? (err.message || String(err)) : "invalid response"));
         if (err && err.code) e.code = err.code;
         done(e, null);
       });
@@ -193,7 +193,7 @@
 
   function check(currentVersion, done) {
     fetchFeed(function (err, info) {
-      if (err || !info) return done(err || new Error("sem resposta"), null);
+      if (err || !info) return done(err || new Error("no response"), null);
       done(null, { latest: info.version, hasUpdate: newer(info.version, currentVersion), info: info });
     });
   }
@@ -207,12 +207,12 @@
   function targetPath(folder, key) {
     var n = ensureNode();
     if (!n) throw nodeError();
-    if (!Object.prototype.hasOwnProperty.call(ALLOWED, key)) throw new Error("arquivo nao permitido: " + key);
+    if (!Object.prototype.hasOwnProperty.call(ALLOWED, key)) throw new Error("file not allowed: " + key);
     var rootDir = n.path.resolve(folder);
     var dest = n.path.resolve(rootDir, key);
     var sep = n.path.sep || "/";
     if (dest !== rootDir && dest.indexOf(rootDir + sep) !== 0 && dest.indexOf(rootDir + "/") !== 0 && dest.indexOf(rootDir + "\\") !== 0) {
-      throw new Error("caminho invalido: " + key);
+      throw new Error("invalid path: " + key);
     }
     return dest;
   }
@@ -252,7 +252,7 @@
     } catch (e) { return ""; }
   }
 
-  // Baixa e instala os arquivos de info (ja validado por validateFeed).
+  // Downloads and installs the files from info (already validated by validateFeed).
   // opts: { folder, version, base, onProgress, onStatus, evalHost, transport }
   // done(err, { version, restart, jsxReloaded, files, evalResult })
   function install(info, opts, done) {
@@ -268,7 +268,7 @@
     var n = ensureNode();
     if (!n) return finish(nodeError());
     var folder = opts.folder || panelFolder();
-    if (!folder) return finish(new Error("pasta da extensao nao encontrada."));
+    if (!folder) return finish(new Error("extension folder not found."));
     var base = opts.base || cfg.filesBase;
     var transport = typeof opts.transport === "function" ? opts.transport : get;
     var keys = Object.keys(info.files);
@@ -285,13 +285,13 @@
       var k = keys[idx];
       var f = info.files[k];
       var url = base + k.split("/").map(encodeURIComponent).join("/") + "?v=" + encodeURIComponent(info.version);
-      if (typeof opts.onStatus === "function") opts.onStatus("Baixando atualizacao... (" + (idx + 1) + "/" + keys.length + ")");
+      if (typeof opts.onStatus === "function") opts.onStatus("Downloading update... (" + (idx + 1) + "/" + keys.length + ")");
       transport(url, MAX_FILE, function (frac) { progress(frac); }, function (err, buf) {
-        if (err) return finish(new Error("falha ao baixar " + k + ": " + (err.message || err)));
-        if (!buf || typeof buf.length !== "number" || buf.length > MAX_FILE) return finish(new Error("arquivo invalido: " + k));
-        if (f.size !== undefined && buf.length !== f.size) return finish(new Error("tamanho diferente do esperado em " + k));
+        if (err) return finish(new Error("failed to download " + k + ": " + (err.message || err)));
+        if (!buf || typeof buf.length !== "number" || buf.length > MAX_FILE) return finish(new Error("invalid file: " + k));
+        if (f.size !== undefined && buf.length !== f.size) return finish(new Error("size mismatch for " + k));
         var h = hashHex(buf);
-        if (!h || h.toLowerCase() !== String(f.sha256).toLowerCase()) return finish(new Error("arquivo corrompido: " + k));
+        if (!h || h.toLowerCase() !== String(f.sha256).toLowerCase()) return finish(new Error("corrupted file: " + k));
         got[k] = buf;
         idx++;
         progress(0);
@@ -339,7 +339,7 @@
             else { try { n.fs.unlinkSync(dests[kr]); } catch (eDel) {} }
           } catch (eRestore) {}
         }
-        return finish(new Error("nao foi possivel gravar a atualizacao: " + (eWrite && eWrite.message ? eWrite.message : eWrite)));
+        return finish(new Error("could not write the update: " + (eWrite && eWrite.message ? eWrite.message : eWrite)));
       }
 
       var result = { version: info.version, restart: restart, jsxReloaded: false, files: written, evalResult: "" };
@@ -359,17 +359,17 @@
 
   function friendlyError(err) {
     var m = String(err && err.message ? err.message : err);
-    if ((err && err.code === "no_node") || /no_node|Node nao carregado/i.test(m)) {
-      return "reinicie o After Effects para ativar o componente de atualizacao";
+    if ((err && err.code === "no_node") || /no_node|Node not loaded/i.test(m)) {
+      return "restart After Effects to enable the update component";
     }
-    if (/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|tempo esgotado|conexao interrompida|socket hang up/i.test(m)) {
-      return "sem conexao com a internet";
+    if (/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|timed out|connection interrupted|socket hang up/i.test(m)) {
+      return "no internet connection";
     }
-    if (/^http 404/.test(m)) return "atualizacao ainda nao publicada";
+    if (/^http 404/.test(m)) return "update not published yet";
     return m;
   }
 
-  // ---- Interface do painel (botao "Atualizar extensao" + aviso) ----
+  // ---- Panel UI ("Update extension" button + notice) ----
   // opts: { version, btnId, noticeId, noticeTextId, installBtnId, laterBtnId, onStatus, onBusy, reload }
   function init(opts) {
     opts = opts || {};
@@ -393,19 +393,19 @@
       if (!btn) return;
       if (state.busy) {
         btn.disabled = true;
-        btn.textContent = state.phase === "check" ? "Procurando…" : "Atualizando…";
+        btn.textContent = state.phase === "check" ? "Checking…" : "Updating…";
         btn.classList.remove("has-update");
-        btn.title = state.phase === "check" ? "Procurando atualização…" : "Baixando e instalando a atualização…";
+        btn.title = state.phase === "check" ? "Checking for updates…" : "Downloading and installing the update…";
       } else {
         btn.disabled = false;
         if (state.found) {
-          btn.textContent = "Atualizar para " + state.found.version;
+          btn.textContent = "Update to " + state.found.version;
           btn.classList.add("has-update");
-          btn.title = "Nova versão " + state.found.version + " disponível. Clique para baixar e instalar.";
+          btn.title = "New version " + state.found.version + " available. Click to download and install.";
         } else {
-          btn.textContent = "Atualizar extensão";
+          btn.textContent = "Update extension";
           btn.classList.remove("has-update");
-          btn.title = "Procura e instala uma versão nova da extensão";
+          btn.title = "Checks for and installs a new version of the extension";
         }
       }
     }
@@ -415,7 +415,7 @@
       if (state.dismissed && state.dismissed === info.version) { notice.hidden = true; return; }
       if (noticeText) {
         var notes = String(info.notes || "").replace(/\s+/g, " ").trim();
-        noticeText.textContent = "Nova versão " + info.version + " disponível" + (notes ? ": " + notes : ".");
+        noticeText.textContent = "New version " + info.version + " available" + (notes ? ": " + notes : ".");
         noticeText.title = noticeText.textContent;
       }
       notice.hidden = false;
@@ -423,16 +423,16 @@
 
     function evalHost(cb) {
       var cep = root.__adobe_cep__;
-      if (!cep || typeof cep.evalScript !== "function") return cb("ERRO: CEP indisponível");
+      if (!cep || typeof cep.evalScript !== "function") return cb("ERROR: CEP unavailable");
       var p = (panelFolder() + "/jsx/main.jsx").replace(/\\/g, "/").replace(/"/g, '\\"');
-      var script = '(function(){try{$.evalFile("' + p + '");return (typeof aecApplyAnime === "function") ? "OK|" + (typeof aecVersion === "function" ? aecVersion() : "?") : "ERRO: script nao carregou";}catch(e){return "ERRO: " + e.toString();}})()';
+      var script = '(function(){try{$.evalFile("' + p + '");return (typeof aecApplyAnime === "function") ? "OK|" + (typeof aecVersion === "function" ? aecVersion() : "?") : "ERROR: script did not load";}catch(e){return "ERROR: " + e.toString();}})()';
       cep.evalScript(script, function (res) { cb(String(res)); });
     }
 
     function runInstall(info) {
       if (state.busy || !info) return;
       if (!ensureNode()) {
-        say("Atualização indisponível: reinicie o After Effects para ativar o componente de atualização.", "err");
+        say("Update unavailable: restart After Effects to enable the update component.", "err");
         return;
       }
       state.busy = true;
@@ -441,15 +441,15 @@
       paint();
       hideNotice();
       setPanelBusy(true);
-      say("Baixando atualização " + info.version + "…", "");
+      say("Downloading update " + info.version + "…", "");
       install(info, {
         folder: panelFolder(),
         version: version,
         onProgress: function (f) {
-          say("Baixando atualização " + info.version + "… " + Math.round(Math.max(0, Math.min(1, f)) * 100) + "%", "");
+          say("Downloading update " + info.version + "… " + Math.round(Math.max(0, Math.min(1, f)) * 100) + "%", "");
         },
         onStatus: function (text) {
-          var t = String(text || "").replace("Baixando atualizacao...", "Baixando atualização…");
+          var t = String(text || "").replace("Downloading update...", "Downloading update…");
           say(t, "");
         },
         evalHost: evalHost
@@ -461,21 +461,21 @@
           state.found = info;
           paint();
           showNotice(info);
-          say("Não consegui atualizar: " + friendlyError(err), "err");
+          say("Could not update: " + friendlyError(err), "err");
           return;
         }
         state.found = null;
         paint();
         if (res.restart) {
-          say("Atualizado para a versão " + res.version + ". Feche e reabra o After Effects para concluir.", "ok");
+          say("Updated to version " + res.version + ". Close and reopen After Effects to finish.", "ok");
           return;
         }
         if (!res.jsxReloaded) {
-          say("Atualizado para a versão " + res.version + ", mas o script não recarregou. Feche e reabra o After Effects.", "ok");
+          say("Updated to version " + res.version + ", but the script did not reload. Close and reopen After Effects.", "ok");
           return;
         }
         try { root.sessionStorage.setItem("aec.updated", res.version); } catch (e) {}
-        say("Atualizado para a versão " + res.version + ". Recarregando o painel…", "ok");
+        say("Updated to version " + res.version + ". Reloading the panel…", "ok");
         if (typeof opts.reload === "function") opts.reload();
         else root.location.reload();
       });
@@ -484,20 +484,20 @@
     function runCheck(silent, thenInstall) {
       if (state.busy) return;
       if (!ensureNode()) {
-        if (!silent) say("Atualização indisponível: reinicie o After Effects para ativar o componente de atualização.", "err");
+        if (!silent) say("Update unavailable: restart After Effects to enable the update component.", "err");
         return;
       }
       state.busy = true;
       state.phase = "check";
       paint();
-      if (!silent) say("Procurando atualização…", "");
+      if (!silent) say("Checking for updates…", "");
       check(version, function (err, res) {
         state.busy = false;
         state.phase = "";
         state.checkedAt = Date.now();
         if (err || !res) {
           paint();
-          if (!silent) say("Não consegui procurar atualização. Confira a internet.", "err");
+          if (!silent) say("Could not check for updates. Check your internet connection.", "err");
           return;
         }
         if (res.hasUpdate) {
@@ -505,12 +505,12 @@
           paint();
           showNotice(res.info);
           if (thenInstall) { runInstall(res.info); return; }
-          if (!silent) say("Nova versão " + res.info.version + " disponível. Clique em Atualizar para instalar.", "ok");
+          if (!silent) say("New version " + res.info.version + " available. Click Update to install.", "ok");
         } else {
           state.found = null;
           paint();
           hideNotice();
-          if (!silent) say("Você já está na versão mais nova (" + version + ").", "ok");
+          if (!silent) say("You are already on the latest version (" + version + ").", "ok");
         }
       });
     }

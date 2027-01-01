@@ -1,27 +1,27 @@
 {
-  "version": "2.9.2",
+  "version": "2.9.3",
   "date": "2027-01-01",
-  "notes": "Botão \"Atualizar extensão\" no topo do painel: procura e instala versões novas sozinho, com aviso automático ao abrir o painel.",
+  "notes": "English interface: panel, messages, errors, presets/looks names, README and ExtendScript messages are now in English (error prefix ERROR:). All features are kept: presets, looks, My presets, Grad Exposure, intensity, undo, favorites, search, Vary/Surprise me and the Update extension button.",
   "files": {
     "index.html": {
-      "sha256": "76f441637b1fb740b711198672276e868143e15b13a394407d84bc2700cbdcef",
-      "size": 191941
+      "sha256": "60d850deee4a0fb96cbbf7192bc946985aefb1828db7295d7b78a0273eef8576",
+      "size": 191179
     },
     "update.js": {
-      "sha256": "adf5b9380cc1ee7ae65078c2c6602c6dcae0d6a1efe6e78ffda350c85ebfc641",
-      "size": 22687
+      "sha256": "92f41432e23547563801b94ca67eb6689ee04778bf9d822c82e18febdb9cd33b",
+      "size": 22444
     },
     "jsx/main.jsx": {
-      "sha256": "0b02e82421259876f6b06c92213da06b7f60aac63a6f83dc39292ddb6f2480fa",
-      "size": 88138
+      "sha256": "6393653bd750abb3751d0e9e2e1ddd2a3e69aa90b063e1eacb0af4ed8091f0c2",
+      "size": 87679
     },
     "CSXS/manifest.xml": {
-      "sha256": "233510f79f582844e8b66ad8ffdc937de258f0d15f2075a889d95f9f89c8dd42",
-      "size": 1684
+      "sha256": "cb2a7e35ed2be415b34fd9471303c236283a30654f8fa6abc5dc7837efffed01",
+      "size": 1678
     },
     "README.md": {
-      "sha256": "bcd287af319b56cfbac6bc723602a3ac327b12e5d4c7e22a7fe997e1ca24a5c8",
-      "size": 53131
+      "sha256": "f3bc0f9488220b005304287d670c252007974848329f0e702d92f7a367c8b9a4",
+      "size": 54311
     }
   }
 }

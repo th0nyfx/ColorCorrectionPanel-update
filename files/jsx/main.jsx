@@ -1,11 +1,11 @@
 /**
- * Color Auto Correction - ExtendScript (Versao 2.9.2)
+ * Color Auto Correction - ExtendScript (Version 2.9.3)
  *
- * Corrige o bug da v1.x: as propriedades do Lumetri Color sao PLANAS
- * (ADBE Lumetri-0007, -0008, ...) e nao grupos aninhados como
+ * Fixes the v1.x bug: Lumetri Color properties are FLAT
+ * (ADBE Lumetri-0007, -0008, ...) and not nested groups like
  * "ADBE Lumetri Color-0001" > "ADBE White Balance-0001".
  *
- * Mapa real conferido no After Effects 2026 (26.3):
+ * Actual map verified in After Effects 2026 (26.3):
  *   ADBE Lumetri-0007  Temperature   (-300..300)
  *   ADBE Lumetri-0008  Tint          (-300..300)
  *   ADBE Lumetri-0011  Exposure      (-7..7)
@@ -14,12 +14,12 @@
  *   ADBE Lumetri-0014  Shadows       (-150..150)
  *   ADBE Lumetri-0015  Whites        (-150..150)
  *   ADBE Lumetri-0016  Blacks        (-150..150)
- *   ADBE Lumetri-0020  Saturation    (0..300, neutro = 100)
+ *   ADBE Lumetri-0020  Saturation    (0..300, neutral = 100)
  *
- * MatchName do efeito: "ADBE Lumetri".
+ * Effect MatchName: "ADBE Lumetri".
  */
 
-var AEC_VERSION = "2.9.2";
+var AEC_VERSION = "2.9.3";
 var AEC_EFFECT_NAME = "Auto Anime Correction";
 var AEC_LUM_MATCH = "ADBE Lumetri";
 
@@ -40,12 +40,12 @@ var AEC_KEYS = [
     "highlights", "shadows", "whites", "blacks"
 ];
 
-// Propriedades extras do Lumetri (bloco Creative e Vignette) - tambem planas
+// Extra Lumetri properties (Creative and Vignette blocks) - also flat
 var AEC_CREATIVE_PROPS = {
     fade:        "ADBE Lumetri-0028",  // Faded Film (0..150)
     sharpen:     "ADBE Lumetri-0029",  // Sharpen (-100..100)
     vibrance:    "ADBE Lumetri-0030",  // Vibrance (-100..100)
-    saturation:  "ADBE Lumetri-0031",  // Saturation criativa (0..300, relativa)
+    saturation:  "ADBE Lumetri-0031",  // Creative Saturation (0..300, relative)
     tintBalance: "ADBE Lumetri-0033"   // Tint Balance (-150..150)
 };
 
@@ -60,9 +60,9 @@ var AEC_CREATIVE_NEUTRAL = { fade: 0, sharpen: 0, vibrance: 0, saturation: 0, ti
 var AEC_CREATIVE_RELATIVE = { saturation: true };
 var AEC_VIGNETTE_NEUTRAL = { amount: 0, midpoint: 50, roundness: 0, feather: 50 };
 
-// Efeitos adicionais (camadas de "lente"/"pelicula") criados pelo script.
-// Todos usam o prefixo "AAC " para serem encontrados/removidos com seguranca
-// sem mexer em efeitos que o usuario tenha adicionado por conta propria.
+// Additional effects ("lens"/"film" layers) created by the script.
+// They all use the "AAC " prefix so they can be found/removed safely
+// without touching effects the user added on their own.
 var AEC_EXTRA_PREFIX = "AAC ";
 var AEC_EXTRA_GLOW = "AAC Glow";
 var AEC_EXTRA_GRAIN = "AAC Grain";
@@ -78,16 +78,16 @@ var AEC_NOISE_PROPS = {
     amount: "ADBE Noise-0001"          // Amount of Noise (0..100)
 };
 
-// ---- Grad Exposure (exposicao em degrade, inspirado no Grad do Magic Bullet Looks) ----
-// Implementado como ate 4 camadas de ajuste empilhadas na composicao:
-//  "AAC Grad Exposure", "AAC Grad Exposure 2", ... (a 1a fica no topo).
-// Cada camada tem:
-//  - mascara retangular meio-plano com feather (transicao) perpendicular a direcao
-//  - Lumetri (renomeado "AAC Grad Exposure") com Exposure (-3..+3 stops) e
-//    Temperature (-100..+100, tingimento quente/frio)
-// O angulo segue a convencao matematica em tela: 0 = direita, 90 = topo,
-// 180 = esquerda, 270 = base (direcao em que a exposicao AUMENTA).
-// Spec (texto) de uma pilha de grads: "stops,angle,position,width,temp;..."
+// ---- Grad Exposure (gradient exposure, inspired by Magic Bullet Looks' Grad) ----
+// Implemented as up to 4 adjustment layers stacked in the composition:
+//  "AAC Grad Exposure", "AAC Grad Exposure 2", ... (the 1st is on top).
+// Each layer has:
+//  - half-plane rectangular mask with feather (transition) perpendicular to the direction
+//  - Lumetri (renamed "AAC Grad Exposure") with Exposure (-3..+3 stops) and
+//    Temperature (-100..+100, warm/cool tint)
+// Angle follows the on-screen math convention: 0 = right, 90 = top,
+// 180 = left, 270 = bottom (direction in which exposure INCREASES).
+// Spec (text) for a stack of grads: "stops,angle,position,width,temp;..."
 var AEC_GRAD_LAYER = "AAC Grad Exposure";
 var AEC_GRAD_EFFECT = "AAC Grad Exposure";
 var AEC_GRAD_PROP_EXPOSURE = "ADBE Lumetri-0011";
@@ -97,42 +97,42 @@ var AEC_GRAD_TEMP_MIN = -100, AEC_GRAD_TEMP_MAX = 100;
 var AEC_GRAD_MAX_LAYERS = 4;
 var AEC_GRAD_RE = /stops=(-?[0-9.]+) angle=(-?[0-9.]+) position=(-?[0-9.]+) width=(-?[0-9.]+)(?: temp=(-?[0-9.]+))?(?: shape=([01]))?/;
 
-// ---- Estado global do painel (v2.9) ----
-// Intensidade (0..1) aplicada aos presets/looks/Meus presets: mistura o preset
-// com o neutro (sliders, Creative, Vignette, Glow, Grain e grads).
+// ---- Global panel state (v2.9) ----
+// Intensity (0..1) applied to presets/looks/My presets: blends the preset
+// with neutral (sliders, Creative, Vignette, Glow, Grain and grads).
 $.global.aecIntensity = 1;
-// Chave (comp + camadas selecionadas) da ultima aplicacao: usada para a
-// intensidade "ao vivo" so reaplicar se a selecao continuar a mesma.
+// Key (comp + selected layers) of the last application: used so that
+// "live" intensity only reapplies if the selection is still the same.
 $.global.aecLastApplyKey = null;
-// Pilha de desfazer (snapshots do estado das camadas/grads antes de cada aplicacao)
+// Undo stack (snapshots of layer/grad state before each application)
 $.global.aecUndoStack = [];
 var AEC_UNDO_MAX = 12;
 
-// saturation e relativa (0 = neutro, vira 100 + valor no Lumetri)
-// Os mesmos valores/labels/ids estao em index.html (PRESETS/LIBRARY_LIST);
-// se alterar aqui, altere la tambem.
+// saturation is relative (0 = neutral, becomes 100 + value in Lumetri)
+// The same values/labels/ids are in index.html (PRESETS/LIBRARY_LIST);
+// if you change them here, change them there too.
 var AEC_PRESETS = {
-    // ---- basicos ----
+    // ---- basic ----
     soft: {
-        label: "Suave",
+        label: "Soft",
         params: { temperature: 6,  tint: -3, exposure: 0,    contrast: 3, saturation: 8,  highlights: 4,  shadows: -5,  whites: 3, blacks: -3 }
     },
     medium: {
-        label: "Medio",
+        label: "Medium",
         params: { temperature: 10, tint: -5, exposure: 0,    contrast: 5, saturation: 15, highlights: 8,  shadows: -10, whites: 5, blacks: -5 }
     },
     strong: {
-        label: "Forte",
+        label: "Strong",
         params: { temperature: 16, tint: -8, exposure: 0.25, contrast: 8, saturation: 25, highlights: 12, shadows: -15, whites: 8, blacks: -8 }
     },
 
-    // ---- biblioteca: quentes ----
+    // ---- library: warm ----
     golden: {
-        label: "Hora Dourada",
+        label: "Golden Hour",
         params: { temperature: 55, tint: 4,   exposure: 0.35, contrast: 12, saturation: 22,  highlights: 6,   shadows: 10,  whites: 8,   blacks: -4 }
     },
     sunset: {
-        label: "Por do Sol",
+        label: "Sunset",
         params: { temperature: 85, tint: 10,  exposure: 0.15, contrast: 25, saturation: 38,  highlights: 12,  shadows: 18,  whites: 10,  blacks: -10 }
     },
     retro: {
@@ -140,37 +140,37 @@ var AEC_PRESETS = {
         params: { temperature: 48, tint: 8,   exposure: 0,    contrast: 10, saturation: -32, highlights: 6,   shadows: 14,  whites: 6,   blacks: 12 }
     },
 
-    // ---- biblioteca: frios ----
+    // ---- library: cool ----
     night: {
-        label: "Noite de Lua",
+        label: "Moonlit Night",
         params: { temperature: -65, tint: 6,  exposure: -0.55, contrast: 8,  saturation: -18, highlights: -10, shadows: -20, whites: -6,  blacks: -12 }
     },
     winter: {
-        label: "Inverno",
+        label: "Winter",
         params: { temperature: -40, tint: -6, exposure: 0.05,  contrast: 6,  saturation: -8,  highlights: 4,   shadows: 6,   whites: 4,   blacks: -4 }
     },
     moody: {
-        label: "Melancolico",
+        label: "Moody",
         params: { temperature: -30, tint: 4,  exposure: -0.35, contrast: 16, saturation: -30, highlights: -15, shadows: -25, whites: -10, blacks: -8 }
     },
 
-    // ---- biblioteca: cinema ----
+    // ---- library: cinema ----
     tealorange: {
         label: "Teal & Orange",
         params: { temperature: 22, tint: -2,  exposure: 0.05, contrast: 26, saturation: 14,  highlights: 10,  shadows: 4,   whites: 8,   blacks: -8 }
     },
     cinema: {
-        label: "Cinematico",
+        label: "Cinematic",
         params: { temperature: -18, tint: 2,  exposure: -0.1, contrast: 32, saturation: -22, highlights: -8,  shadows: -10, whites: 6,   blacks: -14 }
     },
     macabre: {
-        label: "Macabro",
+        label: "Macabre",
         params: { temperature: -25, tint: -28, exposure: -0.3, contrast: 24, saturation: -20, highlights: -8, shadows: -18, whites: -6,  blacks: -12 }
     },
 
-    // ---- biblioteca: estilizados ----
+    // ---- library: stylized ----
     classic: {
-        label: "Anime Classico",
+        label: "Classic Anime",
         params: { temperature: 18, tint: 6,   exposure: 0.2,  contrast: 30, saturation: 35,  highlights: 10,  shadows: 8,   whites: 10,  blacks: -12 }
     },
     pastel: {
@@ -178,11 +178,11 @@ var AEC_PRESETS = {
         params: { temperature: 12, tint: 8,   exposure: 0.45, contrast: -18, saturation: -6, highlights: -12, shadows: 30,  whites: -6,  blacks: 22 }
     },
     dreamy: {
-        label: "Sonho",
+        label: "Dreamy",
         params: { temperature: 10, tint: 12,  exposure: 0.55, contrast: -10, saturation: 12, highlights: 22,  shadows: 25,  whites: 12,  blacks: 14 }
     },
     vivid: {
-        label: "Pop Vivido",
+        label: "Vivid Pop",
         params: { temperature: 8,  tint: 0,   exposure: 0.1,  contrast: 20, saturation: 55,  highlights: 6,   shadows: -8,  whites: 8,   blacks: -8 }
     },
     neon: {
@@ -190,12 +190,12 @@ var AEC_PRESETS = {
         params: { temperature: -20, tint: 22, exposure: 0.1,  contrast: 28, saturation: 48,  highlights: 12,  shadows: 8,   whites: 10,  blacks: -10 }
     },
 
-    // ================= LOOKS (inspirados em Magic Bullet Looks) =================
-    // Cada look = Lumetri (basico + Creative + Vignette) + efeitos extras
-    // opcionais: AAC Glow (Glow) e AAC Grain (Noise). glow: { threshold, radius,
-    // intensity }; noise: valor 0..100.
-    // Alguns looks trazem tambem "grad": pilha de grads (spec
-    // "stops,angle,position,width,temp;...") aplicada no lugar dos grads atuais.
+    // ================= LOOKS (inspired by Magic Bullet Looks) =================
+    // Each look = Lumetri (basic + Creative + Vignette) + optional extra effects:
+    // AAC Glow (Glow) and AAC Grain (Noise). glow: { threshold, radius,
+    // intensity }; noise: value 0..100.
+    // Some looks also include "grad": a grad stack (spec
+    // "stops,angle,position,width,temp;...") applied in place of current grads.
 
     // ---- Cinema ----
     blockbuster: {
@@ -238,7 +238,7 @@ var AEC_PRESETS = {
         grad: "0.9,90,38,50,25"
     },
 
-    // ---- Filme ----
+    // ---- Film ----
     kodak: {
         label: "Kodak 400",
         params: { temperature: 26, tint: 4, exposure: 0.12, contrast: 10, saturation: 14, highlights: -6, shadows: 14, whites: -4, blacks: 8 },
@@ -277,7 +277,7 @@ var AEC_PRESETS = {
         grad: "-1.1,90,58,38,0"
     },
 
-    // ---- Lente ----
+    // ---- Lens ----
     promist: {
         label: "Pro-Mist",
         params: { temperature: 8, tint: 2, exposure: 0.18, contrast: -6, saturation: 2, highlights: 14, shadows: 18, whites: 6, blacks: 10 },
@@ -302,7 +302,7 @@ var AEC_PRESETS = {
         grad: "1.2,0,22,55,35"
     },
 
-    // ---- Criativo ----
+    // ---- Creative ----
     vhs: {
         label: "VHS 90s",
         params: { temperature: 10, tint: -4, exposure: 0.1, contrast: -10, saturation: 12, highlights: -8, shadows: 16, whites: -6, blacks: 18 },
@@ -312,7 +312,7 @@ var AEC_PRESETS = {
         noise: 12
     },
     sepia: {
-        label: "Sepia Antiga",
+        label: "Aged Sepia",
         params: { temperature: 48, tint: 6, exposure: 0.05, contrast: 8, saturation: -80, highlights: -6, shadows: 18, whites: -6, blacks: 16 },
         creative: { fade: 34 },
         vignette: { amount: -2.4, midpoint: 44, feather: 75, roundness: 0 },
@@ -345,7 +345,7 @@ var AEC_PRESETS = {
         grad: "0.9,270,28,50,35"
     },
     neonnight: {
-        label: "Noite Neon",
+        label: "Neon Night",
         params: { temperature: -28, tint: 18, exposure: -0.05, contrast: 22, saturation: 34, highlights: 10, shadows: 12, whites: 6, blacks: -8 },
         creative: { fade: 8, vibrance: 30, tintBalance: 9 },
         vignette: { amount: -1.6, midpoint: 44, feather: 58, roundness: 0 },
@@ -378,7 +378,7 @@ var AEC_PRESETS = {
 
 function aecDescribeLayer(layer) {
     var bits = [];
-    try { bits.push("nome=" + layer.name); } catch (e) {}
+    try { bits.push("name=" + layer.name); } catch (e) {}
     try { bits.push("matchName=" + layer.matchName); } catch (e) {}
     try { bits.push("hasVideo=" + layer.hasVideo); } catch (e) {}
     return bits.join(", ");
@@ -388,18 +388,18 @@ function aecGetSelection() {
     var comp = null;
     try { comp = app.project.activeItem; } catch (e) {}
     if (!(comp instanceof CompItem)) {
-        return { err: "ative uma composicao na timeline." };
+        return { err: "activate a composition in the timeline." };
     }
     var layers = comp.selectedLayers;
     if (!layers || layers.length === 0) {
-        return { err: "selecione ao menos uma camada." };
+        return { err: "select at least one layer." };
     }
     return { layers: layers };
 }
 
-// Chave da selecao atual (comp + indices das camadas selecionadas). Usada
-// pela atualizacao "ao vivo" da intensidade para nao aplicar em outra camada
-// se o usuario trocar a selecao depois de aplicar.
+// Key of the current selection (comp + selected layer indices). Used
+// by "live" intensity updates so it does not apply to another layer
+// if the user changes the selection after applying.
 function aecSelectionKey(comp, layers) {
     var ids = [];
     try {
@@ -411,7 +411,7 @@ function aecSelectionKey(comp, layers) {
     return String(comp ? comp.id : "?") + "|" + ids.join(",");
 }
 
-// Procura apenas o efeito ja existente (nao adiciona nada)
+// Looks only for an existing effect (adds nothing)
 function aecFindExisting(layer) {
     var effects;
     try { effects = layer.property("Effects"); } catch (e) { effects = null; }
@@ -423,27 +423,27 @@ function aecFindExisting(layer) {
     return null;
 }
 
-// Retorna { lum: <efeito> } ou { err: "..." }
+// Returns { lum: <effect> } or { err: "..." }
 function aecFindLum(layer) {
     var effects;
     try { effects = layer.property("Effects"); } catch (e) { effects = null; }
-    if (!effects) return { err: "camada nao aceita efeitos (camera/luz?)" };
+    if (!effects) return { err: "layer does not accept effects (camera/light?)" };
 
-    // Reaproveita o efeito ja aplicado, se existir
+    // Reuses the already applied effect, if any
     var existing = aecFindExisting(layer);
     if (existing) return { lum: existing };
 
     try {
         var e = effects.addProperty(AEC_LUM_MATCH);
-        if (!e) return { err: "nao foi possivel adicionar o Lumetri Color" };
+        if (!e) return { err: "could not add Lumetri Color" };
         try { e.name = AEC_EFFECT_NAME; } catch (eR) {}
         return { lum: e };
     } catch (err) {
-        return { err: "falha ao adicionar Lumetri: " + err.toString() };
+        return { err: "failed to add Lumetri: " + err.toString() };
     }
 }
 
-// Aplica os parametros presentes em params; retorna array de erros (vazio = ok)
+// Applies parameters present in params; returns array of errors (empty = ok)
 function aecSetParams(lum, params) {
     var errs = [];
     for (var i = 0; i < AEC_KEYS.length; i++) {
@@ -451,12 +451,12 @@ function aecSetParams(lum, params) {
         if (params[key] === undefined || params[key] === null) continue;
 
         var raw = Number(params[key]);
-        if (isNaN(raw)) { errs.push(key + ": valor invalido"); continue; }
+        if (isNaN(raw)) { errs.push(key + ": invalid value"); continue; }
 
         var val = (key === "saturation") ? 100 + raw : raw;
         try {
             var prop = lum.property(AEC_PROPS[key]);
-            if (!prop) { errs.push(key + ": propriedade nao encontrada"); continue; }
+            if (!prop) { errs.push(key + ": property not found"); continue; }
             try {
                 if (prop.hasMin && val < prop.minValue) val = prop.minValue;
                 if (prop.hasMax && val > prop.maxValue) val = prop.maxValue;
@@ -484,21 +484,21 @@ function aecReadParams(lum) {
     return out.join(", ");
 }
 
-// Seta parametros usando um mapa { chave: matchName }. relative = { chave: true }
-// para propriedades cujo neutro e 100 (saturation criativa).
+// Sets parameters using a map { key: matchName }. relative = { key: true }
+// for properties whose neutral is 100 (creative saturation).
 function aecSetMapped(target, propMap, params, relative) {
     var errs = [];
     if (!params) return errs;
     for (var key in params) {
         if (!params.hasOwnProperty(key)) continue;
         var id = propMap[key];
-        if (!id) { errs.push(key + ": parametro desconhecido"); continue; }
+        if (!id) { errs.push(key + ": unknown parameter"); continue; }
         var raw = Number(params[key]);
-        if (isNaN(raw)) { errs.push(key + ": valor invalido"); continue; }
+        if (isNaN(raw)) { errs.push(key + ": invalid value"); continue; }
         var val = (relative && relative[key]) ? 100 + raw : raw;
         try {
             var prop = target.property(id);
-            if (!prop) { errs.push(key + ": propriedade nao encontrada"); continue; }
+            if (!prop) { errs.push(key + ": property not found"); continue; }
             try {
                 if (prop.hasMin && val < prop.minValue) val = prop.minValue;
                 if (prop.hasMax && val > prop.maxValue) val = prop.maxValue;
@@ -534,13 +534,13 @@ function aecMerged(neutral, overrides) {
     return out;
 }
 
-// ---- efeitos extras criados pelo script (prefixo "AAC ") ----
+// ---- extra effects created by the script ("AAC " prefix) ----
 
 function aecIsExtraName(name) {
     return !!(name && name.indexOf(AEC_EXTRA_PREFIX) === 0);
 }
 
-// Todos os efeitos "nossos" na camada: Lumetri renomeado + extras AAC
+// All "our" effects on the layer: renamed Lumetri + AAC extras
 function aecCollectOwn(layer) {
     var out = [];
     var effects = null;
@@ -573,7 +573,7 @@ function aecAddExtra(layer, name, matchName, params, propMap) {
     try {
         var effects = layer.property("Effects");
         var e = effects.addProperty(matchName);
-        if (!e) return name + ": nao foi possivel adicionar";
+        if (!e) return name + ": could not add";
         try { e.name = name; } catch (eN) {}
         var errs = aecSetMapped(e, propMap, params, null);
         if (errs.length) return name + ": " + errs.join(", ");
@@ -586,7 +586,7 @@ function aecAddExtra(layer, name, matchName, params, propMap) {
 function aecReadExtras(layer) {
     var effects = null;
     try { effects = layer.property("Effects"); } catch (e) {}
-    if (!effects) return "nenhum";
+    if (!effects) return "none";
     var parts = [];
     for (var i = 1; i <= effects.numProperties; i++) {
         var p = null;
@@ -600,14 +600,14 @@ function aecReadExtras(layer) {
             parts.push(p.name);
         }
     }
-    return parts.length ? parts.join(" ; ") : "nenhum";
+    return parts.length ? parts.join(" ; ") : "none";
 }
 
-// ---- Grad Exposure (exposicao em degrade) ----
+// ---- Grad Exposure (gradient exposure) ----
 
 function aecClamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
-// Nome das camadas de grad: "AAC Grad Exposure", "AAC Grad Exposure 2", ...
+// Grad layer names: "AAC Grad Exposure", "AAC Grad Exposure 2", ...
 function aecIsGradName(name) {
     return typeof name === "string" && (name === AEC_GRAD_LAYER || name.indexOf(AEC_GRAD_LAYER + " ") === 0);
 }
@@ -616,8 +616,8 @@ function aecGradLayerName(i) {
     return i <= 0 ? AEC_GRAD_LAYER : (AEC_GRAD_LAYER + " " + (i + 1));
 }
 
-// Todas as camadas de ajuste do grad na composicao, na ordem da timeline
-// (topo -> base). A lista define a ordem da pilha: grads[0] fica no topo.
+// All grad adjustment layers in the composition, in timeline order
+// (top -> bottom). The list defines stack order: grads[0] is on top.
 function aecFindGrads(comp) {
     var out = [];
     if (!comp) return out;
@@ -629,13 +629,13 @@ function aecFindGrads(comp) {
     return out;
 }
 
-// Camada de ajuste do primeiro grad na composicao (ou null)
+// Adjustment layer of the first grad in the composition (or null)
 function aecFindGrad(comp) {
     var all = aecFindGrads(comp);
     return all.length ? all[0] : null;
 }
 
-// Remove todas as camadas de grad da composicao; retorna quantas sairam
+// Removes all grad layers from the composition; returns how many were removed
 function aecRemoveGradLayers(comp) {
     if (!comp) return 0;
     var removed = 0;
@@ -649,7 +649,7 @@ function aecRemoveGradLayers(comp) {
     return removed;
 }
 
-// Numero(valor) tolerante: strings vazias ou so espacos viram NaN
+// Tolerant Number(value): empty or whitespace-only strings become NaN
 function aecNum(v) {
     if (v === null || v === undefined) return NaN;
     var s = String(v);
@@ -662,8 +662,8 @@ function aecNum(v) {
     return Number(v);
 }
 
-// Normaliza um grad { stops, angle, pos, width, temp, shape } (clamp + modulo)
-// shape: 0 = linear (padrao), 1 = radial/eliptico (luz/sombra circular)
+// Normalizes a grad { stops, angle, pos, width, temp, shape } (clamp + modulo)
+// shape: 0 = linear (default), 1 = radial/elliptical (circular light/shadow)
 function aecNormalizeGrad(g) {
     return {
         stops: aecClamp(g.stops, AEC_GRAD_MIN, AEC_GRAD_MAX),
@@ -675,9 +675,9 @@ function aecNormalizeGrad(g) {
     };
 }
 
-// Spec de UMA pilha: "stops,angle,position,width,temp,shape;stops,..."
-// (temp e shape sao opcionais: shape 0/1, 0 = linear, 1 = radial; ate
-// AEC_GRAD_MAX_LAYERS grads). Retorna array normalizado ou null se invalido.
+// Spec for ONE stack: "stops,angle,position,width,temp,shape;stops,..."
+// (temp and shape are optional: shape 0/1, 0 = linear, 1 = radial; up to
+// AEC_GRAD_MAX_LAYERS grads). Returns normalized array or null if invalid.
 function aecParseGradSpec(spec) {
     if (spec === null || spec === undefined) return null;
     var txt = String(spec);
@@ -720,14 +720,14 @@ function aecGradSpecFromList(list) {
     return out.join(";");
 }
 
-// Geometria da mascara.
-//  - linear (shapeKind 0): retangulo meio-plano com borda na linha s = s0
-//    (perpendicular a direcao) estendendo para +d. A exposicao cresce em +d.
-//  - radial/eliptico (shapeKind 1): elipse centrada em C = centro + direcao * s0
-//    (o "spot" de luz/sombra), com semi-eixo maior tw/2 na direcao e menor
-//    0.72 * tw/2 na perpendicular; o feather tw faz a exposicao cair de 1 no
-//    centro ate 0 a distancia tw (na direcao) / 0.72*tw (na perpendicular).
-// Retorna { L, s0, tw, shape, radial }.
+// Mask geometry.
+//  - linear (shapeKind 0): half-plane rectangle with edge at line s = s0
+//    (perpendicular to the direction) extending toward +d. Exposure grows toward +d.
+//  - radial/elliptical (shapeKind 1): ellipse centered at C = center + direction * s0
+//    (the light/shadow "spot"), with semi-major axis tw/2 along the direction and minor
+//    0.72 * tw/2 perpendicular; feather tw makes exposure fall from 1 at the
+//    center to 0 at distance tw (along direction) / 0.72*tw (perpendicular).
+// Returns { L, s0, tw, shape, radial }.
 function aecGradShape(comp, angle, position, width, shapeKind) {
     var w = comp.width, h = comp.height;
     var L = Math.sqrt(w * w + h * h);
@@ -781,7 +781,7 @@ function aecGradShape(comp, angle, position, width, shapeKind) {
     return { L: L, s0: s0, tw: tw, shape: shape, radial: false };
 }
 
-// Efeito Lumetri do grad na camada de ajuste (ou null)
+// Grad's Lumetri effect on the adjustment layer (or null)
 function aecFindGradEffect(layer) {
     var fx = null;
     try { fx = layer.property("Effects"); } catch (e) { return null; }
@@ -793,8 +793,8 @@ function aecFindGradEffect(layer) {
     return null;
 }
 
-// Le os parametros de um grad a partir do comentario da camada (ou, se
-// faltar, direto do efeito/mascara). Retorna { stops, angle, pos, width, temp }.
+// Reads a grad's parameters from the layer comment (or, if
+// missing, directly from the effect/mask). Returns { stops, angle, pos, width, temp }.
 function aecGradFromLayer(layer, comp) {
     var comment = "";
     try { comment = layer.comment || ""; } catch (eCm) {}
@@ -813,8 +813,8 @@ function aecGradFromLayer(layer, comp) {
         }
     }
 
-    // fallback: le os valores direto do efeito e da mascara (arredonda o
-    // ruido de float32 das propriedades do Lumetri)
+    // fallback: reads values directly from the effect and mask (rounds
+    // float32 noise in Lumetri properties)
     var sVal = 0, tVal = 0, wVal = 35;
     try {
         var fx = aecFindGradEffect(layer);
@@ -838,10 +838,10 @@ function aecGradFromLayer(layer, comp) {
     return aecNormalizeGrad({ stops: sVal, angle: 90, pos: 50, width: wVal, temp: tVal, shape: 0 });
 }
 
-// Onde a pilha de grads deve ficar: logo acima da camada selecionada mais
-// alta que NAO seja de grad. Se so houver camadas de grad selecionadas,
-// mantem a pilha no lugar (ancora = camada abaixo do grad mais baixo; ou
-// topo da composicao se o grad mais baixo for a ultima camada).
+// Where the grad stack should go: right above the highest selected layer
+// that is NOT a grad. If only grad layers are selected,
+// keeps the stack in place (anchor = layer below the lowest grad; or
+// top of the composition if the lowest grad is the last layer).
 function aecGradAnchor(comp, sel) {
     var i;
     var topIndex = 0;
@@ -859,26 +859,26 @@ function aecGradAnchor(comp, sel) {
     return { anchor: null, atTop: true };
 }
 
-// Posiciona as camadas da pilha na ordem da lista (grads[0] no topo)
+// Positions stack layers in list order (grads[0] on top)
 function aecPlaceGradLayers(layers, anchor, atTop, errs) {
     if (!layers.length) return;
     if (anchor) {
         for (var i = 0; i < layers.length; i++) {
             if (layers[i] === anchor) continue;
-            try { layers[i].moveBefore(anchor); } catch (eMv) { errs.push("posicionar: " + eMv.toString()); }
+            try { layers[i].moveBefore(anchor); } catch (eMv) { errs.push("position: " + eMv.toString()); }
         }
     } else if (atTop) {
         for (var j = layers.length - 1; j >= 0; j--) {
-            try { layers[j].moveToBeginning(); } catch (eMv2) { errs.push("posicionar: " + eMv2.toString()); }
+            try { layers[j].moveToBeginning(); } catch (eMv2) { errs.push("position: " + eMv2.toString()); }
         }
     }
 }
 
-// Cria/atualiza a mascara, o Lumetri e o comentario de UMA camada de grad
+// Creates/updates the mask, Lumetri and comment of ONE grad layer
 function aecWriteGradLayer(adj, comp, g, errs) {
     var geo = aecGradShape(comp, g.angle, g.pos, g.width, g.shape);
 
-    // mascara unica (remove mascaras extras que o usuario possa ter criado)
+    // single mask (removes extra masks the user may have created)
     var masks = adj.property("ADBE Mask Parade");
     for (var m = masks.numProperties; m >= 2; m--) {
         try { masks.property(m).remove(); } catch (eMr) {}
@@ -888,15 +888,15 @@ function aecWriteGradLayer(adj, comp, g, errs) {
     try {
         mask.property("ADBE Mask Shape").setValue(geo.shape);
     } catch (eShape) {
-        errs.push("mascara (forma): " + eShape.toString());
+        errs.push("mask (shape): " + eShape.toString());
     }
     try {
         mask.property("ADBE Mask Feather").setValue([geo.tw, geo.tw]);
     } catch (eFeather) {
-        errs.push("mascara (feather): " + eFeather.toString());
+        errs.push("mask (feather): " + eFeather.toString());
     }
 
-    // efeito Lumetri apenas com Exposure + Temperature
+    // Lumetri effect with Exposure + Temperature only
     var fx = aecFindGradEffect(adj);
     if (!fx) {
         var fxGroup = adj.property("Effects");
@@ -912,7 +912,7 @@ function aecWriteGradLayer(adj, comp, g, errs) {
         var tp = fx.property(AEC_GRAD_PROP_TEMP);
         if (tp) tp.setValue(g.temp);
     } catch (eTemp) {
-        errs.push("temperatura: " + eTemp.toString());
+        errs.push("temperature: " + eTemp.toString());
     }
 
     try {
@@ -920,15 +920,15 @@ function aecWriteGradLayer(adj, comp, g, errs) {
     } catch (eCm) {}
 }
 
-// Aplica a pilha de grads (array normalizado) na composicao: reaproveita as
-// camadas existentes, cria as que faltam, remove as sobras e reposiciona.
+// Applies the grad stack (normalized array) to the composition: reuses
+// existing layers, creates missing ones, removes leftovers and repositions.
 function aecApplyGradList(comp, grads, anchor, atTop, sel, errs) {
     var n = grads.length;
     var existing = aecFindGrads(comp);
 
-    // remove sobras de uma pilha maior
+    // remove leftovers from a larger stack
     for (var r = existing.length - 1; r >= n; r--) {
-        try { existing[r].remove(); } catch (eR) { errs.push("remover sobra: " + eR.toString()); }
+        try { existing[r].remove(); } catch (eR) { errs.push("remove leftover: " + eR.toString()); }
     }
 
     var layers = [];
@@ -939,7 +939,7 @@ function aecApplyGradList(comp, grads, anchor, atTop, sel, errs) {
                 adj = comp.layers.addSolid([1, 1, 1], aecGradLayerName(i), comp.width, comp.height, comp.pixelAspect, comp.duration);
                 adj.adjustmentLayer = true;
             } catch (eAdd) {
-                errs.push("criar camada: " + eAdd.toString());
+                errs.push("create layer: " + eAdd.toString());
                 continue;
             }
         }
@@ -953,7 +953,7 @@ function aecApplyGradList(comp, grads, anchor, atTop, sel, errs) {
         aecWriteGradLayer(layers[k], comp, grads[k], errs);
     }
 
-    // as camadas de ajuste nao devem roubar a selecao do usuario
+    // adjustment layers must not steal the user's selection
     for (var z = 0; z < layers.length; z++) {
         try { layers[z].selected = false; } catch (eSel1) {}
     }
@@ -967,29 +967,29 @@ function aecApplyGradList(comp, grads, anchor, atTop, sel, errs) {
 function aecGradOkMessage(grads) {
     if (grads.length === 1) {
         var g = grads[0];
-        var msg = "OK: grad exposure " + (g.stops > 0 ? "+" : "") + g.stops + " stop(s), angulo " + g.angle + " graus, posicao " + g.pos + "%, transicao " + g.width + (g.shape ? "% (radial)" : "%");
-        if (g.temp !== 0) msg += ", cor " + (g.temp > 0 ? "+" : "") + g.temp;
+        var msg = "OK: grad exposure " + (g.stops > 0 ? "+" : "") + g.stops + " stop(s), angle " + g.angle + " degrees, position " + g.pos + "%, transition " + g.width + (g.shape ? "% (radial)" : "%");
+        if (g.temp !== 0) msg += ", tint " + (g.temp > 0 ? "+" : "") + g.temp;
         return msg + ".";
     }
     var parts = [];
     for (var i = 0; i < grads.length; i++) {
         var gi = grads[i];
-        parts.push("Grad " + (i + 1) + ": " + (gi.stops > 0 ? "+" : "") + gi.stops + " stop(s) / " + gi.angle + " graus" + (gi.shape ? " radial" : "") + (gi.temp !== 0 ? " / cor " + (gi.temp > 0 ? "+" : "") + gi.temp : ""));
+        parts.push("Grad " + (i + 1) + ": " + (gi.stops > 0 ? "+" : "") + gi.stops + " stop(s) / " + gi.angle + " degrees" + (gi.shape ? " radial" : "") + (gi.temp !== 0 ? " / tint " + (gi.temp > 0 ? "+" : "") + gi.temp : ""));
     }
-    return "OK: grad exposure: " + grads.length + " grads aplicados (" + parts.join("; ") + ").";
+    return "OK: grad exposure: " + grads.length + " grads applied (" + parts.join("; ") + ").";
 }
 
-// Aplica (ou atualiza) UMA pilha de grads na composicao ativa.
-// spec: "stops,angle,position,width,temp;..." (ate 4 grads).
-// Retorna "OK: ..." ou "ERRO: ...".
+// Applies (or updates) ONE grad stack in the active composition.
+// spec: "stops,angle,position,width,temp;..." (up to 4 grads).
+// Returns "OK: ..." or "ERROR: ...".
 $.global.aecApplyGradStack = function(spec) {
     var comp = null;
     try { comp = app.project ? app.project.activeItem : null; } catch (eC) {}
-    if (!(comp instanceof CompItem)) return "ERRO: ative uma composicao na timeline.";
+    if (!(comp instanceof CompItem)) return "ERROR: activate a composition in the timeline.";
     var sel = comp.selectedLayers;
-    if (!sel || sel.length === 0) return "ERRO: selecione ao menos uma camada.";
+    if (!sel || sel.length === 0) return "ERROR: select at least one layer.";
     var grads = aecParseGradSpec(spec);
-    if (!grads) return "ERRO: parametros invalidos.";
+    if (!grads) return "ERROR: invalid parameters.";
     aecPushUndo("grad exposure");
 
     var posInfo = aecGradAnchor(comp, sel);
@@ -1002,27 +1002,27 @@ $.global.aecApplyGradStack = function(spec) {
     }
     app.endUndoGroup();
 
-    if (errs.length) return "ERRO: grad exposure: " + errs.join(" ;; ");
+    if (errs.length) return "ERROR: grad exposure: " + errs.join(" ;; ");
     return aecGradOkMessage(grads);
 };
 
-// Aplica (ou atualiza) UM grad exposure na composicao ativa (API classica).
-// stops: -3..+3 (stops de exposicao), angle: 0..359 graus,
-// position: 0..100 (centro da transicao/spot ao longo da direcao),
-// width: 5..100 (largura da transicao/spot, % da diagonal da comp),
-// temp (opcional): -100..+100 (temperatura: positivo = quente),
-// shape (opcional): 0 = linear (padrao), 1 = radial/eliptico.
+// Applies (or updates) ONE grad exposure in the active composition (classic API).
+// stops: -3..+3 (exposure stops), angle: 0..359 degrees,
+// position: 0..100 (center of transition/spot along the direction),
+// width: 5..100 (transition/spot width, % of comp diagonal),
+// temp (optional): -100..+100 (temperature: positive = warm),
+// shape (optional): 0 = linear (default), 1 = radial/elliptical.
 $.global.aecApplyGradExposure = function(stops, angle, position, width, temp, shape) {
     var comp = null;
     try { comp = app.project ? app.project.activeItem : null; } catch (eC) {}
-    if (!(comp instanceof CompItem)) return "ERRO: ative uma composicao na timeline.";
+    if (!(comp instanceof CompItem)) return "ERROR: activate a composition in the timeline.";
     var sel = comp.selectedLayers;
-    if (!sel || sel.length === 0) return "ERRO: selecione ao menos uma camada.";
+    if (!sel || sel.length === 0) return "ERROR: select at least one layer.";
 
     var s = aecNum(stops), a = aecNum(angle), p = aecNum(position), w = aecNum(width);
     var t = (temp === undefined || temp === null) ? 0 : aecNum(temp);
     var sh = (shape === undefined || shape === null) ? 0 : aecNum(shape);
-    if (isNaN(s) || isNaN(a) || isNaN(p) || isNaN(w) || isNaN(t) || isNaN(sh)) return "ERRO: parametros invalidos.";
+    if (isNaN(s) || isNaN(a) || isNaN(p) || isNaN(w) || isNaN(t) || isNaN(sh)) return "ERROR: invalid parameters.";
     var grads = [aecNormalizeGrad({ stops: s, angle: a, pos: p, width: w, temp: t, shape: sh })];
     aecPushUndo("grad exposure");
 
@@ -1036,25 +1036,25 @@ $.global.aecApplyGradExposure = function(stops, angle, position, width, temp, sh
     }
     app.endUndoGroup();
 
-    if (errs.length) return "ERRO: grad exposure: " + errs.join(" ;; ");
+    if (errs.length) return "ERROR: grad exposure: " + errs.join(" ;; ");
     return aecGradOkMessage(grads);
 };
 
-// Remove todas as camadas de ajuste do grad exposure da composicao ativa
+// Removes all grad exposure adjustment layers from the active composition
 $.global.aecRemoveGrad = function() {
     var comp = null;
     try { comp = app.project ? app.project.activeItem : null; } catch (eC) {}
-    if (!(comp instanceof CompItem)) return "ERRO: ative uma composicao na timeline.";
-    aecPushUndo("remover grads");
-    app.beginUndoGroup("Color Auto Correction - Remover Grad Exposure");
+    if (!(comp instanceof CompItem)) return "ERROR: activate a composition in the timeline.";
+    aecPushUndo("remove grads");
+    app.beginUndoGroup("Color Auto Correction - Remove Grad Exposure");
     var n = aecRemoveGradLayers(comp);
     app.endUndoGroup();
-    if (n === 0) return "Nada para remover: nenhuma camada '" + AEC_GRAD_LAYER + "' na composicao ativa.";
-    return "OK: grad exposure removido da composicao ativa.";
+    if (n === 0) return "Nothing to remove: no '" + AEC_GRAD_LAYER + "' layer in the active composition.";
+    return "OK: grad exposure removed from the active composition.";
 };
 
-// Le a pilha de grads da composicao ativa, na ordem da timeline.
-// Retorno: "stops,angle,position,width,temp;..." ou "none".
+// Reads the grad stack from the active composition, in timeline order.
+// Returns: "stops,angle,position,width,temp;..." or "none".
 $.global.aecGetGrad = function() {
     var comp = null;
     try { comp = app.project ? app.project.activeItem : null; } catch (eC) {}
@@ -1066,22 +1066,22 @@ $.global.aecGetGrad = function() {
     return out.join(";");
 };
 
-// ===================== v2.9: intensidade, desfazer e ler camada =====================
+// ===================== v2.9: intensity, undo and read layer =====================
 
 function aecRound(v, dec) {
     var f = Math.pow(10, dec || 0);
     return Math.round(Number(v) * f) / f;
 }
 
-// Valor interno normalizado (0..1). Nao usar o nome aecGetIntensity aqui
-// para nao colidir com a funcao global que devolve a porcentagem (0..100).
+// Normalized internal value (0..1). Do not use the name aecGetIntensity here
+// to avoid colliding with the global function that returns the percentage (0..100).
 function aecIntensityValue() {
     var k = Number($.global.aecIntensity);
     if (isNaN(k)) k = 1;
     return aecClamp(k, 0, 1);
 }
 
-// Define a intensidade (0..100%) aplicada aos presets/looks/Meus presets.
+// Sets the intensity (0..100%) applied to presets/looks/My presets.
 $.global.aecSetIntensity = function(pct) {
     var v = aecNum(pct);
     if (isNaN(v)) v = 100;
@@ -1093,8 +1093,8 @@ $.global.aecGetIntensity = function() {
     return Math.round(aecIntensityValue() * 100);
 };
 
-// Mistura um preset com o estado neutro: k = 1 devolve o preset intacto;
-// k = 0.5 deixa os sliders, Creative, Vignette, Glow, Grain e grads pela metade.
+// Blends a preset with the neutral state: k = 1 returns the preset intact;
+// k = 0.5 halves sliders, Creative, Vignette, Glow, Grain and grads.
 function aecScalePreset(def, k) {
     if (k >= 0.999) return def;
     var out = { label: def.label, params: {} };
@@ -1146,7 +1146,7 @@ function aecScalePreset(def, k) {
     return out;
 }
 
-// ---- leitura crua de propriedades (para snapshot / ler camada) ----
+// ---- raw property reading (for snapshot / read layer) ----
 
 function aecReadRawParams(lum) {
     var out = {};
@@ -1190,7 +1190,7 @@ function aecFindNamedEffect(layer, name) {
     return null;
 }
 
-// ---- desfazer (pilha de snapshots no motor do ExtendScript) ----
+// ---- undo (snapshot stack in the ExtendScript engine) ----
 
 function aecSnapshotLayer(layer) {
     var entry = {
@@ -1218,12 +1218,12 @@ function aecSnapshotLayer(layer) {
     return entry;
 }
 
-// Guarda o estado atual das camadas selecionadas + grads da composicao ativa.
+// Stores the current state of selected layers + grads of the active composition.
 function aecPushUndo(label) {
     try {
         var comp = app.project ? app.project.activeItem : null;
         if (!(comp instanceof CompItem)) return;
-        var snap = { label: String(label || "aplicacao"), comp: comp, layers: [], grads: [], gradAnchor: null, atTop: true, sel: [] };
+        var snap = { label: String(label || "application"), comp: comp, layers: [], grads: [], gradAnchor: null, atTop: true, sel: [] };
         var sel = comp.selectedLayers || [];
         for (var i = 0; i < sel.length; i++) {
             snap.layers.push(aecSnapshotLayer(sel[i]));
@@ -1250,7 +1250,7 @@ function aecRestoreLayerState(entry, errs) {
     var layer = entry.layer;
     var alive = false;
     try { if (layer && layer.name !== undefined) alive = true; } catch (e0) {}
-    if (!alive) { errs.push("camada removida: " + entry.name); return; }
+    if (!alive) { errs.push("layer removed: " + entry.name); return; }
     if (entry.hadEffect) {
         var r = aecFindLum(layer);
         if (!r.lum) { errs.push(entry.name + ": " + r.err); return; }
@@ -1284,17 +1284,17 @@ function aecRestoreLayerState(entry, errs) {
     }
 }
 
-// Desfaz a ultima aplicacao feita pelo painel (camadas + extras + grads + selecao)
+// Undoes the last application made by the panel (layers + extras + grads + selection)
 $.global.aecUndo = function() {
     var st = $.global.aecUndoStack;
-    if (!st || !st.length) return "Nada para desfazer.";
+    if (!st || !st.length) return "Nothing to undo.";
     var snap = st.pop();
     var comp = snap.comp;
     var okComp = false;
     try { if (comp && comp.numLayers >= 0) okComp = true; } catch (eC0) {}
-    if (!okComp) return "ERRO: a composicao do desfazer nao existe mais.";
+    if (!okComp) return "ERROR: the undo composition no longer exists.";
     var errs = [];
-    app.beginUndoGroup("Color Auto Correction - Desfazer");
+    app.beginUndoGroup("Color Auto Correction - Undo");
     try {
         for (var i = 0; i < snap.layers.length; i++) aecRestoreLayerState(snap.layers[i], errs);
         aecRemoveGradLayers(comp);
@@ -1317,25 +1317,25 @@ $.global.aecUndo = function() {
         errs.push(e.toString());
     }
     app.endUndoGroup();
-    if (errs.length) return "ERRO: desfazer: " + errs.join(" ;; ");
+    if (errs.length) return "ERROR: undo: " + errs.join(" ;; ");
     $.global.aecLastApplyKey = null;
-    return "OK: desfeito (" + snap.label + ").";
+    return "OK: undone (" + snap.label + ").";
 };
 
-// Le o estado atual da primeira camada selecionada (parametros, Creative,
-// Vignette, AAC Glow, AAC Grain) + os grads da composicao ativa.
-// Retorno: "OK|<spec 6 secoes>|<teve efeito 0/1>|<nome da camada>"
-// (o mesmo formato de aecApplyUserPreset: params|creative|vignette|glow|noise|grad).
+// Reads the current state of the first selected layer (parameters, Creative,
+// Vignette, AAC Glow, AAC Grain) + the active composition's grads.
+// Returns: "OK|<6-section spec>|<had effect 0/1>|<layer name>"
+// (same format as aecApplyUserPreset: params|creative|vignette|glow|noise|grad).
 $.global.aecReadSelected = function() {
     var sel = aecGetSelection();
-    if (sel.err) return "ERRO: " + sel.err;
+    if (sel.err) return "ERROR: " + sel.err;
     var comp = null;
     try { comp = app.project ? app.project.activeItem : null; } catch (eC) {}
     var layer = null;
     for (var sl = 0; sl < sel.layers.length && !layer; sl++) {
         if (!aecIsGradName(sel.layers[sl].name)) layer = sel.layers[sl];
     }
-    if (!layer) return "ERRO: selecione uma camada (as camadas de grad sao lidas automaticamente).";
+    if (!layer) return "ERROR: select a layer (grad layers are read automatically).";
     var existing = aecFindExisting(layer);
     var had = existing ? 1 : 0;
     var params = aecMerged(AEC_NEUTRAL, null);
@@ -1377,10 +1377,10 @@ $.global.aecReadSelected = function() {
     return "OK|" + spec + "|" + had + "|" + lname;
 };
 
-// Aplica um preset/look completo em UMA camada:
-//  - Lumetri basico (9 valores) - sempre todos, para sobrescrever o preset anterior
-//  - Creative e Vignette - mesclados com o neutro (nao "herda" valores do look anterior)
-//  - extras AAC Glow / AAC Grain - recriados conforme o preset
+// Applies a full preset/look to ONE layer:
+//  - Basic Lumetri (9 values) - always all, to overwrite the previous preset
+//  - Creative and Vignette - merged with neutral (does not "inherit" values from the previous look)
+//  - AAC Glow / AAC Grain extras - recreated according to the preset
 function aecApplyPresetToLayer(layer, def) {
     var errs = [];
     var r = aecFindLum(layer);
@@ -1410,12 +1410,12 @@ function aecApplyPresetToLayer(layer, def) {
 
 function aecApplyPresetToSelection(def) {
     var sel = aecGetSelection();
-    if (sel.err) return "ERRO: " + sel.err;
+    if (sel.err) return "ERROR: " + sel.err;
 
-    // Intensidade (0..100%): mistura o preset com o neutro
+    // Intensity (0..100%): blends the preset with neutral
     var k = aecIntensityValue();
     if (k < 0.999) def = aecScalePreset(def, k);
-    aecPushUndo("aplicar " + (def.label || "preset"));
+    aecPushUndo("apply " + (def.label || "preset"));
 
     var layers = sel.layers;
     var applied = 0;
@@ -1435,9 +1435,9 @@ function aecApplyPresetToSelection(def) {
             }
         }
 
-        // Alguns looks trazem uma pilha de grads embutida (substitui a pilha atual).
-        // Se a intensidade zerou os grads (def.grad === ""), a pilha antiga sai
-        // para o resultado bater com a previa do painel.
+        // Some looks include a built-in grad stack (replaces the current stack).
+        // If intensity zeroed the grads (def.grad === ""), the old stack is removed
+        // so the result matches the panel preview.
         if (def.grad !== undefined && (comp instanceof CompItem)) {
             if (def.grad === "") {
                 aecRemoveGradLayers(comp);
@@ -1453,7 +1453,7 @@ function aecApplyPresetToSelection(def) {
             }
         }
     } catch (e) {
-        errors.push("erro geral: " + e.toString());
+        errors.push("general error: " + e.toString());
     }
     app.endUndoGroup();
     if (applied > 0 && (comp instanceof CompItem)) {
@@ -1462,24 +1462,24 @@ function aecApplyPresetToSelection(def) {
 
     var msg = "";
     if (applied > 0) {
-        msg = "OK: preset " + def.label + " aplicado em " + applied + " camada(s)";
-        if (k < 0.999) msg += " (intensidade " + Math.round(k * 100) + "%)";
+        msg = "OK: preset " + def.label + " applied to " + applied + " layer(s)";
+        if (k < 0.999) msg += " (intensity " + Math.round(k * 100) + "%)";
         msg += ".";
-        if (gradApplied > 0) msg += " Grad: " + gradApplied + " grad(s) aplicado(s).";
+        if (gradApplied > 0) msg += " Grad: " + gradApplied + " grad(s) applied.";
     } else {
-        msg = "ERRO: nenhuma camada foi ajustada.";
+        msg = "ERROR: no layer was adjusted.";
     }
     if (errors.length) {
-        msg += " | falhas: " + errors.join(" ;; ");
+        msg += " | failures: " + errors.join(" ;; ");
     }
     return msg;
 }
 
 function aecApplyToSelection(params, label) {
     var sel = aecGetSelection();
-    if (sel.err) return "ERRO: " + sel.err;
+    if (sel.err) return "ERROR: " + sel.err;
 
-    // Intensidade (0..100%): mesma logica da previa do painel (mistura com o neutro)
+    // Intensity (0..100%): same logic as the panel preview (blends with neutral)
     var k = aecIntensityValue();
     var useParams = params;
     if (k < 0.999) {
@@ -1513,7 +1513,7 @@ function aecApplyToSelection(params, label) {
             }
         }
     } catch (e) {
-        errors.push("erro geral: " + e.toString());
+        errors.push("general error: " + e.toString());
     }
     app.endUndoGroup();
     if (applied > 0 && (comp instanceof CompItem)) {
@@ -1522,35 +1522,35 @@ function aecApplyToSelection(params, label) {
 
     var msg = "";
     if (applied > 0) {
-        msg = "OK: " + label + " aplicado em " + applied + " camada(s)";
-        if (k < 0.999) msg += " (intensidade " + Math.round(k * 100) + "%)";
+        msg = "OK: " + label + " applied to " + applied + " layer(s)";
+        if (k < 0.999) msg += " (intensity " + Math.round(k * 100) + "%)";
         msg += ".";
     } else {
-        msg = "ERRO: nenhuma camada foi ajustada.";
+        msg = "ERROR: no layer was adjusted.";
     }
     if (errors.length) {
-        msg += " | falhas: " + errors.join(" ;; ");
+        msg += " | failures: " + errors.join(" ;; ");
     }
     return msg;
 }
 
-// Valores neutros do Lumetri (imagem original)
+// Neutral Lumetri values (original image)
 var AEC_NEUTRAL = {
     temperature: 0, tint: 0, exposure: 0, contrast: 0, saturation: 0,
     highlights: 0, shadows: 0, whites: 0, blacks: 0
 };
 
-// Presets: qualquer id de AEC_PRESETS (basicos, biblioteca e looks).
-// Aliases: "suave" | "medio" | "forte"
+// Presets: any AEC_PRESETS id (basic, library and looks).
+// Aliases: "suave" | "medio" | "forte" (legacy ids kept)
 $.global.aecApplyAnime = function(preset) {
     var key = String(preset || "medium").toLowerCase();
     var map = { suave: "soft", medio: "medium", forte: "strong" };
     if (map[key]) key = map[key];
-    if (!AEC_PRESETS[key]) return "ERRO: preset desconhecido '" + preset + "'.";
+    if (!AEC_PRESETS[key]) return "ERROR: unknown preset '" + preset + "'.";
     return aecApplyPresetToSelection(AEC_PRESETS[key]);
 };
 
-// Lista os presets disponiveis: "id|label" separados por linha (ASCII)
+// Lists available presets: "id|label" separated by newline (ASCII)
 $.global.aecListPresets = function() {
     var out = [];
     for (var k in AEC_PRESETS) {
@@ -1559,16 +1559,16 @@ $.global.aecListPresets = function() {
     return out.join("\n");
 };
 
-// ---- Meus presets (salvos no painel) ----
-// Spec em texto ASCII, 6 secoes separadas por "|":
+// ---- My presets (saved in the panel) ----
+// ASCII text spec, 6 sections separated by "|":
 //   params(9) | creative(5) | vignette(4) | glow(3) | noise | gradSpec
-// Cada secao numerica e uma lista separada por virgula; "-" = sem o bloco.
-// params (ordem de AEC_KEYS): temperature,tint,exposure,contrast,saturation,
+// Each numeric section is a comma-separated list; "-" = no block.
+// params (AEC_KEYS order): temperature,tint,exposure,contrast,saturation,
 //   highlights,shadows,whites,blacks
 // creative: fade,sharpen,vibrance,saturation,tintBalance
 // vignette: amount,midpoint,roundness,feather
 // glow: threshold,radius,intensity
-// noise: 0..100 (0 = sem grao); gradSpec: "stops,angle,pos,width,temp;..."
+// noise: 0..100 (0 = no grain); gradSpec: "stops,angle,pos,width,temp;..."
 function aecUserNum(tok) {
     var s = String(tok).replace(/^\s+|\s+$/g, "");
     if (!/^-?[0-9]+(\.[0-9]+)?$/.test(s)) return null;
@@ -1592,48 +1592,48 @@ function aecUserSectionEmpty(section) {
     return String(section).replace(/\s+/g, "") === "-";
 }
 
-// Aplica um preset salvo no painel ("Meus presets") nas camadas selecionadas.
-// Retorna a mesma mensagem de aecApplyAnime/looks; se o preset tiver grads,
-// substitui a pilha atual e acrescenta " Grad: N grad(s) aplicado(s).".
+// Applies a preset saved in the panel ("My presets") to the selected layers.
+// Returns the same message as aecApplyAnime/looks; if the preset has grads,
+// replaces the current stack and appends " Grad: N grad(s) applied.".
 $.global.aecApplyUserPreset = function(name, spec) {
     var raw = (spec === undefined || spec === null) ? "" : String(spec);
     var parts = raw.split("|");
-    if (parts.length !== 6) return "ERRO: parametros invalidos.";
+    if (parts.length !== 6) return "ERROR: invalid parameters.";
 
     var pv = aecUserCsv(parts[0], AEC_KEYS.length);
-    if (!pv) return "ERRO: parametros invalidos.";
+    if (!pv) return "ERROR: invalid parameters.";
     var params = {};
     for (var i = 0; i < AEC_KEYS.length; i++) params[AEC_KEYS[i]] = pv[i];
 
     var label = String(name === undefined || name === null ? "" : name).replace(/^\s+|\s+$/g, "");
-    if (!label) label = "Meu preset";
+    if (!label) label = "My preset";
     if (label.length > 40) label = label.substring(0, 40);
 
     var def = { label: label, params: params };
 
     if (!aecUserSectionEmpty(parts[1])) {
         var cr = aecUserCsv(parts[1], 5);
-        if (!cr) return "ERRO: parametros invalidos.";
+        if (!cr) return "ERROR: invalid parameters.";
         def.creative = { fade: cr[0], sharpen: cr[1], vibrance: cr[2], saturation: cr[3], tintBalance: cr[4] };
     }
     if (!aecUserSectionEmpty(parts[2])) {
         var vg = aecUserCsv(parts[2], 4);
-        if (!vg) return "ERRO: parametros invalidos.";
+        if (!vg) return "ERROR: invalid parameters.";
         def.vignette = { amount: vg[0], midpoint: vg[1], roundness: vg[2], feather: vg[3] };
     }
     if (!aecUserSectionEmpty(parts[3])) {
         var gl = aecUserCsv(parts[3], 3);
-        if (!gl) return "ERRO: parametros invalidos.";
+        if (!gl) return "ERROR: invalid parameters.";
         def.glow = { threshold: gl[0], radius: gl[1], intensity: gl[2] };
     }
     if (!aecUserSectionEmpty(parts[4])) {
         var nz = aecUserNum(parts[4]);
-        if (nz === null || nz < 0) return "ERRO: parametros invalidos.";
+        if (nz === null || nz < 0) return "ERROR: invalid parameters.";
         if (nz > 0) def.noise = nz;
     }
     if (!aecUserSectionEmpty(parts[5])) {
         var grads = aecParseGradSpec(parts[5]);
-        if (!grads) return "ERRO: parametros invalidos.";
+        if (!grads) return "ERROR: invalid parameters.";
         var pieces = [];
         for (var g = 0; g < grads.length; g++) pieces.push(aecGradSpecOf(grads[g]));
         def.grad = pieces.join(";");
@@ -1641,7 +1641,7 @@ $.global.aecApplyUserPreset = function(name, spec) {
     return aecApplyPresetToSelection(def);
 };
 
-// Parser simples para {"chave": numero, ...} (ExtendScript nao tem JSON)
+// Simple parser for {"key": number, ...} (ExtendScript has no JSON)
 function aecParseFlatJson(str) {
     var p = {};
     var re = /"([a-zA-Z]+)"\s*:\s*(-?\d+(?:\.\d+)?)/g;
@@ -1660,11 +1660,11 @@ function aecHasKnownKey(p) {
     return false;
 }
 
-// Aceita:
-//   aecApplyManual(temp, tint, exp, con, sat, hi, sh, wh, bk)  (numeros)
-//   aecApplyManual('{"saturation":15,...}')                    (objeto simples)
-//   aecApplyManual({ saturation: 15 })                         (objeto)
-// saturation e relativa: 0 = neutro.
+// Accepts:
+//   aecApplyManual(temp, tint, exp, con, sat, hi, sh, wh, bk)  (numbers)
+//   aecApplyManual('{"saturation":15,...}')                    (simple object)
+//   aecApplyManual({ saturation: 15 })                         (object)
+// saturation is relative: 0 = neutral.
 $.global.aecApplyManual = function(a, b, c, d, e, f, g, h, k) {
     var p = null;
 
@@ -1680,21 +1680,21 @@ $.global.aecApplyManual = function(a, b, c, d, e, f, g, h, k) {
             p[AEC_KEYS[i]] = Number(vals[i]);
         }
     }
-    if (!p || !aecHasKnownKey(p)) return "ERRO: parametros invalidos.";
-    return aecApplyToSelection(p, "ajustes manuais");
+    if (!p || !aecHasKnownKey(p)) return "ERROR: invalid parameters.";
+    return aecApplyToSelection(p, "manual adjustments");
 };
 
-// Aplica o estado atual do painel (sliders + extras + grads), escalado pela
-// intensidade (aecIntensity). E a mesma coisa que o painel mostra na previa:
-// params, Creative, Vignette, AAC Glow, AAC Grain e grads, todos misturados
-// com o neutro conforme a intensidade.
-// spec: mesmo formato de aecApplyUserPreset:
+// Applies the panel's current state (sliders + extras + grads), scaled by
+// intensity (aecIntensity). It is the same thing the panel shows in the preview:
+// params, Creative, Vignette, AAC Glow, AAC Grain and grads, all blended
+// with neutral according to intensity.
+// spec: same format as aecApplyUserPreset:
 //   params|creative|vignette|glow|noise|grad
-//   "-" nas 4 secoes de extras = nao mexe nos extras AAC da camada;
-//   "-" em grad = nao mexe nos grads da composicao.
-// flags (opcional, bitmask):
-//   1 = nao empilha desfazer (usado ao arrastar a intensidade)
-//   2 = "ao vivo": so aplica se a selecao for a mesma da ultima aplicacao
+//   "-" in the 4 extra sections = do not touch the layer's AAC extras;
+//   "-" in grad = do not touch the composition's grads.
+// flags (optional, bitmask):
+//   1 = do not push undo (used when dragging intensity)
+//   2 = "live": only apply if selection is the same as the last application
 function aecApplyStateToLayer(layer, def, manageExtras) {
     var errs = [];
     var r = aecFindLum(layer);
@@ -1722,14 +1722,14 @@ function aecApplyStateToLayer(layer, def, manageExtras) {
 $.global.aecApplyState = function(label, spec, flags) {
     var raw = (spec === undefined || spec === null) ? "" : String(spec);
     var parts = raw.split("|");
-    if (parts.length !== 6) return "ERRO: parametros invalidos.";
+    if (parts.length !== 6) return "ERROR: invalid parameters.";
     var pv = aecUserCsv(parts[0], AEC_KEYS.length);
-    if (!pv) return "ERRO: parametros invalidos.";
+    if (!pv) return "ERROR: invalid parameters.";
     var params = {};
     for (var i = 0; i < AEC_KEYS.length; i++) params[AEC_KEYS[i]] = pv[i];
 
     var lbl = String(label === undefined || label === null ? "" : label).replace(/^\s+|\s+$/g, "");
-    if (!lbl) lbl = "ajustes";
+    if (!lbl) lbl = "adjustments";
     if (lbl.length > 40) lbl = lbl.substring(0, 40);
 
     var f = Number(flags);
@@ -1743,47 +1743,47 @@ $.global.aecApplyState = function(label, spec, flags) {
     if (manageExtras) {
         if (!aecUserSectionEmpty(parts[1])) {
             var cr = aecUserCsv(parts[1], 5);
-            if (!cr) return "ERRO: parametros invalidos.";
+            if (!cr) return "ERROR: invalid parameters.";
             def.creative = { fade: cr[0], sharpen: cr[1], vibrance: cr[2], saturation: cr[3], tintBalance: cr[4] };
         }
         if (!aecUserSectionEmpty(parts[2])) {
             var vg = aecUserCsv(parts[2], 4);
-            if (!vg) return "ERRO: parametros invalidos.";
+            if (!vg) return "ERROR: invalid parameters.";
             def.vignette = { amount: vg[0], midpoint: vg[1], roundness: vg[2], feather: vg[3] };
         }
         if (!aecUserSectionEmpty(parts[3])) {
             var gl = aecUserCsv(parts[3], 3);
-            if (!gl) return "ERRO: parametros invalidos.";
+            if (!gl) return "ERROR: invalid parameters.";
             def.glow = { threshold: gl[0], radius: gl[1], intensity: gl[2] };
         }
         if (!aecUserSectionEmpty(parts[4])) {
             var nz = aecUserNum(parts[4]);
-            if (nz === null || nz < 0) return "ERRO: parametros invalidos.";
+            if (nz === null || nz < 0) return "ERROR: invalid parameters.";
             if (nz > 0) def.noise = nz;
         }
     }
     var hasGrad = !aecUserSectionEmpty(parts[5]);
     if (hasGrad) {
         var grads = aecParseGradSpec(parts[5]);
-        if (!grads) return "ERRO: parametros invalidos.";
+        if (!grads) return "ERROR: invalid parameters.";
         var pieces = [];
         for (var g = 0; g < grads.length; g++) pieces.push(aecGradSpecOf(grads[g]));
         def.grad = pieces.join(";");
     }
 
     var sel = aecGetSelection();
-    if (sel.err) return "ERRO: " + sel.err;
+    if (sel.err) return "ERROR: " + sel.err;
     var comp = null;
     try { comp = app.project ? app.project.activeItem : null; } catch (eC) {}
     var layers = sel.layers;
     var curKey = (comp instanceof CompItem) ? aecSelectionKey(comp, layers) : "";
     if (liveGuard) {
         if (!$.global.aecLastApplyKey || $.global.aecLastApplyKey !== curKey) {
-            return "SKIP: selecao mudou desde a ultima aplicacao.";
+            return "SKIP: selection changed since the last application.";
         }
     }
 
-    // Intensidade (0..100%): mistura o estado com o neutro
+    // Intensity (0..100%): blends state with neutral
     var k = aecIntensityValue();
     if (k < 0.999) def = aecScalePreset(def, k);
     if (!skipUndo) aecPushUndo(lbl);
@@ -1813,30 +1813,30 @@ $.global.aecApplyState = function(label, spec, flags) {
             }
         }
     } catch (e) {
-        errors.push("erro geral: " + e.toString());
+        errors.push("general error: " + e.toString());
     }
     app.endUndoGroup();
 
     var msg = "";
     if (applied > 0) {
         if (!liveGuard) $.global.aecLastApplyKey = curKey;
-        msg = "OK: " + lbl + " aplicado em " + applied + " camada(s)";
-        if (k < 0.999) msg += " (intensidade " + Math.round(k * 100) + "%)";
+        msg = "OK: " + lbl + " applied to " + applied + " layer(s)";
+        if (k < 0.999) msg += " (intensity " + Math.round(k * 100) + "%)";
         msg += ".";
-        if (gradApplied > 0) msg += " Grad: " + gradApplied + " grad(s) aplicado(s).";
+        if (gradApplied > 0) msg += " Grad: " + gradApplied + " grad(s) applied.";
     } else {
-        msg = "ERRO: nenhuma camada foi ajustada.";
+        msg = "ERROR: no layer was adjusted.";
     }
-    if (errors.length) msg += " | falhas: " + errors.join(" ;; ");
+    if (errors.length) msg += " | failures: " + errors.join(" ;; ");
     return msg;
 };
 
-// Reseta os parametros do efeito "Auto Anime Correction" para os valores
-// padrao/neutros (mantem o efeito aplicado, apenas zera os ajustes)
+// Resets the "Auto Anime Correction" effect parameters to the
+// default/neutral values (keeps the effect applied, only zeroes adjustments)
 $.global.aecResetDefaults = function() {
     var sel = aecGetSelection();
-    if (sel.err) return "ERRO: " + sel.err;
-    aecPushUndo("resetar padrao");
+    if (sel.err) return "ERROR: " + sel.err;
+    aecPushUndo("reset to defaults");
 
     var layers = sel.layers;
     var reset = 0;
@@ -1845,7 +1845,7 @@ $.global.aecResetDefaults = function() {
     try { comp = app.project ? app.project.activeItem : null; } catch (eC) {}
     var gradRemoved = 0;
 
-    app.beginUndoGroup("Resetar Auto Anime Correction");
+    app.beginUndoGroup("Reset Auto Anime Correction");
     try {
         for (var i = 0; i < layers.length; i++) {
             var lum = aecFindExisting(layers[i]);
@@ -1862,34 +1862,34 @@ $.global.aecResetDefaults = function() {
         }
         gradRemoved = aecRemoveGradLayers(comp);
     } catch (e) {
-        errors.push("erro geral: " + e.toString());
+        errors.push("general error: " + e.toString());
     }
     app.endUndoGroup();
 
     if (reset === 0 && gradRemoved === 0) {
-        if (errors.length) return "ERRO: " + errors.join(" ;; ");
-        return "Nada para resetar: nenhum efeito '" + AEC_EFFECT_NAME + "' nas camadas selecionadas.";
+        if (errors.length) return "ERROR: " + errors.join(" ;; ");
+        return "Nothing to reset: no '" + AEC_EFFECT_NAME + "' effect in the selected layers.";
     }
     var parts = [];
-    if (reset > 0) parts.push("ajustes resetados para o padrao em " + reset + " camada(s).");
-    if (gradRemoved > 0) parts.push("grad exposure removido.");
+    if (reset > 0) parts.push("adjustments reset to defaults on " + reset + " layer(s).");
+    if (gradRemoved > 0) parts.push("grad exposure removed.");
     var msg = "OK: " + parts.join(" ");
-    if (errors.length) msg += " | falhas: " + errors.join(" ;; ");
+    if (errors.length) msg += " | failures: " + errors.join(" ;; ");
     return msg;
 };
 
-// Remove o efeito "Auto Anime Correction" das camadas selecionadas
+// Removes the "Auto Anime Correction" effect from selected layers
 $.global.aecReset = function() {
     var sel = aecGetSelection();
-    if (sel.err) return "ERRO: " + sel.err;
-    aecPushUndo("remover efeito");
+    if (sel.err) return "ERROR: " + sel.err;
+    aecPushUndo("remove effect");
 
     var layers = sel.layers;
     var removedLayers = 0;
     var comp = null;
     try { comp = app.project ? app.project.activeItem : null; } catch (eC) {}
 
-    app.beginUndoGroup("Remover Auto Anime Correction");
+    app.beginUndoGroup("Remove Auto Anime Correction");
     for (var i = 0; i < layers.length; i++) {
         var effects = null;
         try { effects = layers[i].property("Effects"); } catch (e) { effects = null; }
@@ -1910,22 +1910,22 @@ $.global.aecReset = function() {
     app.endUndoGroup();
 
     if (removedLayers === 0 && gradRemoved === 0) {
-        return "Nada para remover: nenhum efeito '" + AEC_EFFECT_NAME + "' nas camadas selecionadas.";
+        return "Nothing to remove: no '" + AEC_EFFECT_NAME + "' effect in the selected layers.";
     }
     if (removedLayers === 0) {
-        return "OK: grad exposure removido da composicao ativa.";
+        return "OK: grad exposure removed from the active composition.";
     }
-    var msg = "OK: efeito removido de " + removedLayers + " camada(s).";
-    if (gradRemoved > 0) msg += " Grad exposure removido.";
+    var msg = "OK: effect removed from " + removedLayers + " layer(s).";
+    if (gradRemoved > 0) msg += " Grad exposure removed.";
     return msg;
 };
 
-// Diagnostico: camadas selecionadas + valores atuais do efeito
+// Diagnostics: selected layers + current effect values
 $.global.aecDebug = function() {
     var sel = aecGetSelection();
-    if (sel.err) return "ERRO: " + sel.err;
+    if (sel.err) return "ERROR: " + sel.err;
 
-    var out = ["Color Auto Correction v" + AEC_VERSION + " | AE " + app.version, "Selecionadas: " + sel.layers.length];
+    var out = ["Color Auto Correction v" + AEC_VERSION + " | AE " + app.version, "Selected: " + sel.layers.length];
     for (var i = 0; i < sel.layers.length; i++) {
         var layer = sel.layers[i];
         out.push((i + 1) + ". " + aecDescribeLayer(layer));
@@ -1936,7 +1936,7 @@ $.global.aecDebug = function() {
             out.push("   vignette: " + aecReadMapped(existing, AEC_VIGNETTE_PROPS, null));
             out.push("   extras: " + aecReadExtras(layer));
         } else {
-            out.push("   sem efeito '" + AEC_EFFECT_NAME + "'");
+            out.push("   no effect '" + AEC_EFFECT_NAME + "'");
         }
     }
     var comp = null;
@@ -1947,17 +1947,17 @@ $.global.aecDebug = function() {
             if (gls.length === 1) {
                 out.push(aecGradDebugLine(gls[0], -1));
             } else {
-                out.push("Grad exposure: " + gls.length + " camada(s)");
+                out.push("Grad exposure: " + gls.length + " layer(s)");
                 for (var gi = 0; gi < gls.length; gi++) out.push("  " + aecGradDebugLine(gls[gi], gi));
             }
         } else {
-            out.push("Grad exposure: nenhum");
+            out.push("Grad exposure: none");
         }
     }
     return out.join("\n");
 };
 
-// Linha de diagnostico de uma camada de grad (gi >= 0 = indice na pilha)
+// Diagnostic line for a grad layer (gi >= 0 = index in the stack)
 function aecGradDebugLine(gl, gi) {
     var gex = "?", gtmp = "?", gfeather = "?";
     try {
@@ -1974,13 +1974,13 @@ function aecGradDebugLine(gl, gi) {
         var fv = gl.property("ADBE Mask Parade").property(1).property("ADBE Mask Feather").value;
         if (fv instanceof Array) gfeather = fv[0] + " x " + fv[1];
     } catch (eFe) {}
-    var head = gi < 0 ? "Grad exposure: camada " : ("Grad " + (gi + 1) + ": camada ");
+    var head = gi < 0 ? "Grad exposure: layer " : ("Grad " + (gi + 1) + ": layer ");
     if (typeof gex === "number") gex = Math.round(gex * 100) / 100;
     if (typeof gtmp === "number") gtmp = Math.round(gtmp * 100) / 100;
     return head + gl.index + " '" + gl.name + "' | exposure=" + gex + " | temp=" + gtmp + " | maskFeather=" + gfeather + (gl.comment ? " | " + gl.comment : "");
 }
 
-// true enquanto o AE esta renderizando algo (fila de render / pre-render)
+// true while AE is rendering something (render queue / pre-render)
 function aecIsRendering() {
     try {
         var rq = app.project ? app.project.renderQueue : null;
@@ -1998,30 +1998,30 @@ function aecIsRendering() {
     return false;
 }
 
-// Fator de resolucao da captura (1..4): limita a largura a ~1000px.
-// A previa do painel tem 288x162; capturar em resolucao menor deixa o
-// saveFrameToPng muito mais rapido e o PNG/base64 bem menor.
+// Capture resolution factor (1..4): limits width to ~1000px.
+// The panel preview is 288x162; capturing at lower resolution makes
+// saveFrameToPng much faster and the PNG/base64 much smaller.
 function aecCaptureFactor(w) {
     var f = 1;
     while (f < 4 && (w / f) > 1000) f++;
     return f;
 }
 
-// ---- Captura do frame para as previas do painel (v2.9.1) ----
-// A versao antiga capturava numa COPIA temporaria (comp.duplicate), mas em
-// composicoes com camadas de video (mp4/mov etc.) a copia pode renderizar o
-// video todo preto -> previa preta no painel. Agora a captura e feita
-// DIRETO na composicao ativa (a mesma que esta no visualizador, que renderiza
-// o video certo), em duas etapas, para nao bloquear o AE enquanto o PNG e
-// gravado:
-//   aecGrabPreviewStart(modo)  -> inicia a gravacao e retorna "OK|<png>"
-//   aecGrabPreviewEnd()        -> restaura o que foi mudado e apaga o PNG
-// Durante a captura (pendente) os nossos efeitos (Lumetri renomeado + extras
-// AAC) ficam desligados na composicao ativa e, no modo "fast" (padrao), a
-// resolucao e reduzida. Tudo e restaurado em aecGrabPreviewEnd - ou
-// automaticamente depois de AEC_PENDING_RESTORE_MS, caso o painel feche.
-// Modos: "fast" (resolucao reduzida) e "full" (resolucao cheia, usada como
-// nova tentativa quando o frame capturado em "fast" vem preto/vazio).
+// ---- Frame capture for panel previews (v2.9.1) ----
+// The old version captured from a temporary COPY (comp.duplicate), but in
+// compositions with video layers (mp4/mov etc.) the copy may render the
+// whole video black -> black preview in the panel. Now capture is done
+// DIRECTLY on the active composition (the same one in the viewer, which renders
+// the right video), in two steps, so AE is not blocked while the PNG is
+// written:
+//   aecGrabPreviewStart(mode)  -> starts capture and returns "OK|<png>"
+//   aecGrabPreviewEnd()        -> restores what was changed and deletes the PNG
+// During capture (pending) our effects (renamed Lumetri + AAC extras)
+// are disabled in the active composition and, in "fast" mode (default),
+// resolution is reduced. Everything is restored in aecGrabPreviewEnd - or
+// automatically after AEC_PENDING_RESTORE_MS if the panel closes.
+// Modes: "fast" (reduced resolution) and "full" (full resolution, used as
+// a retry when the frame captured in "fast" comes out black/empty).
 var AEC_PENDING_RESTORE_MS = 30000;
 
 function aecPendingRestore() {
@@ -2049,8 +2049,8 @@ function aecPendingEnd(deleteFile) {
     $.global.aecPending = null;
 }
 
-// Chamada agendada de seguranca: se o painel sumir no meio da captura,
-// devolve os efeitos/resolucao da composicao original.
+// Scheduled safety call: if the panel disappears mid-capture,
+// restores the original composition's effects/resolution.
 $.global.aecGrabPreviewRestore = function() {
     try { aecPendingRestore(); } catch (e) {}
     return "OK";
@@ -2058,15 +2058,15 @@ $.global.aecGrabPreviewRestore = function() {
 
 $.global.aecGrabPreviewStart = function(mode) {
     try {
-        if (aecIsRendering()) return "ERRO: renderizacao em andamento, aguarde terminar.";
-        // encerra qualquer captura pendente anterior (restaura e apaga o PNG)
+        if (aecIsRendering()) return "ERROR: rendering in progress, wait for it to finish.";
+        // ends any previous pending capture (restores and deletes the PNG)
         aecPendingEnd(true);
 
         var comp = app.project ? app.project.activeItem : null;
-        if (!(comp instanceof CompItem)) return "ERRO: ative uma composicao para gerar a previa.";
-        if (typeof comp.saveFrameToPng !== "function") return "ERRO: salvar frame nao e suportado nesta versao do AE.";
+        if (!(comp instanceof CompItem)) return "ERROR: activate a composition to generate the preview.";
+        if (typeof comp.saveFrameToPng !== "function") return "ERROR: saving frames is not supported in this AE version.";
 
-        // Limpa PNGs antigos que porventura tenham sobrado.
+        // Cleans up old PNGs that may have been left behind.
         try {
             var olds = Folder.temp.getFiles("aec_panel_preview*.png");
             for (var oi = 0; oi < olds.length; oi++) {
@@ -2080,8 +2080,8 @@ $.global.aecGrabPreviewStart = function(mode) {
         var p = { comp: comp, file: file, offs: null, rf: null, rfChanged: false };
         $.global.aecPending = p;
 
-        // Desliga os nossos efeitos (Lumetri renomeado + extras AAC) so na
-        // captura; os valores continuam intactos e sao religados no fim.
+        // Disables our effects (renamed Lumetri + AAC extras) only during
+        // capture; values remain intact and are re-enabled at the end.
         var offs = [];
         for (var li = 1; li <= comp.numLayers; li++) {
             var layer = null;
@@ -2100,7 +2100,7 @@ $.global.aecGrabPreviewStart = function(mode) {
         }
         if (offs.length) p.offs = offs;
 
-        // "fast": mesma reducao de resolucao da copia antiga (largura ~1000px)
+        // "fast": same resolution reduction as the old copy (width ~1000px)
         if (mode !== "full" && mode !== "direct") {
             var factor = aecCaptureFactor(comp.width);
             if (factor > 1) {
@@ -2117,7 +2117,7 @@ $.global.aecGrabPreviewStart = function(mode) {
             comp.saveFrameToPng(comp.time, file);
         } catch (eSave) {
             aecPendingEnd(true);
-            return "ERRO: " + eSave.toString();
+            return "ERROR: " + eSave.toString();
         }
         try {
             app.scheduleTask("typeof aecGrabPreviewRestore === 'function' && aecGrabPreviewRestore()", AEC_PENDING_RESTORE_MS, false);
@@ -2125,7 +2125,7 @@ $.global.aecGrabPreviewStart = function(mode) {
         return "OK|" + file.fsName;
     } catch (e) {
         try { aecPendingEnd(true); } catch (eClean) {}
-        return "ERRO: " + e.toString();
+        return "ERROR: " + e.toString();
     }
 };
 
@@ -2134,9 +2134,9 @@ $.global.aecGrabPreviewEnd = function() {
     return "OK";
 };
 
-// Fluxo sincrono antigo (compatibilidade com painel/versoes anteriores):
-// inicia, espera o PNG sair e encerra a captura mantendo o arquivo para o
-// chamador ler (e apagar) depois. Retorno: "OK|<caminho do png>" ou "ERRO: ..."
+// Old synchronous flow (compatible with panel/older versions):
+// starts, waits for the PNG and ends capture keeping the file for the
+// caller to read (and delete) later. Returns: "OK|<png path>" or "ERROR: ..."
 $.global.aecGrabPreview = function(mode) {
     try {
         var r = $.global.aecGrabPreviewStart(mode || "fast");
@@ -2147,8 +2147,8 @@ $.global.aecGrabPreview = function(mode) {
         while (waited < 30000) {
             $.sleep(50);
             waited += 50;
-            // File novo a cada leitura: o ExtendScript pode devolver o tamanho
-            // antigo (cache) quando o arquivo acabou de ser criado.
+            // New File on each read: ExtendScript may return the old size
+            // (cache) when the file was just created.
             var cur = new File(file.fsName);
             if (cur.exists) {
                 var len = -1;
@@ -2161,24 +2161,24 @@ $.global.aecGrabPreview = function(mode) {
                 stable = 0;
             }
         }
-        // restaura efeitos/resolucao, mas mantem o PNG para o chamador
+        // restores effects/resolution, but keeps the PNG for the caller
         aecPendingRestore();
         if (!file.exists || stable < 250) {
             aecPendingEnd(true);
-            return "ERRO: nao foi possivel gerar a previa.";
+            return "ERROR: could not generate the preview.";
         }
         $.global.aecPending = null;
         return "OK|" + file.fsName;
     } catch (e) {
         try { aecPendingEnd(true); } catch (eClean) {}
-        return "ERRO: " + e.toString();
+        return "ERROR: " + e.toString();
     }
 };
 
-// Assinatura leve do estado da composicao ativa (usada pelo painel para
-// detectar quando o preview deve ser atualizado automaticamente).
-// Retorna "none" sem composicao ativa e "rendering" enquanto o AE renderiza
-// (fila de render / pre-render) para o painel nao capturar nada nesse periodo.
+// Lightweight signature of the active composition state (used by the panel to
+// detect when the preview should update automatically).
+// Returns "none" with no active composition and "rendering" while AE renders
+// (render queue / pre-render) so the panel captures nothing during that time.
 $.global.aecPreviewSignature = function() {
     try {
         if (aecIsRendering()) return "rendering";
@@ -2190,7 +2190,7 @@ $.global.aecPreviewSignature = function() {
     }
 };
 
-// Log de diagnostico do painel (grava em %TEMP%/aec_panel_debug.txt)
+// Panel diagnostic log (writes to %TEMP%/aec_panel_debug.txt)
 $.global.aecDebugLog = function(msg) {
     try {
         var f = new File(Folder.temp.fsName + "/aec_panel_debug.txt");
